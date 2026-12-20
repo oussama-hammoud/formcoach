@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FormCoach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>FormCoach — coach sportif en direct</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #171b22; --line: #2a303b; --text: #eef1f5; --muted: #9aa4b2;
+    --ok: #2ecc71; --warn: #f5a524; --bad: #ff4d4f; --accent: #4da3ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, select, input { font: inherit; }
+  a { color: var(--accent); }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ---- Accueil / Bilan ---- */
+  .page { flex-direction: column; align-items: center; padding: 24px 16px 40px; gap: 18px; }
+  #home { justify-content: center; }
+  h1 { margin: 0; font-size: 2.2rem; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  h2 { margin: 0; font-size: 1.15rem; }
+  p.tag { margin: 0; color: var(--muted); text-align: center; max-width: 30em; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; width: 100%; max-width: 460px; display: grid; gap: 14px; }
+  .field { display: grid; gap: 6px; }
+  .field label, .lbl { font-size: .85rem; color: var(--muted); }
+  .field select, .field input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0f1319; color: var(--text); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: .95rem; }
+  .btn { border: 0; border-radius: 12px; padding: 14px 18px; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #031222; font-size: 1.1rem; width: 100%; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.small { padding: 8px 12px; font-size: .9rem; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .note { font-size: .8rem; color: var(--muted); text-align: center; max-width: 460px; }
+  #loadBox { display: none; width: 100%; max-width: 460px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #loadMsg { font-size: .9rem; color: var(--muted); margin-top: 8px; text-align: center; }
+  #errorBox { display: none; background: #3a1416; border: 1px solid var(--bad); color: #ffd6d6; padding: 12px 14px; border-radius: 12px; max-width: 460px; font-size: .95rem; }
+  details.howto summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.howto ol, details.howto ul { margin: 8px 0 0; padding-left: 20px; color: var(--text); font-size: .92rem; line-height: 1.45; }
+
+  /* ---- Séance ---- */
+  #live { position: fixed; inset: 0; background: #000; }
+  #stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage video, #stage canvas { position: absolute; max-width: 100%; max-height: 100%; }
+  .mirror { transform: scaleX(-1); }
+  .hud { position: absolute; left: 0; right: 0; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 8px; }
+  .hud.top { top: 0; padding-top: max(12px, env(safe-area-inset-top)); }
+  .hud.bottom { bottom: 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); align-items: flex-end; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.15); padding: 6px 10px; border-radius: 99px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  #counter { text-align: right; background: rgba(0,0,0,.6); border-radius: 16px; padding: 6px 14px; display: none; }
+  #counter .n { font-size: clamp(2.6rem, 10vw, 4.5rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  #counter .goal { font-size: 1rem; color: var(--muted); }
+  #counter .last { font-size: 1rem; font-weight: 700; }
+  #cue { pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%); bottom: 100px; max-width: 92%;
+    background: rgba(0,0,0,.75); border: 2px solid var(--warn); color: #fff; padding: 12px 18px; border-radius: 16px; font-size: clamp(1.2rem, 4.5vw, 2rem); font-weight: 700; text-align: center; display: none; }
+  #cue.ok { border-color: var(--ok); } #cue.bad { border-color: var(--bad); } #cue.info { border-color: var(--accent); }
+  #cue .why { display: block; margin: 6px auto 0; font-size: .8rem; font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  #big { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 30vmin; font-weight: 800; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.8); pointer-events: none; }
+  #stopBtn { pointer-events: auto; }
+  #disclaimer { font-size: .7rem; color: rgba(255,255,255,.55); max-width: 55%; }
+
+  /* ---- Fenêtre "Pourquoi ?" ---- */
+  #why { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  #why .card { max-height: 85vh; overflow: auto; }
+  .src { font-size: .85rem; color: var(--muted); }
+  .rel { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .75rem; font-weight: 700; }
+  .rel.élevée { background: #10391f; color: var(--ok); } .rel.moyenne { background: #3a2a0c; color: var(--warn); } .rel.faible { background: #2a2f38; color: var(--muted); }
+
+  /* ---- Bilan ---- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: #0f1319; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 1.6rem; }
+  .stat span { font-size: .78rem; color: var(--muted); }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 120px; padding-top: 6px; }
+  .bars div { flex: 1; border-radius: 4px 4px 0 0; min-width: 6px; position: relative; }
+  .bars div span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: .65rem; color: var(--muted); }
+  .err { border-left: 3px solid var(--warn); padding: 4px 0 4px 10px; }
+  .err b { display: block; } .err small { color: var(--muted); }
+
+  /* ---- v3 : contrôles, voix, enregistrement ---- */
+  #ctl { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+  #ctl .btn { padding: 12px 16px; font-size: 1rem; background: rgba(0,0,0,.65); }
+  #ctl .btn.on { border-color: var(--ok); color: var(--ok); }
+  #ctl .btn.stop { background: var(--bad); color: #fff; border-color: var(--bad); }
+  #sub { position: absolute; left: 14px; top: 64px; max-width: min(70%, 520px); background: rgba(0,0,0,.65); border-radius: 12px; padding: 8px 12px; font-size: .95rem; display: none; pointer-events: none; }
+  #askRow { position: absolute; left: 14px; right: 14px; bottom: 150px; display: none; gap: 8px; }
+  #askRow input { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.8); color: var(--text); }
+  #toast { position: fixed; left: 50%; transform: translateX(-50%); top: 14px; max-width: 92%; background: #1d2530; border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; font-size: .9rem; z-index: 30; display: none; }
+  #recChip { display: none; color: #ff6b6b; font-weight: 700; }
+  .hrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .hrow:first-child { border-top: 0; padding-top: 0; } .hrow small { display: block; color: var(--muted); }
+  #player { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 20; }
+  #player .card { max-width: 720px; max-height: 94vh; overflow: auto; }
+  #plVideo { width: 100%; max-height: 52vh; background: #000; border-radius: 10px; }
+  #plMarks { position: relative; height: 16px; background: var(--line); border-radius: 8px; }
+  #plMarks i { position: absolute; top: 0; width: 8px; height: 16px; border-radius: 4px; cursor: pointer; background: var(--ok); }
+  #plMarks i.warn { background: var(--warn); } #plMarks i.bad { background: var(--bad); } #plMarks i.info { background: var(--accent); }
+  .mk { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-left: 3px solid var(--ok); color: var(--text); padding: 6px 10px; cursor: pointer; }
+  .mk.warn { border-color: var(--warn); } .mk.bad { border-color: var(--bad); }
+  @media (max-width: 560px) { #disclaimer { display: none; } #ctl .btn { padding: 12px; } }
+
+  /* ---- Tests ---- */
+  #testOut { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; }
+  .pass { color: var(--ok); } .fail { color: var(--bad); }
+</style>
+</head>
+<body>
+
+<!-- ================= ÉCRAN ACCUEIL ================= -->
+<section id="home" class="screen page active">
+  <h1>Form<span>Coach</span></h1>
+  <p class="tag">Ton coach sportif en direct. Le suivi du corps tourne entièrement sur ton appareil : la vidéo ne quitte jamais ton téléphone ou ton PC. Le micro, lui, utilise la reconnaissance vocale de ton navigateur (Chrome ou Edge), qui peut passer par un service distant.</p>
+
+  <div class="card">
+    <div class="field">
+      <label for="exercise">Exercice</label>
+      <select id="exercise"></select>
+    </div>
+    <details class="howto" id="howto"></details>
+    <div class="row">
+      <div class="field">
+        <label for="goal" id="goalLbl">Objectif (répétitions)</label>
+        <input id="goal" type="number" min="1" max="100" value="10">
+      </div>
+      <div class="field">
+        <label for="model">Précision du suivi</label>
+        <select id="model">
+          <option value="lite">Rapide</option>
+          <option value="full" selected>Équilibré</option>
+          <option value="heavy">Précis (PC)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="source">Source vidéo</label>
+      <select id="source">
+        <option value="user">Caméra avant (selfie)</option>
+        <option value="environment">Caméra arrière</option>
+        <option value="file">Fichier vidéo (pour tester)</option>
+      </select>
+    </div>
+    <div class="field" id="fileField" style="display:none">
+      <label for="file">Choisis une vidéo</label>
+      <input id="file" type="file" accept="video/*">
+    </div>
+    <label class="check"><input id="voiceOn" type="checkbox" checked> Coach vocal (il parle)</label>
+    <label class="check"><input id="micOn" type="checkbox"> Micro mains libres dès le départ (je lui parle)</label>
+    <label class="check"><input id="recOn" type="checkbox"> Enregistrer ma séance (la vidéo reste sur cet appareil)</label>
+    <div class="field" id="recKindField" style="display:none">
+      <label for="recKind">Vidéo enregistrée</label>
+      <select id="recKind"><option value="overlay">Avec le squelette et les couleurs</option><option value="raw">Brute, sans squelette</option><option value="both">Les deux</option></select>
+    </div>
+    <details class="howto" id="aiBox">
+      <summary>Discuter librement avec l'IA (optionnel)</summary>
+      <label class="check" style="margin-top:8px"><input id="aiOn" type="checkbox"> Activer le dialogue avec l'IA</label>
+      <div class="field" style="margin-top:8px"><label for="apiKey">Ta clé d'API Anthropic</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"></div>
+      <div class="field" style="margin-top:8px"><label for="aiModel">Modèle</label>
+        <select id="aiModel"><option value="claude-opus-5-5">Claude Opus 5.5 (le plus capable)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (plus rapide, moins cher)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (le plus rapide)</option></select></div>
+      <label class="check" style="margin-top:8px"><input id="aiKeep" type="checkbox"> Retenir la clé sur cet appareil</label>
+      <p class="note" style="text-align:left;margin:8px 0 0">La clé reste dans ton navigateur et sert à appeler l'IA directement depuis cette page. L'IA reçoit seulement des mesures chiffrées (angles, scores, règles), jamais ta vidéo ni ton image. Chaque question est facturée sur le compte de la clé. Ne coche « retenir » que sur ton propre appareil.</p>
+    </details>
+    <button id="startBtn" class="btn primary">Démarrer</button>
+  </div>
+  <button id="histBtn" class="btn ghost" style="width:100%;max-width:460px">Mes séances</button>
+  <button id="installBtn" class="btn ghost" style="width:100%;max-width:460px;display:none">📲 Installer FormCoach sur cet appareil</button>
+
+  <div id="loadBox">
+    <div class="bar"><div id="loadBar"></div></div>
+    <div id="loadMsg">Chargement…</div>
+  </div>
+  <div id="errorBox"></div>
+
+  <p class="note">Ceci n'est pas un avis médical. Arrête en cas de douleur.<br>
+  <a href="?test">Lancer les tests du moteur</a></p>
+</section>
+
+<!-- ================= ÉCRAN SÉANCE ================= -->
+<section id="live" class="screen">
+  <div id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+  <div class="hud top">
+    <div class="chips">
+      <span class="chip" id="fps">— FPS</span>
+      <span class="chip" id="viewChip">Vue : —</span>
+      <span class="chip" id="recChip">● REC</span>
+    </div>
+    <div id="counter"><div class="n" id="repN">0</div><div class="goal" id="repGoal">/ 10</div><div class="last" id="repLast"></div></div>
+  </div>
+  <div id="big"></div>
+  <div id="sub"></div>
+  <div id="cue"></div>
+  <div id="askRow"><input id="askIn" placeholder="Pose ta question (ex. « suis-je bien placé ? »)" autocomplete="off"><button id="askBtn" class="btn primary small">Envoyer</button></div>
+  <div class="hud bottom">
+    <span id="disclaimer">Pas un avis médical. Arrête en cas de douleur.</span>
+    <div id="ctl">
+      <button id="micBtn" class="btn ghost" aria-label="Micro" aria-pressed="false">🎤</button>
+      <button id="askToggle" class="btn ghost" aria-label="Poser une question par écrit">💬</button>
+      <button id="pauseBtn" class="btn ghost">⏸ Pause</button>
+      <button id="restartBtn" class="btn ghost" aria-label="Recommencer">🔄</button>
+      <button id="stopBtn" class="btn stop">⏹ Terminer</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ÉCRAN BILAN ================= -->
+<section id="summary" class="screen page">
+  <h1>Bilan</h1>
+  <div class="card" id="sumCard"></div>
+  <button class="btn ghost" id="reviewBtn" style="max-width:460px;width:100%;display:none">▶ Revoir ma série</button>
+  <button class="btn primary" id="againBtn" style="max-width:460px">Continuer (nouvelle série)</button>
+  <button class="btn ghost" id="homeBtn" style="max-width:460px;width:100%">Accueil</button>
+  <p class="note">Ceci n'est pas un avis médical. Arrête en cas de douleur.</p>
+</section>
+
+<!-- ================= ÉCRAN MES SÉANCES ================= -->
+<section id="history" class="screen page">
+  <h1>Mes séances</h1>
+  <p class="note" id="histInfo"></p>
+  <div class="card" id="histList"></div>
+  <button class="btn ghost" id="histClear" style="max-width:460px;width:100%">Tout supprimer</button>
+  <button class="btn ghost" id="histHome" style="max-width:460px;width:100%">Accueil</button>
+</section>
+<div id="player"><div class="card">
+  <h2 id="plTitle"></h2>
+  <video id="plVideo" controls playsinline></video>
+  <select id="plKind" style="display:none"></select>
+  <div class="lbl">Repères : clique pour aller à l'instant (vert = bien, orange / rouge = à corriger)</div>
+  <div id="plMarks"></div><div id="plList"></div>
+  <div class="row"><button class="btn ghost small" id="plDl">⬇ Télécharger</button><button class="btn ghost small" id="plDel">🗑 Supprimer</button><button class="btn primary small" id="plClose">Fermer</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<!-- ================= ÉCRAN TESTS ================= -->
+<section id="tests" class="screen page">
+  <h1>Tests du moteur</h1>
+  <div class="card"><div id="testOut">…</div></div>
+  <a href="?">Retour à l'app</a>
+</section>
+
+<!-- ================= FENÊTRE "POURQUOI ?" ================= -->
+<div id="why"><div class="card" id="whyCard"></div></div>
+
+<script type="module">
+/* =====================================================================
+   FormCoach — fichier unique.
+   Sections : 1) config  2) lissage  3) géométrie  4) sources
+              5) exercices & règles  6) moteurs (répétitions / maintien)
+              7) détection  8) dessin  9) voix  10) séance  11) bilan
+              12) interface  13) tests
+   ===================================================================== */
+
+// ---------- 1) CONFIG ----------
+const MP_VERSION = "1.5.0";
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`;
+const MODEL_URLS = {
+  lite:  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+  full:  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+  heavy: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task",
+};
+const VISIBILITY_MIN = 0.6;
+const SIDE = {
+  left:  { shoulder: 11, elbow: 13, wrist: 15, hip: 23, knee: 25, ankle: 27, heel: 29, toe: 31 },
+  right: { shoulder: 12, elbow: 14, wrist: 16, hip: 24, knee: 26, ankle: 28, heel: 30, toe: 32 },
+};
+const BONES = [
+  [11,12],[11,13],[13,15],[12,14],[14,16],
+  [11,23],[12,24],[23,24],
+  [23,25],[25,27],[27,29],[29,31],[27,31],
+  [24,26],[26,28],[28,30],[30,32],[28,32],
+];
+const VOICE_GAP_MS = 3000;
+
+// ---------- 2) LISSAGE : filtre One-Euro ----------
+class LowPass { constructor(){ this.y = null; } f(x, a){ this.y = this.y === null ? x : a * x + (1 - a) * this.y; return this.y; } }
+class OneEuro {
+  constructor(minCutoff = 1.2, beta = 0.02, dCutoff = 1.0) { Object.assign(this, { minCutoff, beta, dCutoff }); this.x = new LowPass(); this.dx = new LowPass(); this.t = null; }
+  static alpha(cutoff, dt) { const tau = 1 / (2 * Math.PI * cutoff); return 1 / (1 + tau / dt); }
+  filter(value, tMs) {
+    if (this.t === null) { this.t = tMs; this.dx.f(0, 1); return this.x.f(value, 1); }
+    const dt = Math.max((tMs - this.t) / 1000, 1e-3); this.t = tMs;
+    const d = this.dx.f((value - this.x.y) / dt, OneEuro.alpha(this.dCutoff, dt));
+    return this.x.f(value, OneEuro.alpha(this.minCutoff + this.beta * Math.abs(d), dt));
+  }
+}
+class PoseSmoother {
+  constructor() { this.filters = new Map(); }
+  smooth(landmarks, tMs) {
+    return landmarks.map((p, i) => {
+      if (!this.filters.has(i)) this.filters.set(i, [new OneEuro(), new OneEuro(), new OneEuro()]);
+      const [fx, fy, fz] = this.filters.get(i);
+      return { x: fx.filter(p.x, tMs), y: fy.filter(p.y, tMs), z: fz.filter(p.z, tMs), visibility: p.visibility ?? 1 };
+    });
+  }
+  reset() { this.filters.clear(); }
+}
+
+// ---------- 3) GÉOMÉTRIE ----------
+// Points normalisés (0..1) ; "aspect" = largeur/hauteur de l'image, pour avoir de vrais angles.
+const P = (p, aspect) => ({ x: p.x * aspect, y: p.y });
+function angleDeg(a, b, c, aspect = 1) {
+  const A = P(a, aspect), B = P(b, aspect), C = P(c, aspect);
+  const v1 = { x: A.x - B.x, y: A.y - B.y }, v2 = { x: C.x - B.x, y: C.y - B.y };
+  const n = Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y);
+  if (n === 0) return NaN;
+  return Math.acos(Math.min(1, Math.max(-1, (v1.x * v2.x + v1.y * v2.y) / n))) * 180 / Math.PI;
+}
+// Inclinaison du segment bas→haut par rapport à la verticale. Positif = vers l'avant (dir = +1/-1).
+function leanFromVertical(low, high, dir, aspect = 1) {
+  const L = P(low, aspect), H = P(high, aspect);
+  return Math.atan2((H.x - L.x) * dir, L.y - H.y) * 180 / Math.PI;
+}
+// Angle de la cuisse / l'horizontale. Positif = hanche au-dessus du genou ; 0 = parallèle.
+function thighFromHorizontal(hip, knee, aspect = 1) {
+  const H = P(hip, aspect), K = P(knee, aspect);
+  return Math.atan2(K.y - H.y, Math.abs(K.x - H.x)) * 180 / Math.PI;
+}
+// Angle d'un segment par rapport à l'horizontale (0..90°)
+function fromHorizontal(a, b, aspect = 1) {
+  const A = P(a, aspect), B = P(b, aspect);
+  return Math.atan2(Math.abs(B.y - A.y), Math.abs(B.x - A.x)) * 180 / Math.PI;
+}
+// Écart vertical du point p par rapport à la droite a-b, en fraction de la longueur a-b.
+// Positif = p plus bas que la droite (hanches qui tombent) ; négatif = plus haut (fesses en l'air / cambrure).
+function offsetFromLine(a, b, p, aspect = 1) {
+  const A = P(a, aspect), B = P(b, aspect), Q = P(p, aspect);
+  const len = Math.hypot(B.x - A.x, B.y - A.y);
+  if (len < 1e-6 || Math.abs(B.x - A.x) < 1e-6) return 0;
+  const yLine = A.y + (B.y - A.y) * (Q.x - A.x) / (B.x - A.x);
+  return (Q.y - yLine) / len;
+}
+const dist = (a, b, aspect = 1) => Math.hypot((a.x - b.x) * aspect, a.y - b.y);
+function detectView(lm, aspect) {
+  const sw = dist(lm[11], lm[12], aspect);   // distance 2D : marche aussi couché (gainage latéral)
+  const mid = (i, j) => ({ x: (lm[i].x + lm[j].x) / 2, y: (lm[i].y + lm[j].y) / 2 });
+  const torso = dist(mid(11, 12), mid(23, 24), aspect);
+  if (torso < 1e-3) return "—";
+  const r = sw / torso;
+  return r > 0.45 ? "face" : r < 0.3 ? "profil" : "3/4";
+}
+const visibleAll = (lm, idx) => idx.every(i => (lm[i].visibility ?? 0) >= VISIBILITY_MIN);
+function bestSide(lm) {
+  const v = (s) => [s.hip, s.knee, s.ankle, s.shoulder, s.elbow, s.wrist].reduce((t, i) => t + (lm[i].visibility ?? 0), 0);
+  return v(SIDE.left) >= v(SIDE.right) ? "left" : "right";
+}
+const pts = (lm, sideKey) => Object.fromEntries(Object.entries(SIDE[sideKey]).map(([k, i]) => [k, lm[i]]));
+const facing = (s) => Math.sign(s.toe.x - s.heel.x) || 1;
+
+// ---------- 4) SOURCES ----------
+// niveau 1 = organisme reconnu / étude publiée ; verifie:false = contenu non relu en ligne (fiabilité plafonnée à "moyenne").
+const SOURCES = {
+  myer2014: { auteurs: "Myer GD et al.", titre: "The back squat: a proposed assessment of functional deficits and technical factors that limit performance", revue: "Strength Cond J, 2014;36(6):4-27", url: "https://doi.org/10.1519/SSC.0000000000000103", niveau: 1 },
+  schoenfeld2010: { auteurs: "Schoenfeld BJ", titre: "Squatting kinematics and kinetics and their application to exercise performance", revue: "J Strength Cond Res, 2010;24(12):3497-3506", url: "https://doi.org/10.1519/JSC.0b013e3181bac2d7", niveau: 1 },
+  escamilla2001: { auteurs: "Escamilla RF", titre: "Knee biomechanics of the dynamic squat exercise", revue: "Med Sci Sports Exerc, 2001;33(1):127-141", url: "https://doi.org/10.1097/00005768-200101000-00020", niveau: 1 },
+  fry2003: { auteurs: "Fry AC, Smith JC, Schilling BK", titre: "Effect of knee position on hip and knee torques during the barbell squat", revue: "J Strength Cond Res, 2003;17(4):629-633", url: "https://doi.org/10.1519/1533-4287(2003)017<0629:eokpoh>2.0.co;2", niveau: 1 },
+  dhahbi2018: { auteurs: "Dhahbi W et al.", titre: "Kinetic analysis of push-up exercises: a systematic review with practical recommendations", revue: "Sports Biomech, 2022;21(1):1-40", url: "https://doi.org/10.1080/14763141.2018.1512149", niveau: 1 },
+  suprak2013: { auteurs: "Suprak DN et al.", titre: "Scapular kinematics and shoulder elevation in a traditional push-up", revue: "J Athl Train, 2013;48(6):826-835", url: "https://doi.org/10.4085/1062-6050-48.5.08", niveau: 1 },
+  acsm2021: { auteurs: "American College of Sports Medicine", titre: "ACSM's Guidelines for Exercise Testing and Prescription (11e éd.) — protocole du test de pompes", revue: "Wolters Kluwer, 2021 (livre)", url: "", niveau: 1, verifie: false },
+  farrokhi2008: { auteurs: "Farrokhi S et al.", titre: "Trunk position influences the kinematics, kinetics, and muscle activity of the lead lower extremity during the forward lunge exercise", revue: "J Orthop Sports Phys Ther, 2008;38(7):403-409", url: "https://doi.org/10.2519/jospt.2008.2634", niveau: 1 },
+  comfort2015: { auteurs: "Comfort P et al.", titre: "Joint kinetics and kinematics during common lower limb rehabilitation exercises", revue: "J Athl Train, 2015;50(10):1011-1018", url: "https://doi.org/10.4085/1062-6050-50.9.05", niveau: 1 },
+  musalem2015: { auteurs: "Musalem LL et al.", titre: "Biomechanical and electromyographic comparisons of isometric trunk flexor endurance test postures: prone plank versus v-sit", revue: "J Appl Biomech, 2015;31(6):469-475", url: "https://doi.org/10.1123/jab.2014-0197", niveau: 1 },
+  chen2022: { auteurs: "Chen ZR et al.", titre: "Classification of plank techniques using wearable sensors", revue: "Sensors, 2022;22(12):4510", url: "https://doi.org/10.3390/s22124510", niveau: 1 },
+  contreras2015: { auteurs: "Contreras B et al.", titre: "A comparison of gluteus maximus, biceps femoris, and vastus lateralis EMG activity in the back squat and barbell hip thrust", revue: "J Appl Biomech, 2015;31(6):452-458", url: "https://doi.org/10.1123/jab.2014-0301", niveau: 1 },
+  choi2015: { auteurs: "Choi SA et al.", titre: "Isometric hip abduction using a Thera-Band alters gluteus maximus muscle activity and the anterior pelvic tilt angle during bridging exercise", revue: "J Electromyogr Kinesiol, 2015;25(2):310-315", url: "https://doi.org/10.1016/j.jelekin.2014.09.005", niveau: 1 },
+  oliveira2009: { auteurs: "Oliveira LF et al.", titre: "Effect of the shoulder position on the biceps brachii EMG in different dumbbell curls", revue: "J Sports Sci Med, 2009;8(1):24-29", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3737788/", niveau: 1 },
+  delgado2019: { auteurs: "Delgado J et al.", titre: "Comparison between back squat, Romanian deadlift, and barbell hip thrust for leg and hip muscle activities during hip extension", revue: "J Strength Cond Res, 2019;33(10):2595-2601", url: "https://doi.org/10.1519/JSC.0000000000003290", niveau: 1 },
+  coratella2020: { auteurs: "Coratella G et al.", titre: "An electromyographic analysis of lateral raise variations and frontal raise in competitive bodybuilders", revue: "Int J Environ Res Public Health, 2020;17(17):6015", url: "https://doi.org/10.3390/ijerph17176015", niveau: 1 },
+  cao2017: { auteurs: "Cao L et al.", titre: "Effects of force load, muscle fatigue, and magnetic stimulation on surface electromyography during side arm lateral raise task", revue: "Biomed Res Int, 2017:8943850", url: "https://doi.org/10.1155/2017/8943850", niveau: 1 },
+  youdas2010: { auteurs: "Youdas JW et al.", titre: "Surface electromyographic activation patterns and elbow joint motion during a pull-up, chin-up, or Perfect-Pullup rotational exercise", revue: "J Strength Cond Res, 2010;24(12):3404-3414", url: "https://doi.org/10.1519/JSC.0b013e3181f1598c", niveau: 1 },
+  mcgill1999: { auteurs: "McGill SM, Childs A, Liebenson C", titre: "Endurance times for low back stabilization exercises: clinical targets for testing and training from a normal database", revue: "Arch Phys Med Rehabil, 1999;80(8):941-944", url: "https://doi.org/10.1016/s0003-9993(99)90087-4", niveau: 1 },
+  collins2021: { auteurs: "Collins KS et al.", titre: "Differences in muscle activity and kinetics between the goblet squat and landmine squat in men and women", revue: "J Strength Cond Res, 2021;35(10):2661-2668", url: "https://doi.org/10.1519/JSC.0000000000004094", niveau: 1 },
+  coratella2021: { auteurs: "Coratella G et al.", titre: "The activation of gluteal, thigh, and lower back muscles in different squat variations performed by competitive bodybuilders", revue: "Int J Environ Res Public Health, 2021;18(2):772", url: "https://doi.org/10.3390/ijerph18020772", niveau: 1 },
+  saeterbakken2015: { auteurs: "Saeterbakken A et al.", titre: "The effect of performing bi- and unilateral row exercises on core muscle activation", revue: "Int J Sports Med, 2015;36(11):900-905", url: "https://doi.org/10.1055/s-0034-1398646", niveau: 1 },
+  mckenzie2022: { auteurs: "McKenzie A et al.", titre: "Bench, bar, and ring dips: do kinematics and muscle activity differ?", revue: "Int J Environ Res Public Health, 2022;19(20):13211", url: "https://doi.org/10.3390/ijerph192013211", niveau: 1 },
+  axler1997: { auteurs: "Axler CT, McGill SM", titre: "Low back loads over a variety of abdominal exercises: searching for the safest abdominal challenge", revue: "Med Sci Sports Exerc, 1997;29(6):804-811", url: "https://doi.org/10.1097/00005768-199706000-00011", niveau: 1 },
+  goli2026: { auteurs: "Goli A et al.", titre: "Does performing partial repetitions beyond momentary failure enhance muscle hypertrophy in volume-load-equated calf-raise resistance training?", revue: "Int J Exerc Sci, 2026;19(4):4003", url: "https://doi.org/10.70252/IJES2026403", niveau: 1 },
+  saeterbakken2013: { auteurs: "Saeterbakken AH, Fimland MS", titre: "Effects of body position and loading modality on muscle activity and strength in shoulder presses", revue: "J Strength Cond Res, 2013;27(7):1824-1831", url: "https://doi.org/10.1519/JSC.0b013e318276b873", niveau: 1 },
+};
+
+// ---------- 5) EXERCICES & RÈGLES ----------
+// type "reps" : comptage par la variable "driver". dir "down" = elle diminue pendant l'effort (ex. angle du genou au squat),
+//               "up" = elle augmente (ex. hanche au pont fessier). seuils : rest (position de départ), start (début du mouvement),
+//               attempt (amplitude minimale pour compter), rise (remontée qui marque le point bas).
+// type "hold" : maintien chronométré (planche).
+// Règle : agg = "min" | "max" (sur la répétition, si when(m)) | "top" (en position de départ après la rep) | "tempo" | "hold" (instantané).
+//         fiabilite "élevée" | "moyenne" | "faible" ; active:false = désactivée (documentée seulement).
+const r_ = (o) => ({ gravite: 1, live: false, fmt: (x) => `${Math.round(x)}`, ...o });
+const R_DISABLED = (o) => r_({ active: false, fiabilite: "faible", agg: "min", metric: "none", eval: () => "ok", message: "", conseil: "", mesure: "—", seuil: "—", ...o });
+const tempoRule = (id, sources, txtDown = "Contrôle la descente") => r_({
+  id, active: true, fiabilite: "moyenne", gravite: 0.5, agg: "tempo",
+  nom: "Phase de retour contrôlée", consigne: "Revenir à la position de départ plus lentement qu'on ne pousse (rapport ≥ 1,5).",
+  mesure: "Durée de la phase excentrique (retour/descente) ÷ durée de la phase de poussée.",
+  seuil: "OK ≥ 1,5 · limite 1–1,5 · erreur < 1",
+  eval: (q) => q >= 1.5 ? "ok" : q >= 1 ? "warn" : "bad", fmt: (q) => `rapport ${q.toFixed(1)}`,
+  message: txtDown, conseil: "Ralentis la phase de retour (environ 2 s) : tu gardes mieux le contrôle et le muscle travaille plus longtemps.",
+  sources, justification: "Myer et al. (squat) recommandent une descente 2 à 4 fois plus lente que la remontée ; appliqué ici par analogie, avec un seuil plus tolérant (1,5). Fiabilité moyenne, faible poids dans le score.",
+});
+
+const EXERCISES = {
+  // ---------------- SQUAT ----------------
+  squat: {
+    nom: "Squat (poids du corps)", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, en entier dans l'image (de la tête aux pieds), à 2-3 m. Téléphone à hauteur de hanche.",
+    howto: {
+      etapes: ["Pieds à largeur d'épaules (un peu plus si besoin), pointes légèrement ouvertes.", "Pousse les hanches vers l'arrière et plie les genoux en même temps.", "Garde le buste incliné à peu près comme tes tibias, le dos droit, la poitrine ouverte.", "Descends jusqu'à ce que les cuisses soient au moins parallèles au sol, talons au sol.", "Remonte en poussant dans tout le pied jusqu'à être complètement debout."],
+      erreurs: ["Descente trop courte", "Buste qui plonge vers l'avant", "Talons qui décollent", "Remontée incomplète", "Genoux qui rentrent vers l'intérieur (vérifiable seulement de face)"],
+      muscles: "Quadriceps, fessiers, ischio-jambiers, adducteurs, gainage du tronc.",
+    },
+    points: [11, 12, 23, 24, 25, 26, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey), dir = facing(s), shin = dist(s.knee, s.ankle, aspect) || 1e-3;
+      return { knee: angleDeg(s.hip, s.knee, s.ankle, aspect), thigh: thighFromHorizontal(s.hip, s.knee, aspect),
+        trunkVsShin: leanFromVertical(s.hip, s.shoulder, dir, aspect) - leanFromVertical(s.ankle, s.knee, dir, aspect),
+        heel: (s.toe.y - s.heel.y) / shin };
+    },
+    derive: (m, base) => ({ ...m, heelRise: base ? m.heel - base.heel : 0 }),
+    ready: (m) => m.knee > 165,
+    eccFirst: true, driver: "knee", dir: "down", seuils: { rest: 160, start: 150, attempt: 130, rise: 8 },
+    label: (m) => [["knee", `Genou ${Math.round(m.knee)}°`], ...(m.knee < 130 ? [["hip", `Cuisse ${m.thigh > 0 ? "+" : ""}${Math.round(m.thigh)}°`]] : [])],
+    partialMessage: "Répétition non comptée : descends plus bas",
+    rules: [
+      r_({ id: "squat_depth", active: true, fiabilite: "élevée", agg: "min", metric: "thigh", live: true, when: (m) => m.knee < 130, joints: (S) => [S.knee, S.hip],
+        nom: "Profondeur", consigne: "Descendre jusqu'à ce que les cuisses soient au moins parallèles au sol.",
+        mesure: "Angle de la cuisse (hanche → genou) par rapport à l'horizontale, au point le plus bas. 0° = parallèle.",
+        seuil: "OK ≤ 5° · limite 5–20° · erreur > 20°",
+        eval: (x) => x <= 5 ? "ok" : x <= 20 ? "warn" : "bad", fmt: (x) => `${Math.round(x)}° au-dessus de l'horizontale`,
+        message: "Descends plus bas, cuisses parallèles au sol",
+        conseil: "Descends jusqu'à ce que le haut de tes cuisses soit parallèle au sol. Si tu n'y arrives pas sans décoller les talons ou arrondir le dos, écarte un peu plus les pieds.",
+        sources: ["myer2014", "escamilla2001", "schoenfeld2010"],
+        justification: "Critère présent dans les 3 sources de niveau 1 (squat « parallèle » : hanche au niveau du genou ou un peu en dessous ; descendre plus bas est rarement nuisible selon Myer). Mesure stable de profil. La tolérance (5°/20°) est la nôtre : elle compense l'imprécision du point de hanche." }),
+      r_({ id: "squat_trunk_tibia", active: true, fiabilite: "moyenne", agg: "max", metric: "trunkVsShin", live: true, when: (m) => m.knee < 120, joints: (S) => [S.shoulder, S.hip],
+        nom: "Buste parallèle aux tibias", consigne: "Garder le buste incliné à peu près comme les tibias.",
+        mesure: "Inclinaison du buste moins inclinaison du tibia (par rapport à la verticale), dans la moitié basse du mouvement.",
+        seuil: "OK ≤ 15° · limite 15–25° · erreur > 25°",
+        eval: (x) => x <= 15 ? "ok" : x <= 25 ? "warn" : "bad", fmt: (x) => `buste ${Math.round(x)}° plus penché que les tibias`,
+        message: "Redresse le buste, poitrine ouverte",
+        conseil: "Garde la poitrine ouverte et le regard devant toi. Ton buste doit rester à peu près parallèle à tes tibias. Si tu penches trop, travaille la mobilité des chevilles et descends plus lentement.",
+        sources: ["myer2014"], justification: "Critère de l'outil de Myer et al. (« buste parallèle au tibia », jugé à l'œil, sans chiffre). Les seuils sont les nôtres : fiabilité moyenne." }),
+      r_({ id: "squat_heels", active: true, fiabilite: "moyenne", agg: "max", metric: "heelRise", live: true, when: (m) => m.knee < 150, joints: (S) => [S.heel, S.toe, S.ankle],
+        nom: "Talons au sol", consigne: "Garder les talons au sol pendant tout le mouvement.",
+        mesure: "Montée du talon par rapport aux orteils, comparée au calibrage, en fraction de la longueur du tibia.",
+        seuil: "OK ≤ 6 % · limite 6–12 % · erreur > 12 %",
+        eval: (x) => x <= 0.06 ? "ok" : x <= 0.12 ? "warn" : "bad", fmt: (x) => `talon monté de ${Math.round(x * 100)} %`,
+        message: "Garde les talons au sol",
+        conseil: "Pousse dans tout le pied, surtout les talons. S'ils décollent, ta cheville manque peut-être de mobilité : écarte un peu les pieds et ne descends pas plus bas que ce que tu contrôles.",
+        sources: ["myer2014", "schoenfeld2010"], justification: "Critère consensuel, mais les points talon/orteils de MediaPipe sont petits et instables : fiabilité moyenne." }),
+      r_({ id: "squat_lockout", active: true, fiabilite: "élevée", gravite: 0.6, agg: "top", metric: "knee",
+        nom: "Remontée complète", consigne: "Remonter jusqu'à être complètement debout.",
+        mesure: "Angle du genou maximum en haut, après la répétition.", seuil: "OK ≥ 165° · sinon limite",
+        eval: (x) => x >= 165 ? "ok" : "warn", fmt: (x) => `genou à ${Math.round(x)}° en haut`,
+        message: "Remonte jusqu'en haut, jambes tendues", conseil: "Termine chaque répétition debout, hanches et genoux tendus, avant de redescendre.",
+        sources: ["myer2014"], justification: "Myer et al. décrivent la fin de la remontée comme le retour hanches, genoux et chevilles tendus. C'est la définition d'une répétition complète ; angle du genou très stable de profil." }),
+      tempoRule("squat_tempo", ["myer2014"]),
+      R_DISABLED({ id: "squat_knees_past_toes", nom: "Genoux qui dépassent les orteils (règle écartée)", sources: ["fry2003", "myer2014", "schoenfeld2010"],
+        justification: "Volontairement NON utilisée : Myer et al. disent de ne pas limiter l'avancée des genoux tant que les pieds restent à plat, et Fry et al. montrent qu'empêcher les genoux d'avancer transfère la charge vers les hanches et le bas du dos." }),
+      R_DISABLED({ id: "squat_knee_valgus", nom: "Genoux qui rentrent vers l'intérieur (à valider)", mesure: "Nécessite une vue de face.", sources: ["myer2014"],
+        justification: "Critère important, invisible de profil. Désactivé jusqu'à l'ajout d'une analyse de face." }),
+      R_DISABLED({ id: "squat_lumbar", nom: "Dos qui s'arrondit en bas (à valider)", mesure: "Pas de points sur la colonne.", sources: ["myer2014", "schoenfeld2010"],
+        justification: "Critère important, pas mesurable avec les 33 points de MediaPipe. Désactivé." }),
+    ],
+  },
+
+  // ---------------- POMPE ----------------
+  pushup: {
+    nom: "Pompe", vue: "profil", type: "reps",
+    consignesPlacement: "Pose le téléphone au sol à 2-3 m, de côté. Mets-toi en position de pompe, bras tendus, tout le corps visible.",
+    howto: {
+      etapes: ["Mains au sol un peu plus larges que les épaules, bras tendus.", "Corps gainé en ligne droite des épaules aux chevilles (abdos et fessiers serrés).", "Descends en pliant les coudes jusqu'à environ 90° (poitrine proche du sol).", "Garde les coudes à environ 45° du corps, pas écartés à l'horizontale.", "Pousse jusqu'à avoir les bras tendus, sans casser l'alignement."],
+      erreurs: ["Hanches qui tombent", "Fesses trop hautes", "Descente trop courte", "Bras pas tendus en haut", "Coudes trop écartés (visible seulement de face)"],
+      muscles: "Pectoraux, triceps, deltoïdes antérieurs, gainage du tronc.",
+    },
+    points: [11, 12, 13, 14, 15, 16, 23, 24, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { elbow: angleDeg(s.shoulder, s.elbow, s.wrist, aspect), hipOffset: offsetFromLine(s.shoulder, s.ankle, s.hip, aspect),
+        bodyTilt: fromHorizontal(s.shoulder, s.ankle, aspect) };
+    },
+    ready: (m) => m.elbow > 155 && m.bodyTilt < 40,
+    eccFirst: true, driver: "elbow", dir: "down", seuils: { rest: 155, start: 145, attempt: 120, rise: 8 },
+    label: (m) => [["elbow", `Coude ${Math.round(m.elbow)}°`]],
+    partialMessage: "Répétition non comptée : descends plus bas",
+    rules: [
+      r_({ id: "pushup_depth", active: true, fiabilite: "moyenne", agg: "min", metric: "elbow", live: true, when: (m) => m.elbow < 120, joints: (S) => [S.elbow],
+        nom: "Amplitude (descente)", consigne: "Descendre jusqu'à ce que les coudes soient pliés à environ 90°.",
+        mesure: "Angle du coude au point le plus bas.", seuil: "OK ≤ 95° · limite 95–110° · erreur > 110°",
+        eval: (x) => x <= 95 ? "ok" : x <= 110 ? "warn" : "bad", fmt: (x) => `coude à ${Math.round(x)}° en bas`,
+        message: "Descends plus bas, coudes à 90°", conseil: "Descends jusqu'à ce que tes coudes forment un angle droit (poitrine proche du sol). Si c'est trop dur, fais les pompes sur les genoux ou les mains surélevées.",
+        sources: ["acsm2021", "dhahbi2018"], justification: "Le coude à 90° est le critère d'une répétition valide dans les protocoles de test de pompes (ACSM, contenu non relu en ligne). La revue de Dhahbi et al. montre que l'amplitude change fortement la charge. Fiabilité moyenne." }),
+      r_({ id: "pushup_lockout", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "elbow",
+        nom: "Bras tendus en haut", consigne: "Revenir bras tendus à chaque répétition.",
+        mesure: "Angle du coude maximum en haut.", seuil: "OK ≥ 160° · sinon limite",
+        eval: (x) => x >= 160 ? "ok" : "warn", fmt: (x) => `coude à ${Math.round(x)}° en haut`,
+        message: "Tends complètement les bras en haut", conseil: "Termine chaque pompe bras tendus avant de redescendre.",
+        sources: ["acsm2021"], justification: "Définition d'une répétition complète dans les protocoles de test. Angle du coude stable de profil, mais source non relue en ligne : fiabilité moyenne." }),
+      r_({ id: "pushup_hip_sag", active: true, fiabilite: "moyenne", agg: "max", metric: "hipOffset", live: true, joints: (S) => [S.hip, S.shoulder, S.ankle],
+        nom: "Hanches qui tombent", consigne: "Garder le corps en ligne droite des épaules aux chevilles.",
+        mesure: "Écart de la hanche sous la ligne épaule–cheville, en % de la longueur du corps.", seuil: "OK ≤ 5 % · limite 5–10 % · erreur > 10 %",
+        eval: (x) => x <= 0.05 ? "ok" : x <= 0.10 ? "warn" : "bad", fmt: (x) => `hanche ${Math.round(x * 100)} % sous la ligne`,
+        message: "Serre les abdos, ne laisse pas tomber les hanches", conseil: "Contracte abdos et fessiers pour garder une planche bien droite pendant toute la pompe.",
+        sources: ["acsm2021", "dhahbi2018"], justification: "Le dos droit fait partie des critères des tests de pompes (ACSM, non relu en ligne). Mesure assez stable de profil ; seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "pushup_pike", active: true, fiabilite: "moyenne", agg: "min", metric: "hipOffset", live: true, joints: (S) => [S.hip],
+        nom: "Fesses trop hautes", consigne: "Ne pas lever les fesses.",
+        mesure: "Écart de la hanche au-dessus de la ligne épaule–cheville.", seuil: "OK ≥ -6 % · limite -6 à -12 % · erreur < -12 %",
+        eval: (x) => x >= -0.06 ? "ok" : x >= -0.12 ? "warn" : "bad", fmt: (x) => `hanche ${Math.round(-x * 100)} % au-dessus de la ligne`,
+        message: "Descends les fesses, corps aligné", conseil: "Garde les hanches dans l'alignement épaules–chevilles : ni trop basses, ni en l'air.",
+        sources: ["acsm2021"], justification: "Même critère d'alignement que ci-dessus ; seuils fixés par nous : fiabilité moyenne." }),
+      tempoRule("pushup_tempo", ["myer2014"], "Contrôle la descente"),
+      R_DISABLED({ id: "pushup_elbow_flare", nom: "Coudes trop écartés (à valider)", mesure: "Nécessite une vue de face ou de dessus.", sources: ["suprak2013"],
+        justification: "Suprak et al. montrent que les bras écartés à ~90° placent l'omoplate dans une position à risque de conflit. Invisible de profil : désactivé." }),
+    ],
+  },
+
+  // ---------------- FENTE AVANT ----------------
+  lunge: {
+    nom: "Fente avant", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, en entier dans l'image, avec de la place devant toi pour faire un grand pas.",
+    howto: {
+      etapes: ["Debout, pieds à largeur de hanches.", "Fais un grand pas en avant.", "Descends en pliant les deux genoux : genou avant vers 90°, genou arrière proche du sol.", "Garde le buste droit (ou légèrement penché si tu veux cibler les fessiers).", "Pousse sur le pied avant pour revenir debout. Alterne les jambes."],
+      erreurs: ["Descente trop courte", "Genou arrière trop haut", "Genou avant qui rentre vers l'intérieur (visible de face)"],
+      muscles: "Quadriceps, fessiers, ischio-jambiers, adducteurs.",
+    },
+    points: [11, 12, 23, 24, 25, 26, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right"), dir = facing(pts(lm, sideKey));
+      const front = (L.ankle.x - Rr.ankle.x) * dir > 0 ? L : Rr, back = front === L ? Rr : L;
+      const shin = dist(back.knee, back.ankle, aspect) || 1e-3;
+      return { front: angleDeg(front.hip, front.knee, front.ankle, aspect), backKneeHeight: (Math.max(back.ankle.y, back.toe.y) - back.knee.y) / shin,
+        trunk: Math.abs(leanFromVertical(front.hip, front.shoulder, dir, aspect)) };
+    },
+    ready: (m) => m.front > 160,
+    eccFirst: true, driver: "front", dir: "down", seuils: { rest: 160, start: 150, attempt: 125, rise: 8 },
+    label: (m) => [["knee", `Genou avant ${Math.round(m.front)}°`]],
+    partialMessage: "Répétition non comptée : descends plus bas",
+    rules: [
+      r_({ id: "lunge_depth", active: true, fiabilite: "moyenne", agg: "min", metric: "front", live: true, when: (m) => m.front < 125, joints: (S) => [S.knee],
+        nom: "Profondeur", consigne: "Descendre jusqu'à ce que le genou avant soit plié à environ 90°.",
+        mesure: "Angle du genou avant au point le plus bas.", seuil: "OK ≤ 100° · limite 100–115° · erreur > 115°",
+        eval: (x) => x <= 100 ? "ok" : x <= 115 ? "warn" : "bad", fmt: (x) => `genou avant à ${Math.round(x)}°`,
+        message: "Descends plus bas, genou avant à 90°", conseil: "Fais un pas assez grand et descends jusqu'à ce que ta cuisse avant soit presque parallèle au sol.",
+        sources: ["comfort2015"], justification: "Comfort et al. mesurent la flexion du genou en fente (bien plus grande qu'au squat unipodal). Le seuil de 90-100° est la consigne d'entraînement courante, pas une limite issue d'une étude : fiabilité moyenne." }),
+      r_({ id: "lunge_back_knee", active: true, fiabilite: "faible", agg: "min", metric: "backKneeHeight",
+        nom: "Genou arrière proche du sol", consigne: "Le genou arrière descend près du sol, sans le toucher.",
+        mesure: "Hauteur du genou arrière au-dessus du sol, en fraction de la longueur du tibia.", seuil: "Astuce si > 45 %",
+        eval: (x) => x <= 0.45 ? "ok" : "warn", fmt: (x) => `genou arrière à ${Math.round(x * 100)} % du tibia`,
+        message: "Descends le genou arrière", conseil: "Laisse descendre ton genou arrière jusqu'à quelques centimètres du sol.",
+        sources: ["comfort2015"], justification: "Consigne d'entraînement courante sans seuil publié ; le genou arrière est souvent caché de profil. Astuce seulement." }),
+      r_({ id: "lunge_trunk", active: true, fiabilite: "faible", agg: "max", metric: "trunk",
+        nom: "Buste droit", consigne: "Buste droit pour cibler surtout les cuisses (penché = plus de fessiers).",
+        mesure: "Inclinaison du buste par rapport à la verticale.", seuil: "Astuce si > 30°",
+        eval: (x) => x <= 30 ? "ok" : "warn", fmt: (x) => `buste penché de ${Math.round(x)}°`,
+        message: "Garde le buste droit", conseil: "Buste droit = travail centré sur les cuisses. Pencher le buste en avant n'est pas une faute : ça sollicite davantage les fessiers et les ischios.",
+        sources: ["farrokhi2008"], justification: "Farrokhi et al. montrent que pencher le buste augmente le travail des extenseurs de hanche : c'est une variante, pas une erreur. Astuce seulement, hors score." }),
+      tempoRule("lunge_tempo", ["myer2014"]),
+      R_DISABLED({ id: "lunge_valgus", nom: "Genou avant qui rentre (à valider)", mesure: "Nécessite une vue de face.", sources: ["comfort2015"], justification: "Invisible de profil." }),
+      R_DISABLED({ id: "lunge_knee_past_toes", nom: "Genou avant qui dépasse les orteils (règle écartée)", sources: ["fry2003"], justification: "Par analogie avec le squat (Fry et al.), limiter l'avancée du genou reporte la charge vers la hanche et le dos : non utilisée." }),
+    ],
+  },
+
+  // ---------------- PONT FESSIER ----------------
+  bridge: {
+    nom: "Pont fessier", vue: "profil", type: "reps",
+    consignesPlacement: "Allonge-toi sur le dos, de profil par rapport au téléphone posé au sol à 2-3 m. Genoux pliés, pieds au sol.",
+    howto: {
+      etapes: ["Allongé sur le dos, genoux pliés, pieds à plat à largeur de hanches.", "Bras le long du corps.", "Serre les fessiers et monte les hanches jusqu'à former une ligne épaules–hanches–genoux.", "Tiens 1 seconde en haut sans cambrer le bas du dos.", "Redescends doucement."],
+      erreurs: ["Hanches pas assez hautes", "Bas du dos trop cambré en haut", "Descente trop rapide"],
+      muscles: "Fessiers, ischio-jambiers, érecteurs du rachis.",
+    },
+    points: [11, 12, 23, 24, 25, 26, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { hip: angleDeg(s.shoulder, s.hip, s.knee, aspect), arch: offsetFromLine(s.shoulder, s.knee, s.hip, aspect) };
+    },
+    ready: (m) => m.hip < 150,
+    eccFirst: false, driver: "hip", dir: "up", seuils: { rest: 150, start: 155, attempt: 160, rise: 6 },
+    label: (m) => [["hip", `Hanche ${Math.round(m.hip)}°`]],
+    partialMessage: "Répétition non comptée : monte plus haut",
+    rules: [
+      r_({ id: "bridge_lockout", active: true, fiabilite: "moyenne", agg: "max", metric: "hip", live: true, when: (m) => m.hip > 155, joints: (S) => [S.hip],
+        nom: "Extension de hanche complète", consigne: "Monter jusqu'à former une ligne épaules–hanches–genoux.",
+        mesure: "Angle épaule–hanche–genou maximum.", seuil: "OK ≥ 165° · limite 155–165° · erreur < 155°",
+        eval: (x) => x >= 165 ? "ok" : x >= 155 ? "warn" : "bad", fmt: (x) => `hanche à ${Math.round(x)}°`,
+        message: "Monte les hanches plus haut, serre les fessiers", conseil: "Pousse dans les talons et serre les fessiers jusqu'à ce que tes épaules, hanches et genoux soient alignés.",
+        sources: ["contreras2015", "choi2015"], justification: "Le travail des fessiers est maximal en fin d'extension de hanche (Contreras et al., hip thrust). Seuils fixés par nous ; mesure stable de profil : fiabilité moyenne." }),
+      r_({ id: "bridge_arch", active: true, fiabilite: "faible", agg: "min", metric: "arch",
+        nom: "Pas de cambrure en haut", consigne: "Ne pas pousser les hanches au-delà de l'alignement en cambrant le dos.",
+        mesure: "Hanche au-dessus de la ligne épaule–genou.", seuil: "Astuce si > 8 % au-dessus",
+        eval: (x) => x >= -0.08 ? "ok" : "warn", fmt: (x) => `hanche ${Math.round(-x * 100)} % au-dessus de la ligne`,
+        message: "Ne cambre pas, serre les fessiers", conseil: "En haut, arrête-toi à l'alignement : c'est le fessier qui doit finir le mouvement, pas le bas du dos.",
+        sources: ["choi2015"], justification: "Choi et al. montrent que la bascule du bassin varie selon la technique. Le bas du dos n'est pas visible avec MediaPipe : astuce seulement." }),
+      tempoRule("bridge_tempo", ["myer2014"]),
+    ],
+  },
+
+  // ---------------- CURL BICEPS ----------------
+  curl: {
+    nom: "Curl biceps (haltère)", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, debout, le bras qui travaille du côté du téléphone, tout le haut du corps et les hanches visibles.",
+    howto: {
+      etapes: ["Debout, haltère en main, bras tendu le long du corps, paume vers l'avant.", "Coude collé au corps : seul l'avant-bras bouge.", "Monte l'haltère en pliant le coude, sans balancer le buste.", "Redescends lentement jusqu'à ce que le bras soit tendu."],
+      erreurs: ["Coude qui avance", "Buste qui balance pour s'aider", "Amplitude incomplète en haut ou en bas"],
+      muscles: "Biceps, brachial, brachio-radial.",
+    },
+    points: [11, 12, 23, 24],
+    sidePoints: ["shoulder", "elbow", "wrist", "hip"],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { elbow: angleDeg(s.shoulder, s.elbow, s.wrist, aspect), upperArm: Math.abs(leanFromVertical(s.elbow, s.shoulder, 1, aspect)),
+        trunk: leanFromVertical(s.hip, s.shoulder, 1, aspect) };
+    },
+    derive: (m, base) => ({ ...m, swing: base ? Math.abs(m.trunk - base.trunk) : 0 }),
+    ready: (m) => m.elbow > 150,
+    eccFirst: false, driver: "elbow", dir: "down", seuils: { rest: 145, start: 135, attempt: 90, rise: 8 },
+    label: (m) => [["elbow", `Coude ${Math.round(m.elbow)}°`]],
+    partialMessage: "Répétition non comptée : monte plus haut",
+    rules: [
+      r_({ id: "curl_top", active: true, fiabilite: "moyenne", agg: "min", metric: "elbow",
+        nom: "Amplitude en haut", consigne: "Monter jusqu'à ce que l'avant-bras soit proche du biceps.",
+        mesure: "Angle du coude minimum.", seuil: "OK ≤ 60° · limite 60–80° · erreur > 80°",
+        eval: (x) => x <= 60 ? "ok" : x <= 80 ? "warn" : "bad", fmt: (x) => `coude à ${Math.round(x)}° en haut`,
+        message: "Monte plus haut", conseil: "Monte l'haltère jusqu'à ce que ton avant-bras soit presque vertical, sans avancer le coude.",
+        sources: ["oliveira2009"], justification: "Oliveira et al. montrent que le biceps reste très actif sur toute l'amplitude du curl debout. Seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "curl_bottom", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "elbow",
+        nom: "Bras tendu en bas", consigne: "Redescendre jusqu'à avoir le bras tendu.",
+        mesure: "Angle du coude en bas, après la répétition.", seuil: "OK ≥ 150° · sinon limite",
+        eval: (x) => x >= 150 ? "ok" : "warn", fmt: (x) => `coude à ${Math.round(x)}° en bas`,
+        message: "Descends complètement, bras tendu", conseil: "Redescends jusqu'à ce que ton bras soit tendu avant de remonter.",
+        sources: ["oliveira2009"], justification: "Amplitude complète, comme ci-dessus. Angle du coude stable de profil ; seuil fixé par nous." }),
+      r_({ id: "curl_elbow_fixed", active: true, fiabilite: "moyenne", agg: "max", metric: "upperArm", live: true, joints: (S) => [S.elbow, S.shoulder],
+        nom: "Coude fixe", consigne: "Garder le coude collé au corps, le bras vertical.",
+        mesure: "Inclinaison du bras (épaule → coude) par rapport à la verticale.", seuil: "OK ≤ 20° · limite 20–35° · erreur > 35°",
+        eval: (x) => x <= 20 ? "ok" : x <= 35 ? "warn" : "bad", fmt: (x) => `bras incliné de ${Math.round(x)}°`,
+        message: "Garde le coude collé au corps", conseil: "Ton coude doit rester immobile contre ton flanc : si il avance, ce sont les épaules qui travaillent à la place du biceps.",
+        sources: ["oliveira2009"], justification: "Oliveira et al. montrent que la position de l'épaule change l'activité du biceps ; garder l'épaule fixe isole le muscle. Seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "curl_swing", active: true, fiabilite: "moyenne", agg: "max", metric: "swing", live: true, joints: (S) => [S.hip, S.shoulder],
+        nom: "Pas d'élan du buste", consigne: "Ne pas balancer le buste pour s'aider.",
+        mesure: "Variation de l'inclinaison du buste par rapport au calibrage.", seuil: "OK ≤ 8° · limite 8–15° · erreur > 15°",
+        eval: (x) => x <= 8 ? "ok" : x <= 15 ? "warn" : "bad", fmt: (x) => `buste qui bouge de ${Math.round(x)}°`,
+        message: "Ne balance pas le buste", conseil: "Si tu dois balancer le buste pour monter, l'haltère est trop lourd : prends plus léger.",
+        sources: ["oliveira2009"], justification: "L'élan déplace le travail vers d'autres muscles (même logique qu'Oliveira et al.). Seuils fixés par nous : fiabilité moyenne." }),
+      tempoRule("curl_tempo", ["myer2014"], "Redescends plus lentement"),
+    ],
+  },
+
+  // ---------------- DÉVELOPPÉ ÉPAULES ----------------
+  press: {
+    nom: "Développé épaules (haltères)", vue: "face", type: "reps",
+    consignesPlacement: "Mets-toi de face, à 2-3 m, haut du corps et hanches visibles, haltères à hauteur d'épaules.",
+    howto: {
+      etapes: ["Debout ou assis, haltères à hauteur d'épaules, paumes vers l'avant.", "Abdos et fessiers serrés pour ne pas cambrer.", "Pousse les deux haltères vers le haut en même temps jusqu'à bras tendus.", "Redescends lentement à hauteur d'épaules."],
+      erreurs: ["Bras pas tendus en haut", "Un bras qui monte avant l'autre", "Dos trop cambré (visible de profil)"],
+      muscles: "Deltoïdes, triceps, trapèzes, gainage.",
+    },
+    points: [11, 12, 13, 14, 15, 16, 23, 24],
+    metrics(lm, aspect) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right");
+      const eL = angleDeg(L.shoulder, L.elbow, L.wrist, aspect), eR = angleDeg(Rr.shoulder, Rr.elbow, Rr.wrist, aspect);
+      const sw = dist(L.shoulder, Rr.shoulder, aspect) || 1e-3;
+      return { elbow: (eL + eR) / 2, asym: Math.abs(L.wrist.y - Rr.wrist.y) / sw };
+    },
+    ready: (m) => m.elbow < 110,
+    eccFirst: false, driver: "elbow", dir: "up", seuils: { rest: 110, start: 120, attempt: 145, rise: 8 },
+    label: (m) => [["elbow", `Coudes ${Math.round(m.elbow)}°`]],
+    partialMessage: "Répétition non comptée : pousse plus haut",
+    rules: [
+      r_({ id: "press_lockout", active: true, fiabilite: "moyenne", agg: "max", metric: "elbow", live: true, when: (m) => m.elbow > 130, joints: () => [13, 14, 15, 16],
+        nom: "Bras tendus en haut", consigne: "Pousser jusqu'à avoir les bras tendus au-dessus de la tête.",
+        mesure: "Angle moyen des deux coudes au point le plus haut.", seuil: "OK ≥ 160° · limite 150–160° · erreur < 150°",
+        eval: (x) => x >= 160 ? "ok" : x >= 150 ? "warn" : "bad", fmt: (x) => `coudes à ${Math.round(x)}° en haut`,
+        message: "Tends complètement les bras au-dessus de la tête", conseil: "Pousse jusqu'à avoir les bras tendus, haltères au-dessus des épaules.",
+        sources: ["saeterbakken2013"], justification: "Saeterbakken et Fimland décrivent l'exercice et l'activité des deltoïdes selon la position ; l'extension complète est la définition d'une répétition. Seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "press_symmetry", active: true, fiabilite: "faible", agg: "max", metric: "asym", live: true, joints: () => [15, 16],
+        nom: "Les deux bras ensemble", consigne: "Monter les deux haltères à la même vitesse.",
+        mesure: "Différence de hauteur entre les deux poignets, en fraction de la largeur des épaules.", seuil: "Astuce si > 25 %",
+        eval: (x) => x <= 0.25 ? "ok" : "warn", fmt: (x) => `écart de ${Math.round(x * 100)} %`,
+        message: "Pousse les deux bras en même temps", conseil: "Si un bras monte toujours après l'autre, travaille un peu plus léger et concentre-toi sur le côté faible.",
+        sources: ["saeterbakken2013"], justification: "Aucune source ne donne de seuil ; utile mais non validé. Astuce seulement." }),
+      tempoRule("press_tempo", ["myer2014"], "Redescends plus lentement"),
+      R_DISABLED({ id: "press_arch", nom: "Dos trop cambré (à valider)", mesure: "Nécessite une vue de profil.", sources: ["saeterbakken2013"], justification: "Invisible de face. Désactivé." }),
+    ],
+  },
+
+  // ---------------- PLANCHE (maintien) ----------------
+  plank: {
+    nom: "Planche (gainage)", vue: "profil", type: "hold",
+    consignesPlacement: "Pose le téléphone au sol à 2-3 m, de côté. Mets-toi en planche sur les avant-bras, tout le corps visible.",
+    howto: {
+      etapes: ["Avant-bras au sol, coudes sous les épaules.", "Jambes tendues, appui sur la pointe des pieds.", "Corps en ligne droite de la tête aux talons.", "Serre abdos et fessiers, respire normalement."],
+      erreurs: ["Hanches qui tombent", "Fesses trop hautes", "Coudes trop en avant des épaules"],
+      muscles: "Transverse, grands droits, obliques, fessiers, épaules.",
+    },
+    points: [11, 12, 13, 14, 23, 24, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { hipOffset: offsetFromLine(s.shoulder, s.ankle, s.hip, aspect), bodyTilt: fromHorizontal(s.shoulder, s.ankle, aspect),
+        armLean: Math.abs(leanFromVertical(s.elbow, s.shoulder, 1, aspect)) };
+    },
+    ready: (m) => m.bodyTilt < 35,
+    inPosition: (m) => m.bodyTilt < 40,
+    label: (m) => [["hip", `Hanche ${m.hipOffset >= 0 ? "−" : "+"}${Math.abs(Math.round(m.hipOffset * 100))} %`]],
+    rules: [
+      r_({ id: "plank_sag", active: true, fiabilite: "moyenne", agg: "hold", metric: "hipOffset", live: true, joints: (S) => [S.hip, S.shoulder, S.ankle],
+        nom: "Hanches qui tombent", consigne: "Garder le corps aligné, sans laisser tomber les hanches.",
+        mesure: "Écart de la hanche sous la ligne épaule–cheville.", seuil: "OK ≤ 5 % · limite 5–10 % · erreur > 10 %",
+        eval: (x) => x <= 0.05 ? "ok" : x <= 0.10 ? "warn" : "bad", fmt: (x) => `${Math.round(x * 100)} %`,
+        message: "Remonte les hanches, serre les abdos", conseil: "Contracte abdos et fessiers et pousse le sol avec les avant-bras. Si tu ne tiens plus l'alignement, arrête la série : une planche mal faite charge le bas du dos.",
+        sources: ["musalem2015", "chen2022"], justification: "Les études décrivent la planche comme un maintien du tronc aligné et comparent la posture lombaire (Musalem) ; Chen et al. classent des déviations de la technique standard. Les seuils sont les nôtres : fiabilité moyenne." }),
+      r_({ id: "plank_pike", active: true, fiabilite: "moyenne", agg: "hold", metric: "hipOffset", live: true, joints: (S) => [S.hip],
+        nom: "Fesses trop hautes", consigne: "Ne pas lever les fesses.",
+        mesure: "Écart de la hanche au-dessus de la ligne épaule–cheville.", seuil: "OK ≥ -6 % · limite -6 à -12 % · erreur < -12 %",
+        eval: (x) => x >= -0.06 ? "ok" : x >= -0.12 ? "warn" : "bad", fmt: (x) => `${Math.round(-x * 100)} %`,
+        message: "Descends les fesses, corps aligné", conseil: "Fesses en l'air = moins de travail des abdos. Aligne épaules, hanches et chevilles.",
+        sources: ["chen2022"], justification: "Même critère d'alignement ; seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "plank_elbows", active: true, fiabilite: "faible", agg: "hold", metric: "armLean",
+        nom: "Coudes sous les épaules", consigne: "Placer les coudes juste sous les épaules.",
+        mesure: "Inclinaison du bras (coude → épaule) par rapport à la verticale.", seuil: "Astuce si > 20°",
+        eval: (x) => x <= 20 ? "ok" : "warn", fmt: (x) => `${Math.round(x)}°`,
+        message: "Coudes sous les épaules", conseil: "Place tes coudes juste sous tes épaules pour soulager les épaules.",
+        sources: ["chen2022"], justification: "Consigne courante sans seuil publié relu. Astuce seulement." }),
+    ],
+  },
+
+  // ================= LOT 2 =================
+  // ---------------- SOULEVÉ DE TERRE JAMBES TENDUES (RDL) ----------------
+  rdl: {
+    nom: "Soulevé de terre jambes tendues (RDL)", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, en entier dans l'image, haltères ou barre en main, bras tendus.",
+    howto: {
+      etapes: ["Debout, pieds à largeur de hanches, charge contre les cuisses.", "Genoux légèrement fléchis, et ils restent fixes.", "Pousse les hanches vers l'arrière en gardant le dos plat : le buste s'incline, la charge glisse le long des jambes.", "Descends jusqu'à sentir l'étirement des ischio-jambiers (souvent sous les genoux).", "Remonte en poussant les hanches vers l'avant jusqu'à être debout."],
+      erreurs: ["Plier les genoux comme un squat", "Dos qui s'arrondit (non mesurable par l'app)", "Remontée incomplète"],
+      muscles: "Ischio-jambiers, fessiers, érecteurs du rachis.",
+    },
+    points: [11, 12, 23, 24, 25, 26, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { hip: angleDeg(s.shoulder, s.hip, s.knee, aspect), knee: angleDeg(s.hip, s.knee, s.ankle, aspect) };
+    },
+    ready: (m) => m.hip > 165 && m.knee > 150,
+    eccFirst: true, driver: "hip", dir: "down", seuils: { rest: 160, start: 150, attempt: 125, rise: 8 },
+    label: (m) => [["hip", `Hanche ${Math.round(m.hip)}°`], ["knee", `Genou ${Math.round(m.knee)}°`]],
+    partialMessage: "Répétition non comptée : penche-toi plus",
+    rules: [
+      r_({ id: "rdl_knees", active: true, fiabilite: "moyenne", agg: "min", metric: "knee", live: true, joints: (S) => [S.knee],
+        nom: "Genoux presque fixes (charnière de hanche)", consigne: "Garder les genoux légèrement fléchis et fixes : ce sont les hanches qui bougent.",
+        mesure: "Angle du genou minimum pendant la répétition.", seuil: "OK ≥ 140° · limite 125–140° · erreur < 125°",
+        eval: (x) => x >= 140 ? "ok" : x >= 125 ? "warn" : "bad", fmt: (x) => `genou à ${Math.round(x)}°`,
+        message: "Ne plie pas les genoux, pousse les hanches en arrière", conseil: "Imagine que tu fermes une porte avec les fesses : les hanches reculent, les genoux restent presque fixes.",
+        sources: ["delgado2019"], justification: "Delgado et al. montrent que le RDL isole les extenseurs de hanche, alors que le squat sollicite aussi les extenseurs du genou : plier les genoux transforme l'exercice. Seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "rdl_depth", active: true, fiabilite: "faible", agg: "min", metric: "hip",
+        nom: "Amplitude", consigne: "Descendre tant que le dos reste plat (souvent buste à 45° ou plus).",
+        mesure: "Angle épaule–hanche–genou minimum.", seuil: "Astuce si > 110°",
+        eval: (x) => x <= 110 ? "ok" : "warn", fmt: (x) => `hanche à ${Math.round(x)}°`,
+        message: "Descends un peu plus si ton dos reste plat", conseil: "Descends jusqu'à sentir l'étirement derrière les cuisses, mais jamais au prix d'un dos rond.",
+        sources: ["delgado2019"], justification: "L'amplitude dépend de la souplesse de chacun et le dos n'est pas mesurable : astuce seulement." }),
+      r_({ id: "rdl_lockout", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "hip",
+        nom: "Hanches tendues en haut", consigne: "Revenir debout, hanches complètement tendues.",
+        mesure: "Angle de hanche en haut, après la répétition.", seuil: "OK ≥ 165°",
+        eval: (x) => x >= 165 ? "ok" : "warn", fmt: (x) => `hanche à ${Math.round(x)}° en haut`,
+        message: "Termine debout, hanches tendues", conseil: "Finis chaque répétition en serrant les fessiers, debout, sans te pencher en arrière.",
+        sources: ["delgado2019"], justification: "Définition d'une répétition complète ; mesure stable de profil. Seuil fixé par nous." }),
+      tempoRule("rdl_tempo", ["myer2014"]),
+      R_DISABLED({ id: "rdl_back", nom: "Dos qui s'arrondit (à valider)", mesure: "Pas de points sur la colonne.", sources: ["delgado2019"], justification: "Erreur la plus importante du RDL, mais non mesurable avec MediaPipe. Fais-toi filmer et vérifie toi-même." }),
+    ],
+  },
+
+  // ---------------- ÉLÉVATIONS LATÉRALES ----------------
+  lateral: {
+    nom: "Élévations latérales (haltères)", vue: "face", type: "reps",
+    consignesPlacement: "Mets-toi de face, à 2-3 m, haut du corps et hanches visibles, bras le long du corps.",
+    howto: {
+      etapes: ["Debout, haltères le long du corps, buste droit.", "Bras presque tendus (coudes très légèrement fléchis).", "Monte les bras sur les côtés jusqu'à hauteur des épaules.", "Redescends lentement."],
+      erreurs: ["Bras trop pliés", "Monter trop haut ou pas assez", "Élan du buste", "Un bras plus haut que l'autre"],
+      muscles: "Deltoïde moyen surtout, trapèzes.",
+    },
+    points: [11, 12, 13, 14, 15, 16, 23, 24],
+    metrics(lm, aspect) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right");
+      const aL = angleDeg(L.hip, L.shoulder, L.elbow, aspect), aR = angleDeg(Rr.hip, Rr.shoulder, Rr.elbow, aspect);
+      return { abd: (aL + aR) / 2, asym: Math.abs(aL - aR), elbow: (angleDeg(L.shoulder, L.elbow, L.wrist, aspect) + angleDeg(Rr.shoulder, Rr.elbow, Rr.wrist, aspect)) / 2 };
+    },
+    ready: (m) => m.abd < 30,
+    eccFirst: false, driver: "abd", dir: "up", seuils: { rest: 30, start: 40, attempt: 65, rise: 8 },
+    label: (m) => [["shoulder", `Bras ${Math.round(m.abd)}°`]],
+    partialMessage: "Répétition non comptée : monte plus haut",
+    rules: [
+      r_({ id: "lateral_height", active: true, fiabilite: "moyenne", agg: "max", metric: "abd", live: true, when: (m) => m.abd > 50, joints: () => [11, 12, 13, 14],
+        nom: "Hauteur des épaules", consigne: "Monter les bras jusqu'à hauteur des épaules (environ 90°).",
+        mesure: "Angle hanche–épaule–coude (moyenne des deux bras) au plus haut.", seuil: "OK 80–105° · limite 70–80°",
+        eval: (x) => x >= 80 ? "ok" : "warn", fmt: (x) => `bras à ${Math.round(x)}°`,
+        message: "Monte jusqu'à hauteur d'épaules", conseil: "Monte les bras jusqu'à ce qu'ils soient à l'horizontale.",
+        sources: ["cao2017", "coratella2020"], justification: "Les études utilisent le bras à 90° du corps comme position de référence de l'exercice (Cao et al.). Seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "lateral_too_high", active: true, fiabilite: "faible", agg: "max", metric: "abd",
+        nom: "Pas plus haut que les épaules", consigne: "Ne pas monter nettement au-dessus de l'horizontale.",
+        mesure: "Angle hanche–épaule–coude au plus haut.", seuil: "Astuce si > 110°",
+        eval: (x) => x <= 110 ? "ok" : "warn", fmt: (x) => `bras à ${Math.round(x)}°`,
+        message: "Arrête-toi à hauteur d'épaules", conseil: "Au-dessus de l'horizontale, ce sont surtout les trapèzes qui prennent le relais.",
+        sources: ["coratella2020"], justification: "Consigne courante ; aucune source relue ne fixe de limite haute. Astuce seulement." }),
+      r_({ id: "lateral_elbows", active: true, fiabilite: "moyenne", agg: "min", metric: "elbow", live: true, when: (m) => m.abd > 50, joints: () => [13, 14],
+        nom: "Bras presque tendus", consigne: "Garder les coudes à peine fléchis.",
+        mesure: "Angle des coudes quand les bras sont levés.", seuil: "OK ≥ 145° · limite 120–145° · erreur < 120°",
+        eval: (x) => x >= 145 ? "ok" : x >= 120 ? "warn" : "bad", fmt: (x) => `coudes à ${Math.round(x)}°`,
+        message: "Tends un peu plus les bras", conseil: "Bras presque tendus : plier les coudes raccourcit le levier et fait moins travailler le deltoïde moyen.",
+        sources: ["coratella2020"], justification: "Coratella et al. mesurent une activité du deltoïde moyen plus faible avec le coude fléchi. Seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "lateral_symmetry", active: true, fiabilite: "faible", agg: "max", metric: "asym",
+        nom: "Les deux bras ensemble", consigne: "Monter les deux bras à la même hauteur.",
+        mesure: "Différence d'angle entre les deux bras.", seuil: "Astuce si > 15°",
+        eval: (x) => x <= 15 ? "ok" : "warn", fmt: (x) => `écart de ${Math.round(x)}°`,
+        message: "Monte les deux bras ensemble", conseil: "Si un bras reste plus bas, prends des haltères plus légers.",
+        sources: ["coratella2020"], justification: "Aucun seuil publié : astuce seulement." }),
+      tempoRule("lateral_tempo", ["myer2014"], "Redescends plus lentement"),
+    ],
+  },
+
+  // ---------------- TRACTIONS ----------------
+  pullup: {
+    nom: "Tractions (barre)", vue: "face", type: "reps",
+    consignesPlacement: "Mets-toi de face ou de dos sous la barre, à 2-3 m : mains, tête et hanches visibles. Commence suspendu, bras tendus.",
+    howto: {
+      etapes: ["Suspendu à la barre, mains un peu plus larges que les épaules, bras tendus.", "Serre les omoplates vers le bas et l'arrière.", "Tire jusqu'à ce que le menton passe au-dessus de la barre, sans balancer.", "Redescends lentement jusqu'aux bras tendus."],
+      erreurs: ["Amplitude incomplète (demi-tractions)", "Ne pas redescendre bras tendus", "Balancer les jambes"],
+      muscles: "Grand dorsal, biceps, trapèzes inférieurs, grand pectoral.",
+    },
+    points: [0, 11, 12, 13, 14, 15, 16],
+    metrics(lm, aspect) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right"), sw = dist(L.shoulder, Rr.shoulder, aspect) || 1e-3;
+      return { elbow: (angleDeg(L.shoulder, L.elbow, L.wrist, aspect) + angleDeg(Rr.shoulder, Rr.elbow, Rr.wrist, aspect)) / 2,
+        chin: ((L.wrist.y + Rr.wrist.y) / 2 - lm[0].y) / sw };
+    },
+    derive: (m, base) => ({ ...m, rom: base ? base.elbow - m.elbow : 0 }),
+    ready: (m) => m.elbow > 150 && m.chin < 0,
+    eccFirst: false, driver: "elbow", dir: "down", seuils: { rest: 145, start: 135, attempt: 100, rise: 8 },
+    label: (m) => [["elbow", `Coudes ${Math.round(m.elbow)}°`]],
+    partialMessage: "Répétition non comptée : tire plus haut",
+    rules: [
+      r_({ id: "pullup_rom", active: true, fiabilite: "moyenne", agg: "max", metric: "rom",
+        nom: "Amplitude complète", consigne: "Aller des bras tendus jusqu'au menton au-dessus de la barre.",
+        mesure: "Amplitude du coude (bras tendus au départ moins angle minimum).", seuil: "OK ≥ 90° · limite 70–90° · erreur < 70°",
+        eval: (x) => x >= 90 ? "ok" : x >= 70 ? "warn" : "bad", fmt: (x) => `amplitude ${Math.round(x)}°`,
+        message: "Tire plus haut, menton au-dessus de la barre", conseil: "Va jusqu'au bout du mouvement. Si c'est trop dur, utilise un élastique d'assistance plutôt que de faire des demi-tractions.",
+        sources: ["youdas2010"], justification: "Youdas et al. mesurent une amplitude du coude d'environ 93 à 100° sur des tractions complètes. Notre seuil de 90° en découle ; mesure de face un peu moins précise : fiabilité moyenne." }),
+      r_({ id: "pullup_chin", active: true, fiabilite: "faible", agg: "max", metric: "chin",
+        nom: "Menton au-dessus des mains", consigne: "Le menton dépasse la barre.",
+        mesure: "Hauteur du nez par rapport aux poignets.", seuil: "Astuce si le nez reste sous les mains",
+        eval: (x) => x >= 0 ? "ok" : "warn", fmt: (x) => x >= 0 ? "nez au-dessus des mains" : "nez sous les mains",
+        message: "Menton au-dessus de la barre", conseil: "Vise à passer le menton au-dessus de la barre à chaque répétition.",
+        sources: ["youdas2010"], justification: "Critère usuel ; le point du nez remplace le menton (absent de MediaPipe) : astuce seulement." }),
+      r_({ id: "pullup_hang", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "elbow",
+        nom: "Bras tendus en bas", consigne: "Redescendre jusqu'aux bras tendus entre deux répétitions.",
+        mesure: "Angle des coudes en bas.", seuil: "OK ≥ 150°",
+        eval: (x) => x >= 150 ? "ok" : "warn", fmt: (x) => `coudes à ${Math.round(x)}° en bas`,
+        message: "Redescends bras tendus", conseil: "Repars toujours bras tendus : c'est ce qui rend la répétition complète.",
+        sources: ["youdas2010"], justification: "Fait partie de l'amplitude complète mesurée par Youdas et al. Seuil fixé par nous." }),
+      tempoRule("pullup_tempo", ["myer2014"], "Redescends plus lentement"),
+    ],
+  },
+
+  // ---------------- GAINAGE LATÉRAL (maintien) ----------------
+  sideplank: {
+    nom: "Gainage latéral", vue: "face", type: "hold",
+    consignesPlacement: "Pose le téléphone au sol à 2-3 m, face à toi. Mets-toi en gainage latéral (sur un avant-bras), ventre face à la caméra.",
+    howto: {
+      etapes: ["Allongé sur le côté, avant-bras au sol, coude sous l'épaule.", "Pieds l'un sur l'autre (ou décalés pour plus de stabilité).", "Monte les hanches pour former une ligne droite de la tête aux pieds.", "Tiens sans laisser tomber les hanches, puis change de côté."],
+      erreurs: ["Hanches qui tombent", "Hanches trop hautes"],
+      muscles: "Obliques, carré des lombes, moyen fessier.",
+    },
+    points: [11, 12, 23, 24, 27, 28],
+    metrics(lm, aspect) {
+      const mid = (i, j) => ({ x: (lm[i].x + lm[j].x) / 2, y: (lm[i].y + lm[j].y) / 2 });
+      const sh = mid(11, 12), hip = mid(23, 24), an = mid(27, 28);
+      return { hipOffset: offsetFromLine(sh, an, hip, aspect), bodyTilt: fromHorizontal(sh, an, aspect) };
+    },
+    ready: (m) => m.bodyTilt < 50,
+    inPosition: (m) => m.bodyTilt < 55,
+    label: (m) => [["hip", `Hanche ${m.hipOffset >= 0 ? "−" : "+"}${Math.abs(Math.round(m.hipOffset * 100))} %`]],
+    rules: [
+      r_({ id: "sideplank_sag", active: true, fiabilite: "moyenne", agg: "hold", metric: "hipOffset", live: true, joints: () => [23, 24],
+        nom: "Hanches qui tombent", consigne: "Garder une ligne droite épaules–hanches–pieds.",
+        mesure: "Écart du milieu des hanches sous la ligne épaules–chevilles.", seuil: "OK ≤ 5 % · limite 5–10 % · erreur > 10 %",
+        eval: (x) => x <= 0.05 ? "ok" : x <= 0.10 ? "warn" : "bad", fmt: (x) => `${Math.round(x * 100)} %`,
+        message: "Monte les hanches, corps aligné", conseil: "Pousse le sol avec l'avant-bras et monte les hanches. Quand tu ne tiens plus la ligne droite, arrête : c'est la fin de la série.",
+        sources: ["mcgill1999"], justification: "Dans le test de McGill et al., l'exercice s'arrête quand la position droite n'est plus tenue. Seuils fixés par nous : fiabilité moyenne." }),
+      r_({ id: "sideplank_pike", active: true, fiabilite: "faible", agg: "hold", metric: "hipOffset",
+        nom: "Hanches trop hautes", consigne: "Ne pas pousser les hanches au-dessus de la ligne.",
+        mesure: "Écart du milieu des hanches au-dessus de la ligne.", seuil: "Astuce si > 10 %",
+        eval: (x) => x >= -0.10 ? "ok" : "warn", fmt: (x) => `${Math.round(-x * 100)} %`,
+        message: "Descends un peu les hanches", conseil: "Aligne tête, hanches et pieds.",
+        sources: ["mcgill1999"], justification: "Même critère d'alignement ; seuil fixé par nous : astuce seulement." }),
+    ],
+  },
+
+  // ---------------- JUMPING JACKS (compteur) ----------------
+  jacks: {
+    nom: "Jumping jacks", vue: "face", type: "reps",
+    consignesPlacement: "Mets-toi de face, en entier dans l'image, à 2-3 m.",
+    howto: {
+      etapes: ["Debout, pieds joints, bras le long du corps.", "Saute en écartant les pieds et en montant les bras au-dessus de la tête.", "Saute pour revenir pieds joints, bras le long du corps.", "Atterris en douceur sur l'avant des pieds."],
+      erreurs: ["Bras qui ne montent pas au-dessus de la tête", "Jambes peu écartées"],
+      muscles: "Cardio ; mollets, fessiers, épaules.",
+    },
+    points: [11, 12, 15, 16, 23, 24, 27, 28],
+    metrics(lm, aspect) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right");
+      return { arms: (angleDeg(L.hip, L.shoulder, L.wrist, aspect) + angleDeg(Rr.hip, Rr.shoulder, Rr.wrist, aspect)) / 2,
+        legs: dist(L.ankle, Rr.ankle, aspect) / (dist(L.hip, Rr.hip, aspect) || 1e-3) };
+    },
+    ready: (m) => m.arms < 40,
+    eccFirst: false, driver: "arms", dir: "up", seuils: { rest: 45, start: 60, attempt: 110, rise: 10 },
+    label: (m) => [["shoulder", `Bras ${Math.round(m.arms)}°`]],
+    partialMessage: "Pas comptée : monte les bras plus haut",
+    rules: [
+      R_DISABLED({ id: "jacks_arms", nom: "Bras au-dessus de la tête (à valider)", mesure: "Angle hanche–épaule–poignet.", sources: [],
+        justification: "Aucune source sérieuse trouvée sur la technique des jumping jacks : règle désactivée, l'exercice fonctionne en compteur seulement." }),
+      R_DISABLED({ id: "jacks_legs", nom: "Jambes bien écartées (à valider)", mesure: "Écart des chevilles / largeur des hanches.", sources: [],
+        justification: "Aucune source sérieuse trouvée : règle désactivée." }),
+    ],
+  },
+
+  // ================= LOT 3 =================
+  // ---------------- SQUAT SUMO ----------------
+  sumo: {
+    nom: "Squat sumo (pieds écartés)", vue: "face", type: "reps",
+    consignesPlacement: "Mets-toi de face, en entier dans l'image, pieds nettement plus larges que les épaules, pointes ouvertes.",
+    howto: {
+      etapes: ["Pieds très écartés (bien plus larges que les épaules), pointes ouvertes à 30-45°.", "Garde le buste droit et la poitrine ouverte.", "Descends en poussant les genoux vers l'extérieur, dans l'axe des pieds.", "Descends jusqu'à ce que les cuisses soient au moins parallèles au sol.", "Remonte en poussant dans le sol jusqu'à être debout."],
+      erreurs: ["Genoux qui rentrent vers l'intérieur", "Descente trop courte", "Pieds pas assez écartés"],
+      muscles: "Adducteurs, quadriceps (vaste latéral), fessiers.",
+    },
+    points: [11, 12, 23, 24, 25, 26, 27, 28],
+    metrics(lm, aspect) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right");
+      return { knee: (angleDeg(L.hip, L.knee, L.ankle, aspect) + angleDeg(Rr.hip, Rr.knee, Rr.ankle, aspect)) / 2,
+        thigh: (thighFromHorizontal(L.hip, L.knee, aspect) + thighFromHorizontal(Rr.hip, Rr.knee, aspect)) / 2,
+        kneeRatio: dist(L.knee, Rr.knee, aspect) / (dist(L.ankle, Rr.ankle, aspect) || 1e-3),
+        stance: dist(L.ankle, Rr.ankle, aspect) / (dist(L.shoulder, Rr.shoulder, aspect) || 1e-3) };
+    },
+    ready: (m) => m.knee > 165,
+    eccFirst: true, driver: "knee", dir: "down", seuils: { rest: 160, start: 150, attempt: 130, rise: 8 },
+    label: (m) => [["knee", `Genoux ${Math.round(m.knee)}°`]],
+    partialMessage: "Répétition non comptée : descends plus bas",
+    rules: [
+      r_({ id: "sumo_depth", active: true, fiabilite: "moyenne", agg: "min", metric: "thigh", live: true, when: (m) => m.knee < 130, joints: () => [25, 26],
+        nom: "Profondeur", consigne: "Descendre jusqu'à ce que les cuisses soient au moins parallèles au sol.",
+        mesure: "Angle moyen des cuisses par rapport à l'horizontale, au point bas (vue de face).", seuil: "OK ≤ 5° · limite 5–20° · erreur > 20°",
+        eval: (x) => x <= 5 ? "ok" : x <= 20 ? "warn" : "bad", fmt: (x) => `${Math.round(x)}° au-dessus de l'horizontale`,
+        message: "Descends plus bas, cuisses parallèles au sol", conseil: "Descends jusqu'à ce que tes cuisses soient parallèles au sol, genoux poussés vers l'extérieur.",
+        sources: ["myer2014", "coratella2021"], justification: "Même critère de profondeur que le squat (Myer). Mesuré de face, la cuisse est raccourcie par la perspective : moins précis que de profil, d'où une fiabilité moyenne." }),
+      r_({ id: "sumo_valgus", active: true, fiabilite: "moyenne", agg: "min", metric: "kneeRatio", live: true, when: (m) => m.knee < 140, joints: () => [25, 26],
+        nom: "Genoux dans l'axe des pieds", consigne: "Les genoux ne rentrent pas vers l'intérieur.",
+        mesure: "Écart entre les genoux ÷ écart entre les chevilles.", seuil: "OK ≥ 0,95 · limite 0,8–0,95 · erreur < 0,8",
+        eval: (x) => x >= 0.95 ? "ok" : x >= 0.8 ? "warn" : "bad", fmt: (x) => `rapport ${x.toFixed(2)}`,
+        message: "Pousse les genoux vers l'extérieur", conseil: "Pousse tes genoux vers l'extérieur, dans la direction de tes pointes de pied, pendant toute la descente et la remontée.",
+        sources: ["myer2014"], justification: "Myer et al. jugent le valgus de face : le genou ne doit pas passer à l'intérieur de la cheville (critère visuel, sans chiffre). Notre rapport est une approximation : fiabilité moyenne." }),
+      r_({ id: "sumo_lockout", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "knee",
+        nom: "Remontée complète", consigne: "Remonter jusqu'à être debout.", mesure: "Angle moyen des genoux en haut.", seuil: "OK ≥ 165°",
+        eval: (x) => x >= 165 ? "ok" : "warn", fmt: (x) => `genoux à ${Math.round(x)}° en haut`,
+        message: "Remonte jusqu'en haut", conseil: "Termine chaque répétition debout, jambes tendues.",
+        sources: ["myer2014"], justification: "Définition d'une répétition complète ; angle moins stable de face que de profil : fiabilité moyenne." }),
+      r_({ id: "sumo_stance", active: true, fiabilite: "faible", agg: "min", metric: "stance",
+        nom: "Pieds bien écartés", consigne: "Garder une position large (au moins 1,3 fois la largeur des épaules).",
+        mesure: "Écart des chevilles ÷ largeur des épaules.", seuil: "Astuce si < 1,3",
+        eval: (x) => x >= 1.3 ? "ok" : "warn", fmt: (x) => `écart ${x.toFixed(1)} × épaules`,
+        message: "Écarte davantage les pieds", conseil: "Un écart large est ce qui fait travailler davantage les adducteurs et les cuisses (Coratella et al.).",
+        sources: ["coratella2021"], justification: "Coratella et al. montrent qu'un écart large augmente l'activité des adducteurs et du quadriceps ; aucun écart minimum n'est publié. Astuce seulement." }),
+      tempoRule("sumo_tempo", ["myer2014"]),
+    ],
+  },
+
+  // ---------------- MOLLETS DEBOUT ----------------
+  calf: {
+    nom: "Mollets debout", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, en entier dans l'image, pieds visibles (chaussures plates).",
+    howto: {
+      etapes: ["Debout, pieds à largeur de hanches, jambes tendues.", "Monte sur la pointe des pieds le plus haut possible.", "Marque une courte pause en haut.", "Redescends lentement jusqu'à poser les talons."],
+      erreurs: ["Montée trop courte", "Genoux qui plient", "Rebond sans contrôle"],
+      muscles: "Gastrocnémiens (jumeaux), soléaire.",
+    },
+    points: [23, 24, 25, 26, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey), shin = dist(s.knee, s.ankle, aspect) || 1e-3;
+      return { knee: angleDeg(s.hip, s.knee, s.ankle, aspect), heel: (s.toe.y - s.heel.y) / shin };
+    },
+    derive: (m, base) => ({ ...m, heelRise: base ? m.heel - base.heel : 0 }),
+    ready: (m) => m.knee > 160,
+    eccFirst: false, driver: "heelRise", dir: "up", seuils: { rest: 0.04, start: 0.06, attempt: 0.12, rise: 0.02 },
+    label: (m) => [["heel", `Talon +${Math.round(m.heelRise * 100)} %`]],
+    partialMessage: "Répétition non comptée : monte plus haut sur la pointe des pieds",
+    rules: [
+      r_({ id: "calf_height", active: true, fiabilite: "moyenne", gravite: 0.8, agg: "max", metric: "heelRise", live: true, when: (m) => m.heelRise > 0.06, joints: (S) => [S.heel, S.toe],
+        nom: "Montée complète", consigne: "Monter le plus haut possible sur la pointe des pieds.",
+        mesure: "Montée du talon, en fraction de la longueur du tibia.", seuil: "OK ≥ 15 % · limite 10–15 % · erreur < 10 %",
+        eval: (x) => x >= 0.15 ? "ok" : x >= 0.10 ? "warn" : "bad", fmt: (x) => `talon monté de ${Math.round(x * 100)} %`,
+        message: "Monte plus haut sur la pointe des pieds", conseil: "Monte jusqu'à l'amplitude maximale, puis marque une courte pause en haut.",
+        sources: ["goli2026"], justification: "L'étude de Goli et al. travaille sur des mollets debout en amplitude complète (jambe tendue) ; le chiffre de 15 % est le nôtre. Fiabilité moyenne." }),
+      r_({ id: "calf_knees", active: true, fiabilite: "faible", agg: "min", metric: "knee",
+        nom: "Jambes tendues", consigne: "Garder les genoux tendus (mollets debout).",
+        mesure: "Angle du genou minimum pendant la répétition.", seuil: "Astuce si < 165°",
+        eval: (x) => x >= 165 ? "ok" : "warn", fmt: (x) => `genou à ${Math.round(x)}°`,
+        message: "Garde les jambes tendues", conseil: "Genoux tendus (sans les verrouiller) : plier les genoux transforme l'exercice.",
+        sources: ["goli2026"], justification: "Goli et al. décrivent un mollet debout genou tendu ; pas de seuil publié. Astuce seulement." }),
+      tempoRule("calf_tempo", ["myer2014"]),
+    ],
+  },
+
+  // ---------------- DIPS SUR BANC ----------------
+  dips: {
+    nom: "Dips sur banc", vue: "profil", type: "reps",
+    consignesPlacement: "Pose le téléphone à 2-3 m, de côté, à hauteur de hanche. Mains sur le banc derrière toi, fesses devant le banc.",
+    howto: {
+      etapes: ["Mains sur le bord du banc derrière toi, doigts vers l'avant, jambes devant toi.", "Bras tendus pour partir.", "Plie les coudes pour descendre les fesses, dos proche du banc.", "Descends jusqu'à environ 90° aux coudes, pas plus bas.", "Pousse sur les mains pour remonter, bras tendus."],
+      erreurs: ["Descendre trop bas (épaules en arrière)", "Épaules qui montent vers les oreilles", "Fesses loin du banc"],
+      muscles: "Triceps surtout, deltoïdes antérieurs, pectoraux.",
+      attention: "McKenzie et al. rappellent que le dips sur banc demande une grande extension d'épaule : à éviter ou à adapter en cas d'antécédent de douleur à l'épaule.",
+    },
+    points: [11, 12, 13, 14, 15, 16, 23, 24],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { elbow: angleDeg(s.shoulder, s.elbow, s.wrist, aspect), shoulderExt: angleDeg(s.hip, s.shoulder, s.elbow, aspect) };
+    },
+    ready: (m) => m.elbow > 150,
+    eccFirst: true, driver: "elbow", dir: "down", seuils: { rest: 155, start: 145, attempt: 115, rise: 8 },
+    label: (m) => [["elbow", `Coude ${Math.round(m.elbow)}°`]],
+    partialMessage: "Répétition non comptée : descends un peu plus",
+    rules: [
+      r_({ id: "dips_depth", active: true, fiabilite: "moyenne", agg: "min", metric: "elbow", live: true, when: (m) => m.elbow < 120, joints: (S) => [S.elbow],
+        nom: "Amplitude (coudes vers 90°)", consigne: "Descendre jusqu'à environ 90° aux coudes.",
+        mesure: "Angle du coude au point bas.", seuil: "OK ≤ 100° · limite > 100°",
+        eval: (x) => x <= 100 ? "ok" : "warn", fmt: (x) => `coude à ${Math.round(x)}° en bas`,
+        message: "Descends jusqu'à 90° aux coudes", conseil: "Descends jusqu'à ce que tes coudes forment un angle droit, ni moins ni beaucoup plus.",
+        sources: ["mckenzie2022"], justification: "McKenzie et al. décrivent la cinématique du dips sur banc, mais ne donnent pas de seuil à respecter : le 90° est la consigne courante. Fiabilité moyenne." }),
+      r_({ id: "dips_shoulder", active: true, fiabilite: "faible", agg: "max", metric: "shoulderExt", live: true, joints: (S) => [S.shoulder],
+        nom: "Ne pas descendre trop bas (épaules)", consigne: "Éviter de pousser les épaules loin derrière le corps.",
+        mesure: "Angle hanche–épaule–coude : le bras part vers l'arrière.", seuil: "OK ≤ 45° · limite 45–60° · erreur > 60° (astuce, hors score)",
+        eval: (x) => x <= 45 ? "ok" : x <= 60 ? "warn" : "bad", fmt: (x) => `bras à ${Math.round(x)}° derrière le tronc`,
+        message: "Ne descends pas trop bas, protège tes épaules", conseil: "Reste proche du banc et arrête-toi vers 90° aux coudes. Si tu as mal à l'épaule, change d'exercice.",
+        sources: ["mckenzie2022"], justification: "McKenzie et al. montrent que le dips sur banc exige une plus grande extension d'épaule que les autres variantes, avec des implications en cas de douleur d'épaule. Aucun seuil n'est publié : astuce de sécurité, hors score." }),
+      r_({ id: "dips_lockout", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "elbow",
+        nom: "Bras tendus en haut", consigne: "Remonter bras tendus.", mesure: "Angle du coude en haut.", seuil: "OK ≥ 155°",
+        eval: (x) => x >= 155 ? "ok" : "warn", fmt: (x) => `coude à ${Math.round(x)}° en haut`,
+        message: "Tends les bras en haut", conseil: "Termine chaque répétition bras tendus, sans hausser les épaules.",
+        sources: ["mckenzie2022"], justification: "Définition d'une répétition complète. Seuil fixé par nous." }),
+      tempoRule("dips_tempo", ["myer2014"]),
+    ],
+  },
+
+  // ---------------- ROWING HALTÈRE PENCHÉ ----------------
+  row: {
+    nom: "Rowing haltère penché", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, en entier dans l'image, buste penché, un bras tire l'haltère (côté caméra).",
+    howto: {
+      etapes: ["Buste penché en avant à environ 45°, dos plat, genoux légèrement fléchis.", "Bras tendu vers le sol, haltère en main.", "Tire le coude vers la hanche en serrant l'omoplate.", "Redescends lentement jusqu'au bras tendu, sans bouger le buste."],
+      erreurs: ["Buste qui se redresse pour tirer", "Amplitude courte", "Dos qui s'arrondit (non mesurable)"],
+      muscles: "Grand dorsal, rhomboïdes, trapèzes, biceps, érecteurs du rachis.",
+    },
+    points: [11, 12, 13, 14, 15, 16, 23, 24],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { elbow: angleDeg(s.shoulder, s.elbow, s.wrist, aspect), trunkTilt: fromHorizontal(s.hip, s.shoulder, aspect) };
+    },
+    derive: (m, base) => ({ ...m, swing: base ? Math.abs(m.trunkTilt - base.trunkTilt) : 0 }),
+    ready: (m) => m.elbow > 150 && m.trunkTilt < 65,
+    eccFirst: false, driver: "elbow", dir: "down", seuils: { rest: 150, start: 140, attempt: 105, rise: 8 },
+    label: (m) => [["elbow", `Coude ${Math.round(m.elbow)}°`]],
+    partialMessage: "Répétition non comptée : tire le coude plus haut",
+    rules: [
+      r_({ id: "row_range", active: true, fiabilite: "moyenne", agg: "min", metric: "elbow", live: true, joints: (S) => [S.elbow],
+        nom: "Amplitude de tirage", consigne: "Tirer le coude jusqu'à la hanche (coude plié vers 90° ou moins).",
+        mesure: "Angle du coude au point le plus haut.", seuil: "OK ≤ 90° · limite 90–105° · erreur > 105°",
+        eval: (x) => x <= 90 ? "ok" : x <= 105 ? "warn" : "bad", fmt: (x) => `coude à ${Math.round(x)}°`,
+        message: "Tire le coude plus haut, vers la hanche", conseil: "Tire le coude vers ta hanche en serrant l'omoplate, sans tourner le buste.",
+        sources: ["saeterbakken2015"], justification: "Saeterbakken et al. étudient le rowing avec charge libre (forte activité des muscles du dos). L'amplitude est un critère courant, mais le seuil est le nôtre : fiabilité moyenne." }),
+      r_({ id: "row_swing", active: true, fiabilite: "moyenne", agg: "max", metric: "swing", live: true, joints: (S) => [S.shoulder, S.hip],
+        nom: "Buste stable", consigne: "Garder le buste immobile pendant le tirage.",
+        mesure: "Variation de l'inclinaison du buste par rapport au calibrage.", seuil: "OK ≤ 8° · limite 8–15° · erreur > 15°",
+        eval: (x) => x <= 8 ? "ok" : x <= 15 ? "warn" : "bad", fmt: (x) => `buste qui bouge de ${Math.round(x)}°`,
+        message: "Garde le buste immobile", conseil: "Si ton buste se redresse pour aider, l'haltère est trop lourd : prends plus léger.",
+        sources: ["saeterbakken2015"], justification: "Saeterbakken et al. montrent que le rowing à charge libre sollicite fortement les érecteurs du rachis, donc le buste doit rester stabilisé ; le seuil est le nôtre." }),
+      r_({ id: "row_hinge", active: true, fiabilite: "faible", agg: "max", metric: "trunkTilt",
+        nom: "Buste bien penché", consigne: "Garder le buste penché (proche de 45°).",
+        mesure: "Inclinaison du buste par rapport à l'horizontale.", seuil: "Astuce si > 65°",
+        eval: (x) => x <= 65 ? "ok" : "warn", fmt: (x) => `buste à ${Math.round(x)}° de l'horizontale`,
+        message: "Penche davantage le buste", conseil: "Penche-toi en avant, dos plat : c'est ce qui place le dos au travail.",
+        sources: ["saeterbakken2015"], justification: "Consigne courante sans seuil publié : astuce seulement." }),
+      r_({ id: "row_lockout", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "elbow",
+        nom: "Bras tendu en bas", consigne: "Redescendre jusqu'au bras tendu.", mesure: "Angle du coude en bas.", seuil: "OK ≥ 150°",
+        eval: (x) => x >= 150 ? "ok" : "warn", fmt: (x) => `coude à ${Math.round(x)}° en bas`,
+        message: "Redescends bras tendu", conseil: "Étire complètement le bras en bas avant de tirer à nouveau.",
+        sources: ["saeterbakken2015"], justification: "Amplitude complète ; seuil fixé par nous." }),
+      tempoRule("row_tempo", ["myer2014"], "Redescends plus lentement"),
+      R_DISABLED({ id: "row_back", nom: "Dos qui s'arrondit (à valider)", mesure: "Pas de points sur la colonne.", sources: ["saeterbakken2015"], justification: "Non mesurable avec MediaPipe : vérifie ton dos en vidéo." }),
+    ],
+  },
+
+  // ---------------- EXTENSION TRICEPS AU-DESSUS DE LA TÊTE (compteur) ----------------
+  triceps: {
+    nom: "Extension triceps au-dessus de la tête", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, en entier dans l'image (ou au moins jusqu'aux hanches), haltère tenu à deux mains au-dessus de la tête.",
+    howto: {
+      etapes: ["Debout, haltère tenu à deux mains au-dessus de la tête, bras tendus.", "Garde les coudes proches de la tête, pointés vers le plafond.", "Plie les coudes pour descendre l'haltère derrière la tête.", "Tends les bras pour remonter, sans cambrer le dos."],
+      erreurs: ["Coudes qui s'écartent", "Dos qui se cambre", "Amplitude trop courte"],
+      muscles: "Triceps (surtout la longue portion).",
+    },
+    points: [11, 12, 23, 24],
+    sidePoints: ["shoulder", "elbow", "wrist", "hip"],
+    metrics(lm, aspect, sideKey) { const s = pts(lm, sideKey); return { elbow: angleDeg(s.shoulder, s.elbow, s.wrist, aspect) }; },
+    ready: (m) => m.elbow > 150,
+    eccFirst: true, driver: "elbow", dir: "down", seuils: { rest: 155, start: 140, attempt: 100, rise: 8 },
+    label: (m) => [["elbow", `Coude ${Math.round(m.elbow)}°`]],
+    partialMessage: "Pas comptée : descends l'haltère plus bas",
+    rules: [],
+  },
+
+  // ---------------- CRUNCH ----------------
+  crunch: {
+    nom: "Crunch (relevé de buste partiel)", vue: "profil", type: "reps",
+    consignesPlacement: "Allonge-toi sur le dos, de profil par rapport au téléphone posé au sol à 2-3 m. Genoux pliés, pieds au sol.",
+    howto: {
+      etapes: ["Allongé sur le dos, genoux pliés, pieds à plat.", "Mains croisées sur la poitrine ou légèrement derrière la tête (sans tirer sur la nuque).", "Décolle la tête et les épaules en contractant les abdos.", "Monte seulement de quelques dizaines de degrés, sans t'asseoir.", "Redescends lentement."],
+      erreurs: ["Tirer sur la nuque", "Se relever complètement (sit-up)", "Élan"],
+      muscles: "Grands droits, obliques.",
+    },
+    points: [11, 12, 23, 24, 25, 26],
+    metrics(lm, aspect, sideKey) { const s = pts(lm, sideKey); return { trunk: fromHorizontal(s.hip, s.shoulder, aspect) }; },
+    derive: (m, base) => ({ ...m, lift: base ? m.trunk - base.trunk : 0 }),
+    ready: (m) => m.trunk < 25,
+    eccFirst: false, driver: "lift", dir: "up", seuils: { rest: 4, start: 7, attempt: 14, rise: 3 },
+    label: (m) => [["shoulder", `Buste +${Math.round(m.lift)}°`]],
+    partialMessage: "Répétition non comptée : monte un peu plus",
+    rules: [
+      r_({ id: "crunch_partial", active: true, fiabilite: "moyenne", gravite: 0.8, agg: "max", metric: "lift", live: true, joints: (S) => [S.shoulder],
+        nom: "Relevé partiel (pas de sit-up)", consigne: "Décoller seulement la tête et les épaules ; ne pas s'asseoir.",
+        mesure: "Angle dont le buste se relève par rapport à sa position allongée.", seuil: "OK ≤ 40° · limite 40–55° · erreur > 55°",
+        eval: (x) => x <= 40 ? "ok" : x <= 55 ? "warn" : "bad", fmt: (x) => `buste relevé de ${Math.round(x)}°`,
+        message: "Monte moins haut, décolle seulement les épaules", conseil: "Un relevé partiel (épaules décollées) sollicite très bien les abdos pour une charge sur le dos bien plus faible qu'un relevé complet.",
+        sources: ["axler1997"], justification: "Axler et McGill trouvent que les relevés partiels offrent le meilleur rapport sollicitation des abdos / charge sur la colonne. L'étude ne donne pas d'angle : notre limite de 40° est approximative, d'où une fiabilité moyenne." }),
+      tempoRule("crunch_tempo", ["myer2014"], "Redescends plus lentement"),
+      R_DISABLED({ id: "crunch_neck", nom: "Tirer sur la nuque (à valider)", mesure: "Position des mains non mesurable.", sources: ["axler1997"], justification: "Les mains ne sont pas suivies de façon fiable : désactivé." }),
+    ],
+  },
+
+  // ---------------- MOUNTAIN CLIMBERS / MONTÉES DE GENOUX / BURPEES / SUPERMAN (compteurs) ----------------
+  climbers: {
+    nom: "Mountain climbers", vue: "profil", type: "reps",
+    consignesPlacement: "Pose le téléphone au sol à 2-3 m, de côté. Mets-toi en position de planche, bras tendus. Chaque genou ramené vers la poitrine compte 1.",
+    howto: {
+      etapes: ["Position de pompe, bras tendus, corps aligné.", "Ramène un genou vers la poitrine.", "Change de jambe rapidement, comme si tu courais sur place au sol.", "Garde les hanches basses et le dos plat."],
+      erreurs: ["Fesses en l'air", "Genoux qui ne montent pas"],
+      muscles: "Cardio ; abdos, épaules, fléchisseurs de hanche.",
+    },
+    points: [11, 12, 23, 24, 25, 26],
+    metrics(lm, aspect) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right");
+      const hL = angleDeg(L.shoulder, L.hip, L.knee, aspect), hR = angleDeg(Rr.shoulder, Rr.hip, Rr.knee, aspect);
+      return { asym: Math.abs(hL - hR), bodyTilt: fromHorizontal(L.shoulder, L.hip, aspect) };
+    },
+    ready: (m) => m.bodyTilt < 40,
+    eccFirst: false, driver: "asym", dir: "up", seuils: { rest: 20, start: 30, attempt: 60, rise: 10 },
+    label: (m) => [["hip", `Écart jambes ${Math.round(m.asym)}°`]],
+    partialMessage: "Pas comptée : ramène le genou plus haut",
+    rules: [],
+  },
+  highknees: {
+    nom: "Montées de genoux", vue: "profil", type: "reps",
+    consignesPlacement: "Mets-toi de profil, en entier dans l'image, à 2-3 m. Chaque genou monté compte 1.",
+    howto: {
+      etapes: ["Debout, buste droit.", "Monte un genou à hauteur de hanche, puis l'autre, en courant sur place.", "Reste léger sur l'avant des pieds, bras qui accompagnent."],
+      erreurs: ["Genoux qui ne montent pas", "Buste qui se penche en arrière"],
+      muscles: "Cardio ; fléchisseurs de hanche, mollets.",
+    },
+    points: [11, 12, 23, 24, 25, 26],
+    metrics(lm, aspect) {
+      const L = pts(lm, "left"), Rr = pts(lm, "right");
+      return { asym: Math.abs(angleDeg(L.shoulder, L.hip, L.knee, aspect) - angleDeg(Rr.shoulder, Rr.hip, Rr.knee, aspect)),
+        bodyTilt: fromHorizontal(L.hip, L.shoulder, aspect) };
+    },
+    ready: (m) => m.bodyTilt > 65,
+    eccFirst: false, driver: "asym", dir: "up", seuils: { rest: 20, start: 35, attempt: 60, rise: 10 },
+    label: (m) => [["hip", `Écart jambes ${Math.round(m.asym)}°`]],
+    partialMessage: "Pas comptée : monte le genou plus haut",
+    rules: [],
+  },
+  burpee: {
+    nom: "Burpees", vue: "profil", type: "reps",
+    consignesPlacement: "Pose le téléphone au sol à 3 m, de côté, pour te voir debout ET au sol. Une répétition = debout → au sol → debout.",
+    howto: {
+      etapes: ["Debout, pieds à largeur d'épaules.", "Accroupis-toi, mains au sol.", "Jette les pieds en arrière en position de pompe (pompe facultative).", "Ramène les pieds vers les mains et relève-toi (saut facultatif)."],
+      erreurs: ["Dos qui s'effondre en position de pompe", "Pas assez descendu"],
+      muscles: "Corps entier, cardio.",
+    },
+    points: [11, 12, 23, 24, 27, 28],
+    metrics(lm, aspect, sideKey) { const s = pts(lm, sideKey); return { bodyTilt: fromHorizontal(s.shoulder, s.ankle, aspect) }; },
+    ready: (m) => m.bodyTilt > 75,
+    eccFirst: true, driver: "bodyTilt", dir: "down", seuils: { rest: 70, start: 60, attempt: 35, rise: 10 },
+    label: (m) => [["hip", `Corps ${Math.round(m.bodyTilt)}°`]],
+    partialMessage: "Pas comptée : descends jusqu'au sol",
+    rules: [],
+  },
+  superman: {
+    nom: "Superman (extension dorsale)", vue: "profil", type: "reps",
+    consignesPlacement: "Allonge-toi sur le ventre, de profil par rapport au téléphone posé au sol à 2-3 m, bras tendus devant toi.",
+    howto: {
+      etapes: ["Allongé sur le ventre, bras tendus devant, jambes tendues.", "Lève en même temps les bras, la poitrine et les jambes du sol.", "Tiens 1 à 2 secondes en regardant le sol.", "Redescends lentement."],
+      erreurs: ["Lever la tête en arrière", "Se cambrer à l'excès", "Élan"],
+      muscles: "Érecteurs du rachis, fessiers, ischio-jambiers.",
+    },
+    points: [11, 12, 23, 24, 27, 28],
+    metrics(lm, aspect, sideKey) {
+      const s = pts(lm, sideKey);
+      return { lift: (s.hip.y - s.ankle.y) / (dist(s.hip, s.ankle, aspect) || 1e-3), bodyTilt: fromHorizontal(s.shoulder, s.ankle, aspect) };
+    },
+    derive: (m, base) => ({ ...m, liftRel: base ? m.lift - base.lift : 0 }),
+    ready: (m) => m.bodyTilt < 30,
+    eccFirst: false, driver: "liftRel", dir: "up", seuils: { rest: 0.05, start: 0.08, attempt: 0.15, rise: 0.03 },
+    label: (m) => [["ankle", `Jambes +${Math.round(m.liftRel * 100)} %`]],
+    partialMessage: "Pas comptée : lève davantage les jambes",
+    rules: [],
+  },
+};
+// ---- Variantes (mêmes règles, placement / consignes adaptés) ----
+EXERCISES.goblet = { ...EXERCISES.squat, nom: "Squat goblet (charge contre la poitrine)",
+  consignesPlacement: "Mets-toi de profil, en entier dans l'image, haltère ou kettlebell tenu contre la poitrine.",
+  howto: { ...EXERCISES.squat.howto,
+    etapes: ["Tiens l'haltère ou le kettlebell verticalement contre la poitrine, coudes vers le bas.", ...EXERCISES.squat.howto.etapes.slice(1)],
+    muscles: "Quadriceps surtout (Collins et al., 2021), fessiers, adducteurs, gainage." } };
+EXERCISES.kneepushup = { ...EXERCISES.pushup, nom: "Pompe sur les genoux",
+  consignesPlacement: "Pose le téléphone au sol à 2-3 m, de côté. Mets-toi en pompe sur les genoux, bras tendus, épaules à genoux visibles.",
+  howto: { ...EXERCISES.pushup.howto,
+    etapes: ["Mains au sol un peu plus larges que les épaules, genoux au sol, bras tendus.", "Corps gainé en ligne droite des épaules aux genoux.", ...EXERCISES.pushup.howto.etapes.slice(2)],
+    erreurs: ["Fesses en l'air (position à quatre pattes)", "Hanches qui tombent", "Descente trop courte"] },
+  points: [11, 12, 13, 14, 15, 16, 23, 24, 25, 26],
+  metrics(lm, aspect, sideKey) {
+    const s = pts(lm, sideKey);
+    return { elbow: angleDeg(s.shoulder, s.elbow, s.wrist, aspect), hipOffset: offsetFromLine(s.shoulder, s.knee, s.hip, aspect), bodyTilt: fromHorizontal(s.shoulder, s.knee, aspect) };
+  },
+  ready: (m) => m.elbow > 155 && m.bodyTilt < 45 };
+EXERCISES.reverselunge = { ...EXERCISES.lunge, nom: "Fente arrière",
+  consignesPlacement: "Mets-toi de profil, en entier dans l'image, avec de la place derrière toi.",
+  howto: { ...EXERCISES.lunge.howto,
+    etapes: ["Debout, pieds à largeur de hanches.", "Fais un grand pas en arrière.", "Descends : genou avant vers 90°, genou arrière proche du sol.", "Garde le buste droit, le poids sur la jambe avant.", "Pousse sur le pied avant pour ramener la jambe arrière. Alterne."] } };
+const PENALTY = { "élevée": { warn: 10, bad: 25 }, "moyenne": { warn: 5, bad: 12 }, "faible": { warn: 0, bad: 0 } };
+const activeRules = (ex) => ex.rules.filter(r => r.active);
+function levelOf(rule, x) { return Number.isFinite(x) ? rule.eval(x) : "ok"; }
+
+// ---------- 6) MOTEURS ----------
+class RepEngine {
+  constructor(ex) {
+    this.ex = ex; const s = ex.dir === "down" ? 1 : -1, S = ex.seuils;
+    this.sign = s; this.th = { top: s * S.rest, startDown: s * S.start, minAttempt: s * S.attempt, rise: S.rise };
+    this.reset();
+  }
+  reset() { this.state = "top"; this.reps = []; this.cur = null; this.base = null; this.pendingTop = null; }
+  calibrate(base) { this.base = base; }
+  newRep(t) {
+    const vals = {};
+    for (const r of activeRules(this.ex)) if (r.agg === "min") vals[r.id] = Infinity; else if (r.agg === "max") vals[r.id] = -Infinity;
+    return { start: t, minV: Infinity, minT: t, vals, topVals: {}, descentMs: 0, ascentMs: 0 };
+  }
+  update(raw, t) {
+    const m = this.ex.derive ? this.ex.derive(raw, this.base) : raw;
+    const v = this.sign * m[this.ex.driver], th = this.th; let ev = null;
+    if (this.pendingTop) {
+      const p = this.pendingTop;
+      for (const r of activeRules(this.ex)) if (r.agg === "top") p.topVals[r.id] = Math.max(p.topVals[r.id] ?? -Infinity, m[r.metric]);
+      if (v < th.startDown || t - p.endT > 500) ev = this.finalize();
+    }
+    if (this.state === "top" && v < th.startDown) { this.state = "down"; this.cur = this.newRep(t); }
+    if (this.state === "down" || this.state === "up") {
+      const r = this.cur;
+      if (v < r.minV) { r.minV = v; r.minT = t; if (this.state === "up") this.state = "down"; }
+      for (const rule of activeRules(this.ex)) {
+        if (rule.when && !rule.when(m)) continue;
+        const x = m[rule.metric]; if (!Number.isFinite(x)) continue;
+        if (rule.agg === "min") r.vals[rule.id] = Math.min(r.vals[rule.id], x);
+        if (rule.agg === "max") r.vals[rule.id] = Math.max(r.vals[rule.id], x);
+      }
+      if (this.state === "down" && v > r.minV + th.rise) this.state = "up";
+      if (v > th.top) {
+        this.state = "top";
+        if (r.minV < th.minAttempt) {
+          r.descentMs = r.minT - r.start; r.ascentMs = t - r.minT; r.endT = t;
+          for (const rule of activeRules(this.ex)) if (rule.agg === "top") r.topVals[rule.id] = m[rule.metric];
+          if (this.pendingTop) ev = this.finalize();
+          this.pendingTop = r;
+        } else ev = { type: "partial" };
+        this.cur = null;
+      }
+    }
+    return { ev, m };
+  }
+  flush() { return this.pendingTop ? this.finalize() : null; }
+  interrupt() { this.state = "top"; this.cur = null; }        // pause : on abandonne la répétition en cours
+  finalize() {
+    const r = this.pendingTop; this.pendingTop = null;
+    // "Tempo" : phase excentrique / phase concentrique. eccFirst = la 1re phase (vers le pic) est la phase excentrique.
+    const ecc = this.ex.eccFirst ? r.descentMs : r.ascentMs, con = this.ex.eccFirst ? r.ascentMs : r.descentMs;
+    r.results = activeRules(this.ex).map(rule => {
+      const x = rule.agg === "top" ? r.topVals[rule.id] : rule.agg === "tempo" ? ecc / Math.max(con, 1) : r.vals[rule.id];
+      const level = levelOf(rule, x);
+      return { rule, level, valeur: Number.isFinite(x) ? rule.fmt(x) : "non mesuré" };
+    });
+    r.score = Math.round(Math.max(0, 100 - r.results.reduce((s, x) => s + (x.level === "ok" ? 0 : PENALTY[x.rule.fiabilite][x.level] * x.rule.gravite), 0)));
+    r.n = this.reps.length + 1; this.reps.push(r);
+    return { type: "rep", rep: r };
+  }
+}
+// Maintien (planche) : chrono quand la position est tenue ; temps passé en erreur par règle.
+class HoldEngine {
+  constructor(ex) { this.ex = ex; this.reset(); }
+  reset() { this.held = 0; this.lastT = null; this.timeBy = {}; this.goodMs = 0; this.issueSince = {}; this.base = null; }
+  calibrate(base) { this.base = base; }
+  interrupt() { this.lastT = null; this.issueSince = {}; }
+  update(raw, t) {
+    const m = this.ex.derive ? this.ex.derive(raw, this.base) : raw;
+    const dt = this.lastT === null ? 0 : Math.min(t - this.lastT, 200); this.lastT = t;
+    if (!this.ex.inPosition(m)) { this.issueSince = {}; return { ev: { type: "out" }, m }; }
+    this.held += dt;
+    const results = activeRules(this.ex).map(rule => ({ rule, level: levelOf(rule, m[rule.metric]) }));
+    let penal = 0;
+    for (const x of results) {
+      if (x.level !== "ok") { this.timeBy[x.rule.id] = (this.timeBy[x.rule.id] || 0) + dt; this.issueSince[x.rule.id] ??= t; penal += PENALTY[x.rule.fiabilite][x.level]; }
+      else delete this.issueSince[x.rule.id];
+    }
+    if (penal === 0) this.goodMs += dt;
+    // Une erreur n'est signalée que si elle dure plus d'1 s
+    const lasting = results.filter(x => x.level !== "ok" && t - this.issueSince[x.rule.id] > 1000);
+    return { ev: { type: "hold", results, lasting }, m };
+  }
+  get score() { return this.held ? Math.round(100 * this.goodMs / this.held) : 0; }
+}
+function mainIssue(results) {
+  const rank = (x) => (x.level === "bad" ? 2 : x.level === "warn" ? 1 : 0) * ({ "élevée": 3, "moyenne": 2, "faible": 0.5 })[x.rule.fiabilite] * x.rule.gravite;
+  return results.filter(x => x.level !== "ok").sort((a, b) => rank(b) - rank(a))[0] || null;
+}
+
+// ---------- 7) DÉTECTION (MediaPipe) ----------
+let landmarker = null, loadedModel = null;
+async function loadLandmarker(model, onProgress) {
+  if (landmarker && loadedModel === model) return landmarker;
+  onProgress(5, "Chargement du moteur de suivi…");
+  const { FilesetResolver, PoseLandmarker } = await import(`${MP_URL}/vision_bundle.mjs`);
+  const vision = await FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+  onProgress(25, "Téléchargement du modèle (mis en cache ensuite)…");
+  const buffer = await fetchWithProgress(MODEL_URLS[model], p => onProgress(25 + p * 65, `Téléchargement du modèle… ${Math.round(p * 100)} %`));
+  onProgress(92, "Préparation…");
+  const opts = (delegate) => ({ baseOptions: { modelAssetBuffer: buffer, delegate }, runningMode: "VIDEO", numPoses: 1,
+    minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+  landmarker?.close?.();
+  try { landmarker = await PoseLandmarker.createFromOptions(vision, opts("GPU")); }
+  catch (e) { console.warn("GPU indisponible, passage au CPU", e); landmarker = await PoseLandmarker.createFromOptions(vision, opts("CPU")); }
+  loadedModel = model; onProgress(100, "Prêt");
+  return landmarker;
+}
+async function fetchWithProgress(url, onP) {
+  const cache = ("caches" in window) ? await caches.open("formcoach-models").catch(() => null) : null;
+  const hit = cache && await cache.match(url);
+  if (hit) { onP(1); return new Uint8Array(await hit.arrayBuffer()); }
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Téléchargement du modèle impossible (${res.status})`);
+  const total = +res.headers.get("content-length") || 0;
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; if (total) onP(got / total); }
+  const out = new Uint8Array(got); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
+  if (cache) cache.put(url, new Response(out.slice())).catch(() => {});
+  return out;
+}
+
+// ---------- 8) DESSIN ----------
+const $ = (id) => document.getElementById(id);
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+function fitStage() {
+  const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
+  const s = Math.min(innerWidth / vw, innerHeight / vh);
+  for (const el of [video, canvas]) { el.style.width = vw * s + "px"; el.style.height = vh * s + "px"; }
+  canvas.width = vw; canvas.height = vh;
+}
+const COLORS = { ok: "#2ecc71", warn: "#f5a524", bad: "#ff4d4f" };
+const worst = (a, b) => [a, b].includes("bad") ? "bad" : [a, b].includes("warn") ? "warn" : (a || b);
+function drawPose(lm, colors = {}) {
+  const W = canvas.width, H = canvas.height, lw = Math.max(3, W / 160);
+  const col = (k) => COLORS[k] || "rgba(255,255,255,0.9)";
+  ctx.lineCap = "round"; ctx.lineWidth = lw;
+  for (const [a, b] of BONES) {
+    if (lm[a].visibility < 0.3 || lm[b].visibility < 0.3) continue;
+    ctx.strokeStyle = col(worst(colors[a], colors[b]));
+    ctx.beginPath(); ctx.moveTo(lm[a].x * W, lm[a].y * H); ctx.lineTo(lm[b].x * W, lm[b].y * H); ctx.stroke();
+  }
+  for (let i = 11; i < lm.length; i++) {
+    if (lm[i].visibility < 0.3) continue;
+    ctx.fillStyle = col(colors[i]); ctx.beginPath(); ctx.arc(lm[i].x * W, lm[i].y * H, lw * 1.3, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawLabel(text, p, mirrored, row = 0) {
+  const W = canvas.width, H = canvas.height, fs = Math.max(16, W / 38);
+  let x = p.x * W + fs * 0.8; const y = p.y * H + row * fs * 1.5;
+  ctx.save();
+  if (mirrored) { ctx.translate(W, 0); ctx.scale(-1, 1); x = (1 - p.x) * W + fs * 0.8; }
+  ctx.font = `700 ${fs}px system-ui, sans-serif`;
+  const w = ctx.measureText(text).width;
+  ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(x - 6, y - fs, w + 12, fs * 1.35);
+  ctx.fillStyle = "#fff"; ctx.fillText(text, x, y + fs * 0.1);
+  ctx.restore();
+}
+
+// ---------- 9) VOIX ----------
+const voice = {
+  on: true, lastAt: 0, lastText: "", speaking: false, endedAt: 0,
+  pick() { const vs = speechSynthesis.getVoices(); return vs.find(v => /^fr(-|_)FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; },
+  say(text, { force = false, always = false } = {}) {
+    if (!this.on || !("speechSynthesis" in window) || !text) return;
+    if (session?.paused && !always) return;                     // en pause, le coach se tait (sauf pour répondre)
+    const now = performance.now();
+    if (!force && (now - this.lastAt < VOICE_GAP_MS || text === this.lastText)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; u.rate = 1.05; const v = this.pick(); if (v) u.voice = v;
+    u.onstart = () => { this.speaking = true; };
+    u.onend = u.onerror = () => { this.speaking = false; this.endedAt = performance.now(); };
+    speechSynthesis.speak(u); this.lastAt = now; this.lastText = text;
+  },
+  unlock() { if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } },
+};
+
+// ---------- 10) SÉANCE ----------
+const smoother = new PoseSmoother();
+let running = false, lastVideoTime = -1, mirrored = false, stream = null;
+let fpsFrames = 0, fpsT0 = performance.now();
+let session = null, lastCue = "", srcKind = "user", lastSavedId = null;
+
+function showCue(text, level = "warn", rule = null) {
+  lastCue = text || "";
+  const el = $("cue");
+  if (!text) { el.style.display = "none"; el.dataset.t = ""; return; }
+  if (el.dataset.t === text + level) return;            // évite de reconstruire le bouton à chaque image
+  el.dataset.t = text + level; el.className = level; el.style.display = "block"; el.textContent = text;
+  if (rule) { const b = document.createElement("button"); b.className = "why"; b.textContent = "Pourquoi ?"; b.onclick = () => openWhy(rule); el.appendChild(b); }
+}
+function setBig(t) { const b = $("big"); b.textContent = t; b.style.display = t ? "flex" : "none"; }
+const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+function startSession(exKey, goal) {
+  const ex = EXERCISES[exKey] || null;
+  const engine = !ex ? null : ex.type === "hold" ? new HoldEngine(ex) : new RepEngine(ex);
+  session = { exKey, ex, engine, phase: ex ? "placement" : "free", goal, calib: { since: 0, samples: [] }, cdStart: 0, streak: {}, lastHoldVoice: 0,
+    paused: false, lastIssue: null, lastRep: null, lastLm: null, lastAspect: 1, lastM: null, lastHoldMark: 0 };
+  $("pauseBtn").textContent = "⏸ Pause";
+  $("counter").style.display = ex ? "block" : "none";
+  $("repN").textContent = ex?.type === "hold" ? "0:00" : "0";
+  $("repGoal").textContent = ex?.type === "hold" ? `/ ${fmtTime(goal * 1000)}` : `/ ${goal}`;
+  $("repLast").textContent = "";
+  if (ex) { showCue(ex.consignesPlacement, "info"); voice.say(ex.consignesPlacement, { force: true }); }
+}
+const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+
+function processFrame(lm, aspect, now) {
+  const s = session;
+  s.lastLm = lm; s.lastAspect = aspect;
+  const sideKey = bestSide(lm), S = SIDE[sideKey];
+  if (!s.ex) {
+    const ang = angleDeg(lm[S.hip], lm[S.knee], lm[S.ankle], aspect);
+    drawPose(lm); if (!Number.isNaN(ang)) drawLabel(`Genou ${Math.round(ang)}°`, lm[S.knee], mirrored);
+    return;
+  }
+  const ex = s.ex;
+  if (!visibleAll(lm, ex.points)) { drawPose(lm); showCue("Recule ou recadre : je ne vois pas tout ce qu'il faut pour cet exercice.", "warn"); return; }
+  const view = detectView(lm, aspect);
+  const raw = ex.metrics(lm, aspect, sideKey);
+
+  if (s.phase === "placement") {
+    drawPose(lm);
+    if (view !== ex.vue) { s.calib.since = 0; s.calib.samples = []; showCue(`Tourne-toi : vue ${ex.vue} demandée (détectée : ${view}).`, "warn"); return; }
+    if (!ex.ready(raw)) { s.calib.since = 0; s.calib.samples = []; showCue("Mets-toi en position de départ et ne bouge plus.", "info"); return; }
+    if (!s.calib.since) s.calib.since = now;
+    s.calib.samples.push(raw);
+    showCue("Calibrage… ne bouge pas", "info");
+    if (now - s.calib.since > 1500) {
+      const base = Object.fromEntries(Object.keys(raw).map(k => [k, median(s.calib.samples.map(x => x[k]))]));
+      s.engine.calibrate(base); s.phase = "countdown"; s.cdStart = now; showCue(""); voice.say("Parfait. Prêt ?", { force: true });
+    }
+    return;
+  }
+  if (s.phase === "countdown") {
+    drawPose(lm);
+    const left = 3 - Math.floor((now - s.cdStart) / 1000);
+    if (left > 0) { setBig(String(left)); return; }
+    setBig(""); s.phase = "active"; voice.say("C'est parti !", { force: true }); showCue("");
+    return;
+  }
+
+  // ----- phase active -----
+  const { ev, m } = s.engine.update(raw, now);
+  s.lastM = m;
+  const colors = {};
+  for (const r of activeRules(ex)) {
+    if (!r.live || !r.joints || (r.when && !r.when(m))) continue;
+    const lvl = levelOf(r, m[r.metric]);
+    for (const j of r.joints(S)) colors[j] = worst(colors[j], lvl);
+  }
+  drawPose(lm, colors);
+  ex.label(m).forEach(([joint, text], i) => drawLabel(text, lm[S[joint]] || lm[S.hip], mirrored, 0));
+  if (view !== ex.vue && view !== "3/4") showCue(`Reste en vue ${ex.vue} pour que je puisse juger.`, "warn");
+  if (ev) handleEvent(ev);
+}
+
+function handleEvent(ev) {
+  const s = session, ex = s.ex;
+  if (ev.type === "partial") { showCue(ex.partialMessage, "warn"); voice.say("Pas comptée."); return; }
+  if (ev.type === "out") { showCue("Reprends la position pour continuer le chrono.", "info"); return; }
+  if (ev.type === "hold") {
+    const held = s.engine.held;
+    $("repN").textContent = fmtTime(held); $("repLast").textContent = `${s.engine.score} % bien gainé`;
+    const issue = mainIssue(ev.lasting);
+    s.lastIssue = issue && issue.rule.fiabilite !== "faible" ? issue : null;
+    if (issue && issue.rule.fiabilite !== "faible") {
+      if (performance.now() - s.lastHoldMark > 4000) { s.lastHoldMark = performance.now(); mark(issue.rule.message, issue.level === "bad" ? "bad" : "warn"); }
+      showCue(`⚠️ ${issue.rule.message}`, issue.level === "bad" ? "bad" : "warn", issue.rule);
+      voice.say(issue.rule.message + ".");
+    } else showCue(`✅ Bien aligné — ${fmtTime(held)}`, "ok");
+    const sec = Math.floor(held / 1000);
+    if (sec > 0 && sec % 15 === 0 && sec !== s.lastHoldVoice) { s.lastHoldVoice = sec; voice.say(`${sec} secondes.`, { force: true }); }
+    if (held >= s.goal * 1000) { voice.say("Objectif atteint, bravo !", { force: true }); endSession(); }
+    return;
+  }
+  const rep = ev.rep, issue = mainIssue(rep.results);
+  s.lastRep = rep; s.lastIssue = issue && issue.rule.fiabilite !== "faible" ? issue : null;
+  if (activeRules(ex).length) mark(s.lastIssue ? `Rep ${rep.n} : ${issue.rule.message}` : `Rep ${rep.n} : bonne technique`, s.lastIssue ? (issue.level === "bad" ? "bad" : "warn") : "ok");
+  else mark(`Rep ${rep.n}`, "info");
+  $("repN").textContent = rep.n;
+  $("repLast").textContent = `${rep.score}/100`; $("repLast").style.color = rep.score >= 85 ? "var(--ok)" : rep.score >= 60 ? "var(--warn)" : "var(--bad)";
+  for (const r of rep.results) s.streak[r.rule.id] = r.level === "ok" ? 0 : (s.streak[r.rule.id] || 0) + 1;
+  const done = rep.n >= s.goal;
+  if (activeRules(ex).length === 0) {   // compteur seulement : on ne juge pas la technique
+    $("repLast").textContent = "";
+    showCue(`Rep ${rep.n}`, "info");
+    voice.say(done ? `${rep.n}. Objectif atteint, bravo !` : `${rep.n}.`, { force: true });
+  } else if (!issue || issue.rule.fiabilite === "faible") {
+    showCue(`✅ Rep ${rep.n} — bonne technique`, "ok");
+    voice.say(done ? `${rep.n}. Objectif atteint, bravo !` : `${rep.n}. ${rep.n % 3 === 0 ? "Super, continue !" : "Bien."}`, { force: true });
+  } else {
+    showCue(`⚠️ ${issue.rule.message}`, issue.level === "bad" ? "bad" : "warn", issue.rule);
+    const speak = issue.rule.fiabilite === "élevée" || s.streak[issue.rule.id] >= 3;
+    voice.say(speak ? `${rep.n}. ${issue.rule.message}.` : `${rep.n}.`, { force: true });
+  }
+  if (done) setTimeout(() => { if (session === s) endSession(); }, 2500);
+}
+
+function loop() {
+  if (!running) return;
+  if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    const now = performance.now();
+    const res = landmarker.detectForVideo(video, now);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const raw = res.landmarks?.[0];
+    if (!raw) { smoother.reset(); $("viewChip").textContent = "Vue : —"; if (session) { session.lastLm = null; if (!session.paused) showCue("Je ne te vois pas. Mets-toi en entier dans l'image.", "bad"); } }
+    else {
+      const lm = smoother.smooth(raw, now), aspect = canvas.width / canvas.height;
+      $("viewChip").textContent = "Vue : " + detectView(lm, aspect);
+      if (session?.paused) { session.lastLm = lm; session.lastAspect = aspect; drawPose(lm); } else processFrame(lm, aspect, now);
+    }
+    if (recorder.on && recorder.canvas && !recorder.pausedAt) recFrame();
+    fpsFrames++;
+  }
+  const t = performance.now();
+  if (t - fpsT0 >= 1000) { $("fps").textContent = `${Math.round(fpsFrames * 1000 / (t - fpsT0))} FPS`; fpsFrames = 0; fpsT0 = t; }
+  if (running) requestAnimationFrame(loop);
+}
+
+// ---------- 11) BILAN ----------
+function endSession() {
+  const s = session; if (!s) return;
+  if (s.paused) setPaused(false);
+  session = null;
+  if (s.engine instanceof RepEngine) { const last = s.engine.flush(); if (last) { session = s; handleEvent(last); session = null; } }
+  const saved = finishRecording(s);              // arrête les enregistreurs AVANT de couper la caméra
+  listener.stop(); $("askRow").style.display = "none"; setSub("");
+  stopAll();                                     // coupe la caméra (voyant éteint)
+  if (!s.ex) { go("home"); return; }
+  $("reviewBtn").style.display = "none"; lastSavedId = null;
+  saved.then(id => { if (id) { lastSavedId = id; $("reviewBtn").style.display = "block"; } });
+  renderSummary(s); go("summary");
+  const reps = s.engine.reps;
+  if (reps?.length) voice.say(`Série terminée. Score moyen ${Math.round(avg(reps.map(r => r.score)))} sur 100.`, { force: true });
+}
+const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const col = (sc) => sc >= 85 ? "var(--ok)" : sc >= 60 ? "var(--warn)" : "var(--bad)";
+function errBlock(rule, text) {
+  return `<div class="err"><b>${esc(rule.nom)} — ${text}</b><small>${esc(rule.conseil)}</small>
+    <div><button class="btn ghost small" data-why="${rule.id}">Pourquoi ? (sources)</button> <span class="rel ${rule.fiabilite}">fiabilité ${rule.fiabilite}</span></div></div>`;
+}
+function renderSummary(s) {
+  const card = $("sumCard"), ex = s.ex, eng = s.engine;
+  if (ex.type === "hold") {
+    const top = Object.entries(eng.timeBy).map(([id, ms]) => ({ rule: ex.rules.find(r => r.id === id), ms })).sort((a, b) => b.ms - a.ms).slice(0, 3);
+    card.innerHTML = `<h2>${esc(ex.nom)}</h2>
+      <div class="stats"><div class="stat"><b>${fmtTime(eng.held)}</b><span>temps tenu</span></div>
+      <div class="stat"><b style="color:${col(eng.score)}">${eng.score} %</b><span>bien aligné</span></div>
+      <div class="stat"><b>${fmtTime(eng.goodMs)}</b><span>temps parfait</span></div></div>
+      <div class="lbl" style="margin-top:6px">${top.length ? "À travailler" : "Aucune erreur détectée 👏"}</div>
+      ${top.map(t => errBlock(t.rule, `${fmtTime(t.ms)} au total`)).join("")}`;
+  } else {
+    const reps = eng.reps, countOnly = activeRules(ex).length === 0;
+    if (!reps.length) { card.innerHTML = `<p>Aucune répétition comptée. Vérifie ta position (vue ${esc(ex.vue)}, en entier dans l'image) puis réessaie.</p>`; return; }
+    const counts = {};
+    for (const r of reps) for (const x of r.results) if (x.level !== "ok") { counts[x.rule.id] ??= { rule: x.rule, n: 0 }; counts[x.rule.id].n++; }
+    const top = Object.values(counts).sort((a, b) => b.n - a.n).slice(0, 3);
+    const sc = Math.round(avg(reps.map(r => r.score)));
+    card.innerHTML = `<h2>${esc(ex.nom)}</h2>
+      <div class="stats"><div class="stat"><b>${reps.length}</b><span>répétitions</span></div>
+      <div class="stat"><b style="color:${col(sc)}">${sc}</b><span>score moyen /100</span></div>
+      <div class="stat"><b>${(avg(reps.map(r => r.descentMs + r.ascentMs)) / 1000).toFixed(1)}s</b><span>durée moy. / rep</span></div></div>
+      <div class="lbl">Score par répétition</div>
+      <div class="bars">${reps.map(r => `<div style="height:${Math.max(4, r.score)}%;background:${col(r.score)}" title="Rep ${r.n} : ${r.score}/100"><span>${r.n}</span></div>`).join("")}</div>
+      <div class="lbl" style="margin-top:14px">${countOnly ? "Compteur seulement : la technique de cet exercice n'est pas jugée (pas de source sérieuse trouvée)." : top.length ? "À travailler" : "Aucune erreur détectée 👏"}</div>
+      ${top.map(t => errBlock(t.rule, `${t.n} rep${t.n > 1 ? "s" : ""} sur ${reps.length}`)).join("")}`;
+  }
+  card.querySelectorAll("[data-why]").forEach(b => b.onclick = () => openWhy(ex.rules.find(r => r.id === b.dataset.why)));
+}
+
+// ---------- 12) INTERFACE ----------
+const screens = ["home", "live", "summary", "history", "tests"];
+function go(name) { for (const k of screens) $(k).classList.toggle("active", k === name); }
+function showError(msg) { const b = $("errorBox"); b.textContent = msg; b.style.display = msg ? "block" : "none"; }
+function setLoading(p, msg) { $("loadBox").style.display = "block"; $("loadBar").style.width = p + "%"; $("loadMsg").textContent = msg; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+function openWhy(rule) {
+  const srcs = rule.sources.map(k => SOURCES[k]).map(s => `<li class="src">${esc(s.auteurs)} — <i>${esc(s.titre)}</i>. ${esc(s.revue)}. ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">Lien</a>` : ""} (niveau ${s.niveau}${s.verifie === false ? ", contenu non relu en ligne" : ""})</li>`).join("");
+  $("whyCard").innerHTML = `
+    <h2>${esc(rule.nom)} <span class="rel ${rule.fiabilite}">fiabilité ${rule.fiabilite}</span></h2>
+    <div><div class="lbl">Consigne</div>${esc(rule.consigne)}</div>
+    <div><div class="lbl">Ce que mesure l'app</div>${esc(rule.mesure)}</div>
+    <div><div class="lbl">Seuils</div>${esc(rule.seuil)}</div>
+    <div><div class="lbl">Pourquoi cette fiabilité</div>${esc(rule.justification)}</div>
+    <div><div class="lbl">Sources</div><ul style="margin:4px 0 0;padding-left:18px">${srcs}</ul></div>
+    <button class="btn ghost" id="whyClose">Fermer</button>`;
+  $("why").style.display = "flex"; $("whyClose").onclick = () => { $("why").style.display = "none"; };
+}
+$("why").addEventListener("click", e => { if (e.target.id === "why") $("why").style.display = "none"; });
+
+// Liste des exercices
+$("exercise").innerHTML = Object.entries(EXERCISES).map(([k, ex]) => `<option value="${k}">${esc(ex.nom)} — vue ${esc(ex.vue)}${activeRules(ex).length ? "" : " (compteur seulement)"}</option>`).join("")
+  + `<option value="free">Mode libre (squelette seulement)</option>`;
+function renderHowto() {
+  const ex = EXERCISES[$("exercise").value], h = $("howto");
+  $("goalLbl").textContent = ex?.type === "hold" ? "Objectif (secondes)" : "Objectif (répétitions)";
+  if (ex?.type === "hold" && +$("goal").value < 15) $("goal").value = 30;
+  if (ex?.type !== "hold" && +$("goal").value > 50) $("goal").value = 10;
+  if (!ex) { h.style.display = "none"; return; }
+  h.style.display = "block";
+  h.innerHTML = `<summary>Comment bien faire : ${esc(ex.nom.toLowerCase())}</summary>
+    <ol>${ex.howto.etapes.map(e => `<li>${esc(e)}</li>`).join("")}</ol>
+    <div class="lbl" style="margin-top:8px">Erreurs fréquentes</div><ul>${ex.howto.erreurs.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+    <div class="lbl" style="margin-top:8px">Muscles travaillés</div><div style="font-size:.92rem">${esc(ex.howto.muscles)}</div>
+    ${ex.howto.attention ? `<div class="lbl" style="margin-top:8px">Attention</div><div style="font-size:.92rem">${esc(ex.howto.attention)}</div>` : ""}
+    <div class="lbl" style="margin-top:8px">Placement</div><div style="font-size:.92rem">${esc(ex.consignesPlacement)}</div>
+    <div class="lbl" style="margin-top:8px">Règles vérifiées par le coach</div>
+    ${activeRules(ex).length ? "" : `<div style="font-size:.92rem">Aucune : pas de source sérieuse trouvée pour juger la technique. Le coach compte seulement les répétitions.</div>`}
+    <ul>${ex.rules.filter(r => r.active).map(r => `<li><a href="#" data-why="${r.id}">${esc(r.nom)}</a> <span class="rel ${r.fiabilite}">${r.fiabilite}</span></li>`).join("")}</ul>`;
+  h.querySelectorAll("[data-why]").forEach(a => a.onclick = (e) => { e.preventDefault(); openWhy(ex.rules.find(r => r.id === a.dataset.why)); });
+}
+$("exercise").addEventListener("change", renderHowto); renderHowto();
+$("source").addEventListener("change", e => { $("fileField").style.display = e.target.value === "file" ? "grid" : "none"; });
+if (/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent)) {
+  showError("Tu es dans le navigateur d'une appli (Instagram, TikTok…). Ouvre cette page dans Chrome ou Safari pour que la caméra fonctionne.");
+}
+
+async function start() {
+  showError(""); $("startBtn").disabled = true;
+  voice.on = $("voiceOn").checked; voice.unlock();
+  const src = $("source").value; srcKind = src;
+  try {
+    if ($("aiOn").checked && !$("apiKey").value.trim()) throw new Error("Colle ta clé d'API dans « Discuter librement avec l'IA », ou décoche cette option.");
+    if (src === "file") {
+      const f = $("file").files[0];
+      if (!f) throw new Error("Choisis d'abord un fichier vidéo.");
+      video.srcObject = null; video.src = URL.createObjectURL(f); video.loop = false; mirrored = false;
+      video.onended = () => endSession();
+    } else {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Ce navigateur ne donne pas accès à la caméra. Utilise Chrome ou Safari récent (page en https ou fichier local).");
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: src, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      video.removeAttribute("src"); video.srcObject = stream; mirrored = src === "user"; video.onended = null;
+    }
+    video.classList.toggle("mirror", mirrored); canvas.classList.toggle("mirror", mirrored);
+    await loadLandmarker($("model").value, setLoading);
+    await video.play();
+    await new Promise(r => video.videoWidth ? r() : video.addEventListener("loadedmetadata", r, { once: true }));
+    fitStage(); go("live");
+    startSession($("exercise").value, Math.max(1, +$("goal").value || 10));
+    beginRecordingIfWanted();
+    if ($("micOn").checked) listener.start();
+    running = true; keepAwake(true); lastVideoTime = -1; smoother.reset(); requestAnimationFrame(loop);
+  } catch (e) {
+    console.error(e);
+    showError(e?.name === "NotAllowedError" ? "Accès à la caméra refusé. Autorise la caméra dans les réglages du navigateur, puis réessaie."
+            : e?.name === "NotFoundError" ? "Aucune caméra trouvée sur cet appareil." : (e?.message || String(e)));
+    stopAll(); go("home");
+  } finally { $("startBtn").disabled = false; $("loadBox").style.display = "none"; }
+}
+$("startBtn").addEventListener("click", start);
+
+// Garde l'écran allumé pendant une séance (sinon le téléphone s'éteint et la caméra s'arrête).
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && "wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { /* refusé ou non supporté : sans conséquence */ }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && running) keepAwake(true); });
+
+function stopAll() {
+  keepAwake(false);
+  running = false;
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  video.pause(); video.onended = null; video.srcObject = null;
+  if (video.src.startsWith("blob:")) URL.revokeObjectURL(video.src);
+  video.removeAttribute("src"); video.load();
+  showCue(""); setBig("");
+}
+$("stopBtn").addEventListener("click", () => { if (session) endSession(); else { stopAll(); go("home"); } });
+$("againBtn").addEventListener("click", () => { go("home"); start(); });
+$("homeBtn").addEventListener("click", () => go("home"));
+addEventListener("resize", fitStage);
+
+// ---------- 11b) CONTRÔLES, COMMANDES VOCALES, IA, ENREGISTREMENT ----------
+const toast = (msg, ms = 6000) => { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = "none"; }, ms); };
+let subTimer = 0;
+function setSub(text) { const el = $("sub"); el.textContent = text; el.style.display = text ? "block" : "none"; clearTimeout(subTimer); if (text) subTimer = setTimeout(() => { el.style.display = "none"; }, 9000); }
+function coachReply(text) { setSub("Coach : " + text); voice.say(text, { force: true, always: true }); }
+
+// --- Pause / reprise / recommencer ---
+function setPaused(p) {
+  const s = session; if (!s || s.paused === p) return;
+  if (p) {
+    const ev = s.engine?.flush?.(); if (ev) handleEvent(ev);   // une répétition déjà finie est comptée
+    s.engine?.interrupt?.();
+    s.paused = true;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    recPause(); if (srcKind === "file") video.pause();
+    showCue("⏸ En pause — dis « continue » ou appuie sur ▶", "info");
+  } else {
+    s.paused = false; smoother.reset(); recResume(); if (srcKind === "file") video.play().catch(() => {});
+    showCue("");
+  }
+  $("pauseBtn").textContent = s.paused ? "▶ Reprendre" : "⏸ Pause";
+}
+const togglePause = () => setPaused(!session?.paused);
+function restartSession() {
+  const s = session; if (!s) return;
+  const { exKey, goal } = s; recDiscard(); setBig("");
+  startSession(exKey, goal); beginRecordingIfWanted();
+  coachReply("C'est reparti, on recommence.");
+}
+
+// --- Commandes vocales (analyse du texte, sans IA) ---
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9? ]+/g, " ").replace(/\s+/g, " ").trim();
+const BODY = /\b(dos|genou|genoux|epaule|epaules|hanche|hanches|jambe|jambes|bras|coude|coudes|pied|pieds|cheville|nuque|poignet|fesses|ventre|dos)\b/;
+function parseCommand(text) {
+  const t = norm(text); if (!t) return null;
+  const has = (re) => re.test(t), words = t.split(" ").filter(w => w !== "?").length;
+  const question = has(/\?|\best ce que\b/);
+  if (has(/\b(bien place|bien positionne|ma position|mon placement|suis je place|je suis place|suis je positionne|me placer)\b/)) return { cmd: "placement" };
+  if (question && !has(BODY) && words <= 8 && has(/\b(bon|bien|correct|juste)\b/)) return { cmd: "formcheck" };
+  if (has(/\b(ma technique|ma posture|ma forme|je le fais bien|bien fait|mon exercice)\b/) && !has(BODY)) return { cmd: "formcheck" };
+  if (has(/\b(pourquoi|explique|explication|la raison|ta source)\b/)) return { cmd: "why" };
+  if (has(/\b(score|mon resultat|resultats|combien|comment je me debrouille|comment je m en sors|ou j en suis)\b/)) return { cmd: "score" };
+  if (has(/\b(repete|repeter|repetes|redis|pas compris)\b/) || has(/qu est ce que tu as dit/)) return { cmd: "repeat" };
+  if (has(/\b(recommence|recommencer|on refait|refaire|refais|nouvelle serie|reinitialise)\b/)) return { cmd: "restart" };
+  if (has(/\b(c est bon|c est fini|c est termine|termine|terminer|j ai fini|j ai termine|on a fini|fin de la serie|arrete la serie|fini|finis)\b/)) return { cmd: "finish" };
+  if (has(/\b(continue|continuer|reprends|reprise|reprendre|on reprend|go|on y va|c est reparti|allez)\b/)) return { cmd: "resume" };
+  if (has(/\b(pause|stop|arrete|arreter|attends|attend|une seconde|une minute)\b/)) return { cmd: "pause" };
+  if (words >= 2) return { cmd: "ask", text: String(text).trim() };
+  return null;
+}
+
+// --- Réponse "suis-je bien placé ?" : calculée à partir des mesures ---
+function partName(i) { return i === 0 ? "la tête" : i <= 12 ? "les épaules" : i <= 14 ? "les coudes" : i <= 16 ? "les poignets" : i <= 24 ? "les hanches" : i <= 26 ? "les genoux" : "les pieds"; }
+function placementReport(lm, aspect, ex, phase = "placement") {
+  if (!ex) return { ok: false, text: "Je suis en mode libre : choisis un exercice pour que je vérifie ta position." };
+  if (!lm) return { ok: false, text: "Je ne te vois pas. Mets-toi en entier dans l'image, avec plus de lumière si possible." };
+  const missing = [...new Set(ex.points.filter(i => !(lm[i].visibility >= VISIBILITY_MIN)).map(partName))];
+  if (missing.length) return { ok: false, text: `Il me manque ${missing.join(", ")}. Recule ou recadre pour que tout le corps soit visible.` };
+  const ys = ex.points.map(i => lm[i].y), xs = ex.points.map(i => lm[i].x), span = Math.max(...ys) - Math.min(...ys);
+  if (span < 0.18) return { ok: false, text: "Tu es trop loin. Rapproche-toi ou rapproche le téléphone, entre deux et trois mètres." };
+  if (Math.min(...ys) < 0.02 || Math.max(...ys) > 0.98 || Math.min(...xs) < 0.02 || Math.max(...xs) > 0.98) return { ok: false, text: "Tu es coupé par le bord de l'image. Recule un peu." };
+  const view = detectView(lm, aspect);
+  if (view !== ex.vue) return { ok: false, text: view === "3/4" ? `Tourne-toi encore un peu : il me faut une vue ${ex.vue}, je te vois de trois quarts.` : `Tourne-toi : il me faut une vue ${ex.vue}, et je te vois en vue ${view}.` };
+  if (phase === "placement" && ex.ready && !ex.ready(ex.metrics(lm, aspect, bestSide(lm)))) return { ok: true, text: `Tu es bien cadré en vue ${view}. Mets-toi maintenant en position de départ, sans bouger, pour la calibration.` };
+  return { ok: true, text: `Oui, tu es bien placé : vue ${view}, et tout ton corps est visible.` };
+}
+function formCheckReply() {
+  const s = session, ex = s?.ex; if (!ex) return "Choisis un exercice pour que je juge ta technique.";
+  if (activeRules(ex).length === 0) return "Pour cet exercice, je compte seulement les répétitions : je ne juge pas la technique.";
+  if (ex.type === "hold") { const e = s.engine; return e.held ? `Tu as tenu ${fmtTime(e.held)}, ${e.score} pour cent bien aligné.${s.lastIssue ? " À corriger : " + s.lastIssue.rule.message + "." : ""}` : "Je n'ai pas encore mesuré de maintien. Mets-toi en position."; }
+  const r = s.lastRep; if (!r) return "Je n'ai pas encore compté de répétition. Fais-en une, puis redemande-moi.";
+  const i = mainIssue(r.results);
+  if (i && i.rule.fiabilite !== "faible") return `Ta dernière répétition : ${r.score} sur 100. À corriger : ${i.rule.message}. ${i.rule.conseil}`;
+  return `Ta dernière répétition : ${r.score} sur 100, rien à corriger d'après ce que je mesure. Je ne vois pas tout, par exemple l'arrondi du dos.`;
+}
+function whyReply() {
+  const i = session?.lastIssue; if (!i) return "Je n'ai pas de correction à t'expliquer pour l'instant.";
+  const names = i.rule.sources.map(k => SOURCES[k]?.auteurs).filter(Boolean).join(" ; ");
+  return `${i.rule.nom}. ${i.rule.justification} Sources : ${names}. Fiabilité ${i.rule.fiabilite}.`;
+}
+function scoreReply() {
+  const s = session; if (!s?.ex) return "Pas de série en cours.";
+  if (s.ex.type === "hold") return `Tenu : ${fmtTime(s.engine.held)}, ${s.engine.score} pour cent bien aligné.`;
+  const r = s.engine.reps; if (!r.length) return "Aucune répétition comptée pour l'instant.";
+  return `${r.length} répétition${r.length > 1 ? "s" : ""}, score moyen ${Math.round(avg(r.map(x => x.score)))} sur 100.`;
+}
+
+// --- Dialogue libre avec l'IA (clé de l'utilisateur ; seulement des chiffres sont envoyés) ---
+const roundObj = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [k, Math.round(v * 100) / 100]));
+function buildAIContext() {
+  const s = session, ex = s?.ex;
+  const placement = ex && s ? placementReport(s.lastLm, s.lastAspect, ex, s.phase).text : null;
+  return {
+    exercice: ex?.nom ?? null, vue_demandee: ex?.vue ?? null, phase: s?.phase ?? null, en_pause: !!s?.paused, objectif: s?.goal ?? null,
+    mesures_actuelles: roundObj(s?.lastM), placement_actuel: placement,
+    repetitions_recentes: (s?.engine?.reps || []).slice(-5).map(r => ({ n: r.n, score: r.score, resultats: r.results.map(x => ({ regle: x.rule.nom, niveau: x.level, valeur: x.valeur, fiabilite: x.rule.fiabilite })) })),
+    maintien: ex?.type === "hold" && s ? { duree_ms: Math.round(s.engine.held), pourcentage_aligne: s.engine.score } : null,
+    regles: (ex?.rules || []).map(r => ({ nom: r.nom, mesuree: r.active, consigne: r.consigne, seuil: r.seuil, fiabilite: r.fiabilite, sources: r.sources.map(k => SOURCES[k]?.auteurs).filter(Boolean) })),
+  };
+}
+const AI_SYSTEM = "Tu es FormCoach, un coach sportif vocal. Tu réponds en français, de vive voix : une à trois phrases courtes, sans liste, sans markdown, sans émoji. " +
+  "Tu ne reçois QUE des mesures chiffrées calculées par une caméra (angles, scores, règles) : tu ne vois ni l'image ni la vidéo. Appuie-toi uniquement sur ces données et sur les règles fournies, et signale quand la fiabilité d'une règle est moyenne ou faible. " +
+  "Si la question porte sur quelque chose que la caméra ne mesure pas (par exemple l'arrondi du dos, le poids de la charge, une douleur), dis clairement que tu ne peux pas le voir et indique ce que la personne peut vérifier elle-même. " +
+  "Aucun avis médical : en cas de douleur, conseille d'arrêter et de voir un professionnel de santé. Ne prétends jamais avoir vu quelque chose.";
+const aiCfg = () => ({ on: $("aiOn").checked, key: $("apiKey").value.trim(), model: $("aiModel").value });
+let lastQA = null;
+async function askAI(question, { fetchFn = fetch, cfg = aiCfg() } = {}) {
+  if (!cfg.key) throw new Error("Colle ta clé d'API dans l'accueil pour parler librement à l'IA.");
+  const user = `Contexte mesuré (JSON) :\n${JSON.stringify(buildAIContext())}\n\n` + (lastQA ? `Échange précédent — question : ${lastQA.q} — réponse : ${lastQA.a}\n\n` : "") + `Question de la personne : ${question}`;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+  let res;
+  try {
+    res = await fetchFn("https://api.anthropic.com/v1/messages", {
+      method: "POST", signal: ctl.signal,
+      headers: { "content-type": "application/json", "x-api-key": cfg.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: cfg.model, max_tokens: 600, system: AI_SYSTEM, output_config: { effort: "low" }, messages: [{ role: "user", content: user }] }),
+    });
+  } catch (e) { throw new Error(e?.name === "AbortError" ? "L'IA a mis trop de temps à répondre." : "Impossible de joindre l'IA (connexion ?)."); }
+  finally { clearTimeout(to); }
+  if (!res.ok) {
+    const code = res.status;
+    throw new Error(code === 401 ? "Clé d'API refusée (401). Vérifie-la dans l'accueil." : code === 429 ? "Trop de demandes à l'IA (429), réessaie dans un instant." : code === 400 ? "L'IA a refusé la demande (400) : vérifie le modèle choisi et le crédit du compte." : `Erreur de l'IA (${code}).`);
+  }
+  const data = await res.json();
+  if (data.stop_reason === "refusal") return "Je ne peux pas répondre à cette question.";
+  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join(" ").replace(/\s+/g, " ").trim();
+  if (!text) throw new Error("L'IA n'a pas renvoyé de texte.");
+  lastQA = { q: question, a: text.slice(0, 400) };
+  return text;
+}
+
+// --- Micro (reconnaissance vocale du navigateur) ---
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function updateMic() { const b = $("micBtn"); b.classList.toggle("on", listener.on); b.textContent = listener.on ? "🎙️ Écoute" : "🎤"; b.setAttribute("aria-pressed", listener.on); }
+const listener = {
+  rec: null, on: false, noted: false,
+  start() {
+    if (!SR) { toast("Le micro ne marche pas dans ce navigateur : utilise Chrome ou Edge. Les boutons à l'écran restent disponibles."); return false; }
+    if (this.on) return true;
+    const r = new SR(); r.lang = "fr-FR"; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3;
+    r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) this.heard([...e.results[i]].map(a => a.transcript)); };
+    r.onerror = (e) => {
+      const msg = { "not-allowed": "Micro refusé : autorise le micro dans le navigateur.", "service-not-allowed": "Micro refusé : autorise le micro dans le navigateur.", "network": "La reconnaissance vocale a besoin d'Internet.", "audio-capture": "Aucun micro trouvé." }[e.error];
+      if (msg) { this.on = false; toast(msg); updateMic(); }
+    };
+    r.onend = () => { if (this.on) { try { r.start(); } catch { /* déjà relancé */ } } else updateMic(); };
+    this.rec = r; this.on = true;
+    try { r.start(); } catch { this.on = false; }
+    if (this.on && !this.noted) { this.noted = true; toast("Micro actif. Le navigateur peut envoyer ta voix à un service distant pour la transcrire."); }
+    updateMic(); return this.on;
+  },
+  stop() { this.on = false; try { this.rec?.stop(); } catch { /* rien */ } this.rec = null; updateMic(); },
+  heard(alts) {
+    if (voice.speaking || performance.now() - voice.endedAt < 700) return;   // évite d'entendre le coach lui-même
+    let cmd = null, text = alts[0];
+    for (const a of alts) { const c = parseCommand(a); if (c && c.cmd !== "ask") { cmd = c; text = a; break; } }
+    cmd ??= parseCommand(alts[0]);
+    handleVoice(text, cmd);
+  },
+};
+async function handleVoice(text, c) {
+  if (!session) return;
+  setSub("Toi : " + text);
+  if (!c) return;
+  const s = session;
+  switch (c.cmd) {
+    case "pause": if (s.paused) coachReply("Je suis déjà en pause."); else { setPaused(true); coachReply("Pause. Dis continue quand tu es prêt."); } break;
+    case "resume": if (!s.paused) coachReply("Je suis déjà en route."); else { setPaused(false); coachReply("C'est reparti."); } break;
+    case "finish": endSession(); break;
+    case "restart": restartSession(); break;
+    case "repeat": coachReply(voice.lastText || "Je n'ai rien dit pour l'instant."); break;
+    case "placement": coachReply(placementReport(s.lastLm, s.lastAspect, s.ex, s.phase).text); break;
+    case "formcheck": coachReply(formCheckReply()); break;
+    case "why": coachReply(whyReply()); break;
+    case "score": coachReply(scoreReply()); break;
+    case "ask": {
+      const cfg = aiCfg();
+      if (!cfg.on) { coachReply("Je n'ai pas compris. Tu peux dire : pause, continue, c'est bon, recommence, répète, pourquoi, suis-je bien placé, ou mon score. Pour poser une question libre, active le dialogue avec l'IA dans l'accueil."); break; }
+      setSub("Coach : …");
+      try { coachReply(await askAI(c.text, { cfg })); } catch (e) { coachReply(e.message); }
+    }
+  }
+}
+
+// --- Enregistrement des séances ---
+const recorder = { on: false, want: false, list: [], canvas: null, cctx: null, t0: 0, pausedAt: 0, pausedTotal: 0, markers: [], kind: "overlay", lastMark: 0 };
+const pickMime = () => (typeof MediaRecorder === "undefined" ? "" : ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find(m => MediaRecorder.isTypeSupported(m)) || "");
+const recTime = () => Math.max(0, (recorder.pausedAt || performance.now()) - recorder.t0 - recorder.pausedTotal);
+function mark(text, level) { if (recorder.on) recorder.markers.push({ t: Math.max(0, Math.round(recTime() - 1500)), text, level }); }
+function recStart(kind) {
+  if (typeof MediaRecorder === "undefined") { toast("L'enregistrement n'est pas supporté par ce navigateur."); return false; }
+  const mime = pickMime(), mk = (src, key) => {
+    const mr = new MediaRecorder(src, mime ? { mimeType: mime, videoBitsPerSecond: 3e6 } : {}), chunks = [];
+    mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    const done = new Promise(res => { mr.onstop = () => res(new Blob(chunks, { type: mr.mimeType || mime || "video/webm" })); });
+    mr.start(1000); return { mr, done, key };
+  };
+  try {
+    Object.assign(recorder, { list: [], markers: [], t0: performance.now(), pausedAt: 0, pausedTotal: 0, kind, canvas: null, cctx: null });
+    if (kind !== "raw") {
+      recorder.canvas = document.createElement("canvas"); recorder.canvas.width = video.videoWidth; recorder.canvas.height = video.videoHeight;
+      recorder.cctx = recorder.canvas.getContext("2d"); recorder.list.push(mk(recorder.canvas.captureStream(30), "overlay"));
+    }
+    if (kind !== "overlay") {
+      const src = stream || video.captureStream?.();
+      if (src) recorder.list.push(mk(new MediaStream(src.getVideoTracks()), "raw"));
+    }
+    recorder.on = recorder.list.length > 0;
+  } catch (e) { console.warn(e); recorder.on = false; toast("Impossible de démarrer l'enregistrement : " + (e?.message || e)); }
+  $("recChip").style.display = recorder.on ? "inline-block" : "none";
+  return recorder.on;
+}
+function beginRecordingIfWanted() { if ($("recOn").checked) recStart($("recKind").value); }
+function recFrame() {
+  const c = recorder.cctx, W = recorder.canvas.width, H = recorder.canvas.height;
+  c.save(); if (mirrored) { c.translate(W, 0); c.scale(-1, 1); }
+  c.drawImage(video, 0, 0, W, H); c.drawImage(canvas, 0, 0, W, H); c.restore();
+  const fs = Math.max(18, H / 24);
+  if (lastCue) { c.font = `700 ${fs}px system-ui,sans-serif`; const w = Math.min(W - 20, c.measureText(lastCue).width + 30); c.fillStyle = "rgba(0,0,0,.7)"; c.fillRect((W - w) / 2, H - fs * 2.4, w, fs * 1.6); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(lastCue.slice(0, 80), W / 2, H - fs * 1.2); }
+  c.font = `800 ${fs * 1.6}px system-ui,sans-serif`; c.textAlign = "right"; c.fillStyle = "#fff"; c.fillText($("repN").textContent + " " + $("repGoal").textContent, W - 16, fs * 1.8);
+}
+function recPause() { if (!recorder.on || recorder.pausedAt) return; recorder.pausedAt = performance.now(); for (const x of recorder.list) if (x.mr.state === "recording") x.mr.pause(); }
+function recResume() { if (!recorder.on || !recorder.pausedAt) return; recorder.pausedTotal += performance.now() - recorder.pausedAt; recorder.pausedAt = 0; for (const x of recorder.list) if (x.mr.state === "paused") x.mr.resume(); }
+function recDiscard() { if (!recorder.on) return; for (const x of recorder.list) { x.done.catch(() => {}); if (x.mr.state !== "inactive") x.mr.stop(); } recorder.on = false; recorder.list = []; $("recChip").style.display = "none"; }
+// Arrête l'enregistrement (synchrone pour l'arrêt) et enregistre la séance dans IndexedDB.
+function finishRecording(s) {
+  if (!recorder.on) return Promise.resolve(null);
+  const durMs = Math.round(recTime()), markers = recorder.markers.slice(), list = recorder.list;
+  recorder.on = false; recorder.list = []; $("recChip").style.display = "none";
+  for (const x of list) if (x.mr.state !== "inactive") x.mr.stop();
+  return (async () => {
+    const videos = {}; for (const x of list) videos[x.key] = await x.done;
+    if (!Object.values(videos).some(b => b.size > 0)) throw new Error("vidéo vide");
+    const ex = s.ex, eng = s.engine, reps = eng.reps || [];
+    const rec = { id: "s" + Date.now(), date: Date.now(), exKey: s.exKey, exNom: ex?.nom || "Mode libre", reps: ex?.type === "hold" ? null : reps.length,
+      score: ex?.type === "hold" ? eng.score : (reps.length ? Math.round(avg(reps.map(r => r.score))) : null), heldMs: ex?.type === "hold" ? Math.round(eng.held) : null, durMs, markers, videos };
+    await dbPut(rec); refreshHistCount(); return rec.id;
+  })().catch(e => { console.warn(e); toast("Vidéo non enregistrée : " + (e?.message || e)); return null; });
+}
+
+// --- Stockage (IndexedDB) ---
+function dbOpen() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("stockage indisponible dans ce navigateur"));
+    const r = indexedDB.open("formcoach", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("sessions", { keyPath: "id" });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function dbTx(mode, fn) {
+  const db = await dbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("sessions", mode); let r;
+    try { r = fn(tx.objectStore("sessions")); } catch (e) { db.close(); return rej(e); }
+    tx.oncomplete = () => { db.close(); res(r?.result); };
+    tx.onerror = tx.onabort = () => { db.close(); rej(tx.error || new Error("écriture refusée (espace plein ?)")); };
+  });
+}
+const dbPut = (rec) => dbTx("readwrite", st => st.put(rec));
+const dbAll = () => dbTx("readonly", st => st.getAll());
+const dbGet = (id) => dbTx("readonly", st => st.get(id));
+const dbDel = (id) => dbTx("readwrite", st => st.delete(id));
+const dbClear = () => dbTx("readwrite", st => st.clear());
+async function refreshHistCount() { try { const n = (await dbAll()).length; $("histBtn").textContent = n ? `Mes séances (${n})` : "Mes séances"; } catch { /* rien */ } }
+
+// --- Écran "Mes séances" + lecteur avec repères d'erreurs ---
+const fmtDate = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmtMB = (b) => (b / 1048576).toFixed(1) + " Mo";
+async function renderHistory() {
+  const list = $("histList"); list.innerHTML = "Chargement…";
+  let items = [];
+  try { items = (await dbAll()).sort((a, b) => b.date - a.date); } catch (e) { list.innerHTML = `<p>Impossible de lire les séances : ${esc(e.message)}</p>`; return; }
+  let usage = ""; try { const e = await navigator.storage?.estimate?.(); if (e?.usage != null) usage = ` · espace utilisé par FormCoach et ce site : ${fmtMB(e.usage)}`; } catch { /* rien */ }
+  $("histInfo").textContent = `${items.length} séance${items.length > 1 ? "s" : ""} enregistrée${items.length > 1 ? "s" : ""} sur cet appareil${usage}`;
+  $("histClear").style.display = items.length ? "block" : "none";
+  list.innerHTML = items.length ? items.map(r => {
+    const size = Object.values(r.videos || {}).reduce((a, b) => a + b.size, 0);
+    return `<div class="hrow"><div><b>${esc(r.exNom)}</b><small>${fmtDate(r.date)} · ${r.reps != null ? r.reps + " reps" : fmtTime(r.heldMs || 0)} · ${r.score != null ? "score " + r.score : "—"} · ${fmtTime(r.durMs)} · ${fmtMB(size)}</small></div>
+      <button class="btn ghost small" data-open="${r.id}">▶ Revoir</button></div>`;
+  }).join("") : "<p>Aucune séance enregistrée. Coche « Enregistrer ma séance » avant de démarrer.</p>";
+  list.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openPlayer(b.dataset.open));
+}
+let plUrl = null, plRec = null;
+async function openPlayer(id) {
+  let r; try { r = await dbGet(id); } catch (e) { toast("Lecture impossible : " + e.message); return; }
+  if (!r) { toast("Séance introuvable."); return; }
+  plRec = r; $("plTitle").textContent = `${r.exNom} — ${fmtDate(r.date)}`;
+  const kinds = Object.keys(r.videos); $("plKind").innerHTML = kinds.map(k => `<option value="${k}">${k === "overlay" ? "Avec squelette" : "Brute"}</option>`).join("");
+  $("plKind").style.display = kinds.length > 1 ? "block" : "none";
+  loadPlayerVideo(kinds[0]);
+  $("plMarks").innerHTML = r.markers.map(m => `<i class="${m.level}" style="left:${Math.min(99, m.t / Math.max(1, r.durMs) * 100)}%" data-t="${m.t}" title="${esc(m.text)}"></i>`).join("");
+  $("plList").innerHTML = r.markers.length ? r.markers.map(m => `<button class="mk ${m.level}" data-t="${m.t}">${fmtTime(m.t)} — ${esc(m.text)}</button>`).join("") : "<small>Aucun repère d'erreur : rien n'a été signalé pendant cette série.</small>";
+  $("player").querySelectorAll("[data-t]").forEach(el => el.onclick = () => { $("plVideo").currentTime = (+el.dataset.t) / 1000; $("plVideo").play().catch(() => {}); });
+  $("player").style.display = "flex";
+}
+function loadPlayerVideo(kind) {
+  if (plUrl) URL.revokeObjectURL(plUrl);
+  const v = $("plVideo"); plUrl = URL.createObjectURL(plRec.videos[kind]); v.src = plUrl;
+  // Les .webm enregistrés n'ont pas de durée : on la force pour que la barre de lecture et les sauts marchent.
+  v.onloadedmetadata = () => { if (v.duration === Infinity) { v.currentTime = 1e101; v.ontimeupdate = () => { v.ontimeupdate = null; v.currentTime = 0; }; } };
+}
+function closePlayer() { $("player").style.display = "none"; const v = $("plVideo"); v.pause(); v.removeAttribute("src"); v.load(); if (plUrl) URL.revokeObjectURL(plUrl); plUrl = null; plRec = null; }
+function downloadCurrent() {
+  if (!plRec) return; const kind = $("plKind").value || Object.keys(plRec.videos)[0], b = plRec.videos[kind];
+  const ext = /mp4/.test(b.type) ? "mp4" : "webm", a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = `formcoach-${plRec.exKey}-${new Date(plRec.date).toISOString().slice(0, 16).replace(/[:T]/g, "-")}-${kind}.${ext}`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// --- Boutons, clavier ---
+$("pauseBtn").addEventListener("click", togglePause);
+$("restartBtn").addEventListener("click", restartSession);
+$("micBtn").addEventListener("click", () => { if (listener.on) listener.stop(); else listener.start(); });
+$("askToggle").addEventListener("click", () => { const r = $("askRow"); r.style.display = r.style.display === "flex" ? "none" : "flex"; if (r.style.display === "flex") $("askIn").focus(); });
+const sendTyped = () => { const t = $("askIn").value.trim(); if (!t) return; $("askIn").value = ""; handleVoice(t, parseCommand(t) || { cmd: "ask", text: t }); };
+$("askBtn").addEventListener("click", sendTyped);
+$("askIn").addEventListener("keydown", (e) => { if (e.key === "Enter") sendTyped(); e.stopPropagation(); });
+addEventListener("keydown", (e) => {
+  if (!session || !$("live").classList.contains("active") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+  if (e.key === " ") { e.preventDefault(); togglePause(); } else if (e.key === "Escape") endSession();
+});
+$("histBtn").addEventListener("click", () => { go("history"); renderHistory(); });
+$("histHome").addEventListener("click", () => go("home"));
+$("histClear").addEventListener("click", async () => { if (confirm("Supprimer toutes les séances enregistrées sur cet appareil ?")) { await dbClear().catch(e => toast(e.message)); renderHistory(); refreshHistCount(); } });
+$("plClose").addEventListener("click", closePlayer);
+$("plDl").addEventListener("click", downloadCurrent);
+$("plDel").addEventListener("click", async () => { if (plRec && confirm("Supprimer cette séance ?")) { const id = plRec.id; closePlayer(); await dbDel(id).catch(e => toast(e.message)); renderHistory(); refreshHistCount(); } });
+$("plKind").addEventListener("change", (e) => loadPlayerVideo(e.target.value));
+$("reviewBtn").addEventListener("click", () => { if (lastSavedId) openPlayer(lastSavedId); });
+$("recOn").addEventListener("change", (e) => { $("recKindField").style.display = e.target.checked ? "grid" : "none"; });
+$("apiKey").value = (() => { try { return localStorage.getItem("fcKey") || ""; } catch { return ""; } })();
+$("aiKeep").checked = !!$("apiKey").value;
+const saveKey = () => { try { if ($("aiKeep").checked && $("apiKey").value) localStorage.setItem("fcKey", $("apiKey").value.trim()); else localStorage.removeItem("fcKey"); } catch { /* rien */ } };
+$("apiKey").addEventListener("change", saveKey); $("aiKeep").addEventListener("change", saveKey);
+$("aiBox").open = $("aiOn").checked = !!$("apiKey").value;
+refreshHistCount();
+if (!SR) { $("micOn").disabled = true; $("micOn").parentElement.title = "Le micro nécessite Chrome ou Edge"; }
+
+// ---------- 13) TESTS (ouvrir la page avec ?test) ----------
+// Squat : squelette de profil synthétique (regard vers la droite).
+function synthSquat({ shin = 0, thigh = 90, trunk = 0, heelUp = 0 }) {
+  const rad = (d) => d * Math.PI / 180, Ls = 0.2, Lt = 0.2, Ltr = 0.26;
+  const ankle = { x: 0.45, y: 0.85 };
+  const knee = { x: ankle.x + Ls * Math.sin(rad(shin)), y: ankle.y - Ls * Math.cos(rad(shin)) };
+  const hip = { x: knee.x - Lt * Math.cos(rad(thigh)), y: knee.y - Lt * Math.sin(rad(thigh)) };
+  const sh = { x: hip.x + Ltr * Math.sin(rad(trunk)), y: hip.y - Ltr * Math.cos(rad(trunk)) };
+  const heel = { x: ankle.x - 0.03, y: ankle.y + 0.03 - heelUp * Ls }, toe = { x: ankle.x + 0.08, y: ankle.y + 0.04 };
+  const out = Array.from({ length: 33 }, () => ({ ...sh, z: 0, visibility: 0.99 }));
+  const set = (i, p) => { out[i] = { x: p.x, y: p.y, z: 0, visibility: 0.99 }; };
+  for (const s of ["left", "right"]) { const S = SIDE[s]; set(S.shoulder, sh); set(S.hip, hip); set(S.knee, knee); set(S.ankle, ankle); set(S.heel, heel); set(S.toe, toe); set(S.elbow, sh); set(S.wrist, sh); }
+  return out;
+}
+// Pompe / planche : corps horizontal, hanche décalée de "sag" (fraction de la longueur), coude à "elbow" degrés.
+function synthPlank({ sag = 0, elbow = 170 }) {
+  const out = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.99 }));
+  const set = (i, x, y) => { out[i] = { x, y, z: 0, visibility: 0.99 }; };
+  const sh = { x: 0.25, y: 0.5 }, an = { x: 0.85, y: 0.5 }, L = 0.6;
+  const hip = { x: 0.55, y: 0.5 + sag * L };
+  const upper = 0.15, rad = (d) => d * Math.PI / 180;
+  const el = { x: sh.x, y: sh.y + upper };                            // bras vertical
+  const wr = { x: el.x + upper * Math.sin(rad(180 - elbow)), y: el.y + upper * Math.cos(rad(180 - elbow)) };
+  for (const s of ["left", "right"]) { const S = SIDE[s]; set(S.shoulder, sh.x, sh.y); set(S.hip, hip.x, hip.y); set(S.knee, 0.7, 0.5 + sag * L / 2); set(S.ankle, an.x, an.y); set(S.heel, an.x + 0.02, an.y); set(S.toe, an.x + 0.03, an.y + 0.03); set(S.elbow, el.x, el.y); set(S.wrist, wr.x, wr.y); }
+  return out;
+}
+const lerp = (a, b, k) => a + (b - a) * k;
+// Fait passer un moteur par N répétitions entre deux jeux de mesures (repos → pic), et renvoie les répétitions.
+function simulateMetrics(ex, rest, peak, { reps = 3, effortMs = 1000, returnMs = 2000, holdMs = 800 } = {}) {
+  const eng = new RepEngine(ex), dt = 33; let t = 0;
+  eng.calibrate(rest);
+  const mix = (k) => Object.fromEntries(Object.keys(rest).map(key => [key, lerp(rest[key], peak[key] ?? rest[key], k)]));
+  const feed = (m) => { eng.update(m, t); t += dt; };
+  // eccFirst : la 1re phase est excentrique (ex. descente du squat) ; sinon c'est l'effort (ex. montée du curl).
+  const downMs = ex.eccFirst ? returnMs : effortMs, upMs = ex.eccFirst ? effortMs : returnMs;
+  for (let r = 0; r < reps; r++) {
+    for (let x = 0; x < holdMs; x += dt) feed(rest);
+    for (let x = 0; x <= downMs; x += dt) feed(mix(x / downMs));
+    for (let x = 0; x <= upMs; x += dt) feed(mix(1 - x / upMs));
+  }
+  for (let x = 0; x < 1000; x += dt) feed(rest);
+  eng.flush();
+  return eng.reps;
+}
+const squatSim = (bottom, opt) => {
+  const ex = EXERCISES.squat, m = (p) => ex.metrics(synthSquat(p), 1, "left");
+  return simulateMetrics(ex, m({}), m(bottom), opt);
+};
+async function runTests() {
+  const out = []; let pass = 0, fail = 0;
+  const check = (name, cond, extra = "") => { cond ? pass++ : fail++; out.push(`<span class="${cond ? "pass" : "fail"}">${cond ? "✔" : "✘"}</span> ${esc(name)}${extra !== "" ? " — " + esc(extra) : ""}`); };
+  const lvl = (rep, id) => rep.results.find(x => x.rule.id === id)?.level;
+  const all = (reps, id, l) => reps.length > 0 && reps.every(r => lvl(r, id) === l);
+  const head = (t) => out.push(`\n<b>${esc(t)}</b>`);
+
+  head("Géométrie");
+  check("Angle droit = 90°", Math.abs(angleDeg({x:0,y:0},{x:0,y:1},{x:1,y:1}) - 90) < 1e-9);
+  check("Jambe tendue = 180°", Math.abs(angleDeg({x:0,y:0},{x:0,y:1},{x:0,y:2}) - 180) < 1e-9);
+  const sq = EXERCISES.squat.metrics(synthSquat({}), 1, "left");
+  check("Squat debout : genou ≈ 180°", sq.knee > 175, sq.knee.toFixed(1));
+  const par = EXERCISES.squat.metrics(synthSquat({ shin: 30, thigh: 0, trunk: 35 }), 1, "left");
+  check("Cuisse parallèle ≈ 0°", Math.abs(par.thigh) < 1, par.thigh.toFixed(1));
+  check("Buste 35° − tibia 30° = 5°", Math.abs(par.trunkVsShin - 5) < 1, par.trunkVsShin.toFixed(1));
+  check("Vue de profil détectée", detectView(synthSquat({}), 1) === "profil");
+  const flat = EXERCISES.pushup.metrics(synthPlank({}), 1, "left"), sagP = EXERCISES.pushup.metrics(synthPlank({ sag: 0.1 }), 1, "left");
+  check("Pompe : corps droit → écart hanche 0", Math.abs(flat.hipOffset) < 1e-6);
+  check("Pompe : hanche 10 % plus bas mesurée", Math.abs(sagP.hipOffset - 0.1) < 0.01, sagP.hipOffset.toFixed(3));
+  check("Pompe : coude 90° mesuré", Math.abs(EXERCISES.pushup.metrics(synthPlank({ elbow: 90 }), 1, "left").elbow - 90) < 1);
+
+  head("Squat");
+  let reps = squatSim({ shin: 30, thigh: -5, trunk: 35 });
+  check("Bons squats : 3 comptés, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  reps = squatSim({ shin: 20, thigh: 30, trunk: 25 });
+  check("Trop hauts : profondeur en erreur", all(reps, "squat_depth", "bad"));
+  check("Trop hauts : correction = profondeur", reps.length && reps.every(r => mainIssue(r.results)?.rule.id === "squat_depth"));
+  check("Buste qui plonge : erreur buste", all(squatSim({ shin: 25, thigh: -5, trunk: 60 }), "squat_trunk_tibia", "bad"));
+  check("Talons qui décollent : erreur talons", all(squatSim({ shin: 30, thigh: -5, trunk: 35, heelUp: 0.2 }), "squat_heels", "bad"));
+  check("Mini-flexion : rien compté", squatSim({ shin: 10, thigh: 75, trunk: 10 }).length === 0);
+  reps = squatSim({ shin: 30, thigh: -5, trunk: 35 }, { returnMs: 500, effortMs: 1000 });
+  check("Descente plus rapide que la remontée : erreur tempo (−6)", all(reps, "squat_tempo", "bad") && reps.every(r => r.score === 94), reps.map(r => r.score).join(", "));
+
+  head("Pompe");
+  const PU = EXERCISES.pushup, puRest = { elbow: 170, hipOffset: 0, bodyTilt: 5 };
+  reps = simulateMetrics(PU, puRest, { elbow: 85 });
+  check("Bonnes pompes : 3 comptées, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Pompes trop courtes (105°) : limite amplitude", all(simulateMetrics(PU, puRest, { elbow: 105 }), "pushup_depth", "warn"));
+  check("Hanches qui tombent (12 %) : erreur", all(simulateMetrics(PU, puRest, { elbow: 85, hipOffset: 0.12 }), "pushup_hip_sag", "bad"));
+  check("Fesses en l'air (−15 %) : erreur", all(simulateMetrics(PU, puRest, { elbow: 85, hipOffset: -0.15 }), "pushup_pike", "bad"));
+  check("Demi-pompe (130°) : rien compté", simulateMetrics(PU, puRest, { elbow: 130 }).length === 0);
+
+  head("Fente avant");
+  const LU = EXERCISES.lunge, luRest = { front: 175, backKneeHeight: 1.0, trunk: 5 };
+  reps = simulateMetrics(LU, luRest, { front: 92, backKneeHeight: 0.2 });
+  check("Bonnes fentes : 3 comptées, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Fentes courtes (112°) : limite profondeur", all(simulateMetrics(LU, luRest, { front: 112, backKneeHeight: 0.5 }), "lunge_depth", "warn"));
+  reps = simulateMetrics(LU, luRest, { front: 92, backKneeHeight: 0.2, trunk: 40 });
+  check("Buste penché : astuce seulement (hors score)", all(reps, "lunge_trunk", "warn") && reps.every(r => r.score === 100));
+
+  head("Pont fessier");
+  const BR = EXERCISES.bridge, brRest = { hip: 135, arch: 0.05 };
+  reps = simulateMetrics(BR, brRest, { hip: 172, arch: 0 });
+  check("Bons ponts : 3 comptés, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Hanches pas assez hautes (162°) : limite", all(simulateMetrics(BR, brRest, { hip: 162, arch: 0 }), "bridge_lockout", "warn"));
+  check("Mini-pont (155°) : rien compté", simulateMetrics(BR, brRest, { hip: 155 }).length === 0);
+
+  head("Curl biceps");
+  const CU = EXERCISES.curl, cuRest = { elbow: 165, upperArm: 5, trunk: 0 };
+  reps = simulateMetrics(CU, cuRest, { elbow: 45 });
+  check("Bons curls : 3 comptés, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Coude qui avance (40°) : erreur", all(simulateMetrics(CU, cuRest, { elbow: 45, upperArm: 40 }), "curl_elbow_fixed", "bad"));
+  check("Élan du buste (18°) : erreur", all(simulateMetrics(CU, cuRest, { elbow: 45, trunk: 18 }), "curl_swing", "bad"));
+  check("Curl incomplet (75°) : limite amplitude", all(simulateMetrics(CU, cuRest, { elbow: 75 }), "curl_top", "warn"));
+
+  head("Développé épaules");
+  const PR = EXERCISES.press, prRest = { elbow: 85, asym: 0 };
+  reps = simulateMetrics(PR, prRest, { elbow: 172 });
+  check("Bons développés : 3 comptés, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Bras pas tendus (152°) : limite", all(simulateMetrics(PR, prRest, { elbow: 152 }), "press_lockout", "warn"));
+  check("Asymétrie : astuce seulement", all(simulateMetrics(PR, prRest, { elbow: 172, asym: 0.4 }), "press_symmetry", "warn"));
+
+  head("Planche (maintien)");
+  const PL = EXERCISES.plank, he = new HoldEngine(PL); let t = 0, lastEv = null;
+  for (let i = 0; i < 90; i++) { lastEv = he.update({ hipOffset: 0, bodyTilt: 5, armLean: 5 }, t).ev; t += 33; }
+  for (let i = 0; i < 60; i++) { lastEv = he.update({ hipOffset: 0.13, bodyTilt: 5, armLean: 5 }, t).ev; t += 33; }
+  check("Planche : chrono ≈ 4,9 s", Math.abs(he.held - 149 * 33) < 50, `${he.held} ms`);
+  check("Planche : hanches qui tombent signalées après 1 s", lastEv.lasting.some(x => x.rule.id === "plank_sag"));
+  check("Planche : score ≈ 60 % bien aligné", Math.abs(he.score - 60) <= 2, `${he.score} %`);
+  he.update({ hipOffset: 0, bodyTilt: 80, armLean: 5 }, t + 33);
+  check("Planche : debout → chrono en pause", Math.abs(he.held - 149 * 33) < 50);
+
+  head("Lot 2");
+  const RD = EXERCISES.rdl, rdRest = { hip: 175, knee: 170 };
+  reps = simulateMetrics(RD, rdRest, { hip: 100, knee: 150 });
+  check("RDL : bonnes reps, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("RDL : genoux trop pliés (115°) → erreur", all(simulateMetrics(RD, rdRest, { hip: 100, knee: 115 }), "rdl_knees", "bad"));
+  const LA = EXERCISES.lateral, laRest = { abd: 15, asym: 0, elbow: 165 };
+  reps = simulateMetrics(LA, laRest, { abd: 90, elbow: 160 });
+  check("Élévations : bonnes reps, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Élévations : coudes pliés (110°) → erreur", all(simulateMetrics(LA, laRest, { abd: 90, elbow: 110 }), "lateral_elbows", "bad"));
+  check("Élévations : trop basses (72°) → limite", all(simulateMetrics(LA, laRest, { abd: 72 }), "lateral_height", "warn"));
+  const PUL = EXERCISES.pullup, plRest = { elbow: 170, chin: -1 };
+  reps = simulateMetrics(PUL, plRest, { elbow: 70, chin: 0.2 });
+  check("Tractions : complètes, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Tractions : amplitude 78° → limite", all(simulateMetrics(PUL, plRest, { elbow: 92, chin: -0.5 }), "pullup_rom", "warn"));
+  check("Tractions : départ bras pas tendus (150°) + amplitude 55° → erreur", all(simulateMetrics(PUL, { elbow: 150, chin: -1 }, { elbow: 95, chin: -0.5 }), "pullup_rom", "bad"));
+  check("Squat goblet : mêmes règles que le squat", EXERCISES.goblet.rules === EXERCISES.squat.rules);
+  const kp = EXERCISES.kneepushup.metrics(synthPlank({ sag: 0.08 }), 1, "left");
+  check("Pompe genoux : alignement épaule-genou mesuré", Number.isFinite(kp.hipOffset) && kp.hipOffset > 0, kp.hipOffset.toFixed(3));
+  const JJ = EXERCISES.jacks;
+  check("Jumping jacks : compteur seulement (3 comptés)", simulateMetrics(JJ, { arms: 20, legs: 1 }, { arms: 160, legs: 2.5 }).length === 3 && activeRules(JJ).length === 0);
+  const SP = new HoldEngine(EXERCISES.sideplank); let ts = 0;
+  for (let i = 0; i < 60; i++) { SP.update({ hipOffset: 0.15, bodyTilt: 20 }, ts); ts += 33; }
+  check("Gainage latéral : hanches qui tombent comptées", (SP.timeBy.sideplank_sag || 0) > 1500);
+  const sideFace = synthPlank({}).map((p, i) => i === 12 ? { ...p, y: p.y - 0.15 } : p);
+  check("Vue de face détectée quand les épaules sont écartées (couché)", detectView(sideFace, 1) !== "profil");
+
+  head("Lot 3");
+  const SU = EXERCISES.sumo, suRest = { knee: 175, thigh: 80, kneeRatio: 1.1, stance: 1.8 };
+  reps = simulateMetrics(SU, suRest, { knee: 95, thigh: -5, kneeRatio: 1.05 });
+  check("Sumo : bonnes reps, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Sumo : genoux qui rentrent (0,6) → erreur", all(simulateMetrics(SU, suRest, { knee: 95, thigh: -5, kneeRatio: 0.6 }), "sumo_valgus", "bad"));
+  check("Sumo : trop haut (thigh 30°) → profondeur en erreur", all(simulateMetrics(SU, suRest, { knee: 120, thigh: 30 }), "sumo_depth", "bad"));
+  check("Sumo : pieds trop proches → astuce (hors score)", all(simulateMetrics(SU, { ...suRest, stance: 1.0 }, { knee: 95, thigh: -5, stance: 1.0 }), "sumo_stance", "warn"));
+  const CA = EXERCISES.calf, caRest = { knee: 172, heel: 0 };
+  reps = simulateMetrics(CA, caRest, { heel: 0.22 });
+  check("Mollets : bonnes reps, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Mollets : montée de 13 % → limite", all(simulateMetrics(CA, caRest, { heel: 0.13 }), "calf_height", "warn"));
+  check("Mollets : montée de 8 % → rien compté", simulateMetrics(CA, caRest, { heel: 0.08 }).length === 0);
+  check("Mollets : genoux pliés → astuce hors score", (() => { const r = simulateMetrics(CA, caRest, { heel: 0.22, knee: 140 }); return all(r, "calf_knees", "warn") && r.every(x => x.score === 100); })());
+  const DI = EXERCISES.dips, diRest = { elbow: 165, shoulderExt: 20 };
+  reps = simulateMetrics(DI, diRest, { elbow: 90, shoulderExt: 35 });
+  check("Dips : bonnes reps, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Dips : épaules trop en arrière → astuce hors score", (() => { const r = simulateMetrics(DI, diRest, { elbow: 90, shoulderExt: 70 }); return all(r, "dips_shoulder", "bad") && r.every(x => x.score === 100); })());
+  check("Dips : amplitude 108° → limite", all(simulateMetrics(DI, diRest, { elbow: 108, shoulderExt: 35 }), "dips_depth", "warn"));
+  const RO = EXERCISES.row, roRest = { elbow: 165, trunkTilt: 45 };
+  reps = simulateMetrics(RO, roRest, { elbow: 80 });
+  check("Rowing : bonnes reps, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Rowing : buste qui bouge de 25° → erreur", all(simulateMetrics(RO, roRest, { elbow: 80, trunkTilt: 70 }), "row_swing", "bad"));
+  check("Rowing : amplitude 100° → limite", all(simulateMetrics(RO, roRest, { elbow: 100 }), "row_range", "warn"));
+  const TR = EXERCISES.triceps;
+  check("Triceps : compteur seulement (3 comptés, aucune règle)", simulateMetrics(TR, { elbow: 170 }, { elbow: 80 }).length === 3 && activeRules(TR).length === 0);
+  const CR = EXERCISES.crunch, crRest = { trunk: 6 };
+  reps = simulateMetrics(CR, crRest, { trunk: 30 });
+  check("Crunch : bonnes reps, score 100", reps.length === 3 && reps.every(r => r.score === 100), reps.map(r => r.score).join(", "));
+  check("Crunch : relevé complet (sit-up) → erreur", all(simulateMetrics(CR, crRest, { trunk: 70 }), "crunch_partial", "bad"));
+  check("Crunch : mini-relevé (4°) → rien compté", simulateMetrics(CR, crRest, { trunk: 10 }).length === 0);
+  check("Mountain climbers : 3 comptés", simulateMetrics(EXERCISES.climbers, { asym: 5, bodyTilt: 20 }, { asym: 90 }).length === 3);
+  check("Montées de genoux : 3 comptées", simulateMetrics(EXERCISES.highknees, { asym: 5, bodyTilt: 85 }, { asym: 90 }).length === 3);
+  check("Burpees : 3 comptés", simulateMetrics(EXERCISES.burpee, { bodyTilt: 85 }, { bodyTilt: 15 }).length === 3);
+  check("Superman : 3 comptés", simulateMetrics(EXERCISES.superman, { lift: 0, bodyTilt: 5 }, { lift: 0.25 }).length === 3);
+  check("Compteurs seulement : 4 exercices sans règle active (+ triceps, jumping jacks)", ["climbers", "highknees", "burpee", "superman", "triceps", "jacks"].every(k => activeRules(EXERCISES[k]).length === 0));
+  const flatFeet = EXERCISES.calf.metrics(synthSquat({}), 1, "left");
+  check("Mollets : mesure talon sur squelette synthétique", Number.isFinite(flatFeet.heel), flatFeet.heel.toFixed(2));
+
+  head("Lot 4 : commandes vocales");
+  const pc = (t) => parseCommand(t)?.cmd ?? null;
+  const table = [["pause","pause"],["Stop !","pause"],["Arrête","pause"],["attends une seconde","pause"],["continue","resume"],["on reprend","resume"],["Reprends","resume"],["Allez on y va","resume"],
+    ["c'est bon","finish"],["j'ai fini","finish"],["Terminé","finish"],["c'est fini","finish"],["recommence","restart"],["on refait","restart"],["répète","repeat"],["tu peux répéter","repeat"],["qu'est-ce que tu as dit","repeat"],
+    ["suis-je bien placé","placement"],["Est-ce que je suis bien placé ?","placement"],["je suis bien positionné","placement"],["est-ce que c'est bon ?","formcheck"],["est-ce que je le fais bien","formcheck"],
+    ["pourquoi","why"],["explique-moi","why"],["mon score","score"],["combien de répétitions","score"],
+    ["est-ce que mon dos est bien droit","ask"],["pourquoi pas","why"],["mes genoux font mal c'est normal","ask"],["euh","null"],["","null"]];
+  for (const [phrase, want] of table) { const got = pc(phrase) ?? "null"; check(`« ${phrase} » → ${want}`, got === want, got); }
+  check("Majuscules et accents ignorés", pc("ARRÊTE") === "pause" && pc("Répète-moi") === "repeat");
+
+  head("Lot 4 : réponse de placement");
+  const SQ = EXERCISES.squat, goodLm = synthSquat({});
+  check("Bien placé de profil → ok", placementReport(goodLm, 1, SQ).ok, placementReport(goodLm, 1, SQ).text);
+  const faceLm = goodLm.map((p, i) => i === 11 ? { ...p, x: p.x - 0.15 } : i === 12 ? { ...p, x: p.x + 0.15 } : p);
+  const rFace = placementReport(faceLm, 1, SQ);
+  check("De face au lieu de profil → « Tourne-toi »", !rFace.ok && /Tourne-toi/.test(rFace.text), rFace.text);
+  const lowVis = goodLm.map((p, i) => i === 27 || i === 28 ? { ...p, visibility: 0.1 } : p);
+  const rMiss = placementReport(lowVis, 1, SQ);
+  check("Pieds cachés → dit ce qui manque", !rMiss.ok && /pieds/.test(rMiss.text), rMiss.text);
+  const farLm = goodLm.map(p => ({ ...p, x: 0.5 + (p.x - 0.5) * 0.2, y: 0.5 + (p.y - 0.5) * 0.2 }));
+  check("Trop loin → « trop loin »", /trop loin/.test(placementReport(farLm, 1, SQ).text), placementReport(farLm, 1, SQ).text);
+  const cutLm = goodLm.map((p, i) => i === 27 || i === 28 ? { ...p, y: 0.995 } : p);
+  check("Coupé par le bord → « coupé »", /coupé/.test(placementReport(cutLm, 1, SQ).text), placementReport(cutLm, 1, SQ).text);
+  check("Personne dans l'image → « ne te vois pas »", /ne te vois pas/.test(placementReport(null, 1, SQ).text));
+  const texts = new Set([rFace.text, rMiss.text, placementReport(farLm, 1, SQ).text, placementReport(goodLm, 1, SQ, "active").text]);
+  check("Les réponses diffèrent selon la situation", texts.size === 4);
+
+  head("Lot 4 : pause, reprise, fin");
+  voice.on = false;
+  startSession("squat", 3);
+  const s1 = session;
+  check("Séance neuve : pas en pause", s1.paused === false);
+  setPaused(true);
+  check("Pause : état en pause + bouton « Reprendre »", s1.paused && /Reprendre/.test($("pauseBtn").textContent));
+  setPaused(true);
+  check("Pause deux fois : sans effet", s1.paused);
+  setPaused(false);
+  check("Reprise : plus en pause + bouton « Pause »", !s1.paused && /Pause/.test($("pauseBtn").textContent));
+  s1.engine.state = "down"; s1.engine.cur = s1.engine.newRep(0); setPaused(true);
+  check("Pause : la répétition en cours est abandonnée", s1.engine.state === "top" && s1.engine.cur === null);
+  setPaused(false);
+  restartSession();
+  check("Recommencer : nouvelle séance, au placement, sans répétition", session !== s1 && session.phase === "placement" && session.engine.reps.length === 0);
+  const hold = new HoldEngine(EXERCISES.plank); hold.update({ bodyTilt: 10, hipOffset: 0, armLean: 0 }, 0); hold.interrupt();
+  check("Maintien : pause remet le chrono à zéro sans planter", hold.lastT === null);
+  check("Réponses « score » et « technique » sans répétition", /Aucune répétition/.test(scoreReply()) && /pas encore compté/.test(formCheckReply()));
+  const ctxNoKey = JSON.stringify(buildAIContext());
+  check("Contexte IA : seulement des mesures et des règles (pas de vidéo, pas de clé)", !/sk-ant|landmarks|visibility|base64|data:/i.test(ctxNoKey) && ctxNoKey.length < 12000, ctxNoKey.length + " caractères");
+  session = null; running = false; setPaused(false);
+
+  head("Lot 4 : dialogue avec l'IA (appel simulé, aucun envoi réel)");
+  startSession("squat", 3); session.lastM = { knee: 100.123456 };
+  let seen = null;
+  const okFetch = async (url, init) => { seen = { url, init, body: JSON.parse(init.body) }; return { ok: true, status: 200, json: async () => ({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: "Ton dos, je ne peux pas le voir." }] }) }; };
+  const ans = await askAI("est-ce que mon dos est droit ?", { fetchFn: okFetch, cfg: { key: "sk-ant-TEST", model: "claude-opus-5-5" } });
+  check("IA : réponse texte extraite (blocs thinking ignorés)", ans === "Ton dos, je ne peux pas le voir.", ans);
+  check("IA : bonne adresse + en-têtes", seen.url === "https://api.anthropic.com/v1/messages" && seen.init.headers["x-api-key"] === "sk-ant-TEST" && seen.init.headers["anthropic-version"] === "2023-06-01" && seen.init.headers["anthropic-dangerous-direct-browser-access"] === "true");
+  check("IA : la clé n'est pas dans le corps de la requête", !seen.init.body.includes("sk-ant-TEST"));
+  check("IA : corps = modèle, system, 1 message, pas de température", seen.body.model === "claude-opus-5-5" && typeof seen.body.system === "string" && seen.body.messages.length === 1 && !("temperature" in seen.body) && !("thinking" in seen.body), JSON.stringify(Object.keys(seen.body)));
+  check("IA : mesures arrondies envoyées", /100\.12/.test(seen.body.messages[0].content) && !/100\.123456/.test(seen.body.messages[0].content));
+  let err401 = ""; try { await askAI("x y", { fetchFn: async () => ({ ok: false, status: 401, json: async () => ({}) }), cfg: { key: "k", model: "m" } }); } catch (e) { err401 = e.message; }
+  check("IA : erreur 401 expliquée", /401/.test(err401), err401);
+  const refusal = await askAI("x y", { fetchFn: async () => ({ ok: true, status: 200, json: async () => ({ stop_reason: "refusal", content: [] }) }), cfg: { key: "k", model: "m" } });
+  check("IA : refus géré", /ne peux pas/.test(refusal));
+  let errKey = ""; try { await askAI("x y", { fetchFn: okFetch, cfg: { key: "", model: "m" } }); } catch (e) { errKey = e.message; }
+  check("IA : sans clé → message clair", /clé/.test(errKey), errKey);
+  session = null; running = false;
+
+  head("Lot 4 : stockage des séances");
+  if (window.indexedDB) {
+    const id = "test-" + Date.now();
+    try {
+      await dbPut({ id, date: Date.now(), exKey: "squat", exNom: "Test", reps: 1, score: 100, heldMs: null, durMs: 1000, markers: [{ t: 500, text: "ok", level: "ok" }], videos: { overlay: new Blob(["abc"], { type: "video/webm" }) } });
+      const got = await dbGet(id);
+      check("Séance enregistrée puis relue (vidéo + repères)", got && got.videos.overlay.size === 3 && got.markers.length === 1);
+      await dbDel(id);
+      check("Séance supprimée", (await dbGet(id)) === undefined);
+    } catch (e) { check("Stockage IndexedDB", false, e.message); }
+  } else check("IndexedDB indisponible : test ignoré", true);
+  check("Heure de repère : jamais négative", (() => { recorder.t0 = performance.now(); recorder.on = true; recorder.markers = []; mark("x", "ok"); const t = recorder.markers[0].t; recorder.on = false; return t >= 0; })());
+
+  head("Règles et sources");
+  for (const [k, ex] of Object.entries(EXERCISES)) for (const r of ex.rules) {
+    if (!r.active) continue;
+    const okSrc = r.sources.length > 0 && r.sources.every(s => SOURCES[s]);
+    check(`${r.id} : sources connues + fiabilité`, okSrc && ["élevée", "moyenne", "faible"].includes(r.fiabilite));
+    if (r.fiabilite === "élevée") check(`${r.id} : « élevée » ⇒ source niveau 1 relue`, r.sources.some(s => SOURCES[s].niveau === 1 && SOURCES[s].verifie !== false));
+  }
+  out.unshift(`<b>${pass} réussis, ${fail} échoués</b>`);
+  $("testOut").innerHTML = out.join("\n");
+  window.__testResult = { pass, fail };
+}
+if (new URLSearchParams(location.search).has("test")) { go("tests"); runTests(); }
+
+
+// ---------- PWA : installation + mode hors ligne ----------
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Hors ligne indisponible :", e)));
+}
+let installEvt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").style.display = "block"; });
+$("installBtn").addEventListener("click", async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $("installBtn").style.display = "none"; });
+addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; toast("FormCoach est installé sur ton appareil."); });
+
+window.FormCoach = { angleDeg, detectView, RepEngine, HoldEngine, EXERCISES, SOURCES, simulateMetrics, synthSquat, synthPlank, loadLandmarker, renderSummary, openWhy, go, startSession, processFrame, getSession: () => session,
+  parseCommand, placementReport, setPaused, restartSession, askAI, buildAIContext, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice };
+</script>
+</body>
+</html>
