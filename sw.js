@@ -2,7 +2,7 @@
    - fichiers de l'app : réseau d'abord (les mises à jour arrivent), cache en secours ;
    - moteur MediaPipe (jsDelivr) : cache après le premier chargement ;
    - le modèle de suivi (storage.googleapis.com) est mis en cache par l'app elle-même. */
-const V = "formcoach-v3-1", CDN = "formcoach-cdn";
+const V = "formcoach-v4-0", CDN = "formcoach-cdn";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

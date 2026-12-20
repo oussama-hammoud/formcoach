@@ -115,6 +115,38 @@
   .mk.warn { border-color: var(--warn); } .mk.bad { border-color: var(--bad); }
   @media (max-width: 560px) { #disclaimer { display: none; } #ctl .btn { padding: 12px; } }
 
+  /* ---- v4 : téléphone, lisible de loin ---- */
+  :root { --tz: 1.25; }
+  .screen { min-height: 100vh; min-height: 100dvh; }
+  #live { height: 100vh; height: 100dvh; }
+  .hud.bottom { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 10px; padding-left: 10px; padding-right: 10px; }
+  .hud.bottom > * { pointer-events: auto; }
+  #sub { position: static; transform: none; max-width: none; width: 100%; background: rgba(0,0,0,.82); border-radius: 14px; padding: 10px 14px; font-size: calc(1.25rem * var(--tz)); font-weight: 700; line-height: 1.2; text-align: center; pointer-events: none; display: none; }
+  #cue { position: static; transform: none; width: 100%; max-width: none; margin: 0; padding: 12px 16px; border-width: 4px; border-radius: 18px;
+    font-size: calc(var(--cs, 36px) * var(--tz)); line-height: 1.12; font-weight: 800; background: rgba(12,16,24,.92); text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  #cue.ok { background: rgba(14,90,44,.94); } #cue.warn { background: rgba(125,72,0,.94); } #cue.bad { background: rgba(140,24,24,.95); } #cue.info { background: rgba(14,52,104,.94); }
+  #cue .why { font-size: 1rem; color: #fff; }
+  #live[data-lv="ok"] { box-shadow: inset 0 0 0 8px var(--ok); }
+  #live[data-lv="warn"] { box-shadow: inset 0 0 0 8px var(--warn); }
+  #live[data-lv="bad"] { box-shadow: inset 0 0 0 10px var(--bad); }
+  #askRow { position: static; display: none; flex-direction: column; gap: 6px; }
+  #askRow .askline { display: flex; gap: 8px; }
+  #askRow input { flex: 1 1 0; min-width: 0; min-height: 56px; font-size: 1.1rem; }
+  #askRow .askline .btn { flex: 0 0 auto; width: auto; min-width: 56px; padding: 0 14px; }
+  #askRow .btn { min-height: 56px; }
+  #askHint { color: rgba(255,255,255,.8); font-size: .85rem; text-align: center; background: rgba(0,0,0,.55); border-radius: 8px; padding: 4px 8px; }
+  #ctl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  #ctl .btn { min-height: 64px; padding: 8px 4px; font-size: .98rem; font-weight: 700; line-height: 1.1; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: manipulation; }
+  #ctl .btn.armed { background: #fff; color: var(--bad); border-color: #fff; }
+  #counter { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 50px); left: 50%; transform: translateX(-50%); text-align: center; background: rgba(0,0,0,.55); padding: 0 22px 6px; }
+  #counter .n { font-size: clamp(96px, 30vw, 170px); line-height: .95; }
+  #counter .goal { font-size: 1.6rem; color: #fff; font-weight: 700; }
+  #counter .last { font-size: 1.6rem; }
+  #noSound { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; display: none; align-items: center; gap: 8px; flex-wrap: wrap; background: #5b1d1d; border: 2px solid var(--bad); border-radius: 14px; padding: 10px 12px; font-size: 1.05rem; font-weight: 700; }
+  #noSound span { flex: 1 1 200px; }
+  #updBar { position: fixed; left: 10px; right: 10px; top: 10px; z-index: 40; display: none; background: var(--accent); color: #04121f; border: 0; border-radius: 12px; padding: 14px; font-size: 1.05rem; font-weight: 800; }
+  @media (max-width: 560px) { #fps { display: none; } }
+
   /* ---- Tests ---- */
   #testOut { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; }
   .pass { color: var(--ok); } .fail { color: var(--bad); }
@@ -161,6 +193,9 @@
     </div>
     <label class="check"><input id="voiceOn" type="checkbox" checked> Coach vocal (il parle)</label>
     <label class="check"><input id="micOn" type="checkbox"> Micro mains libres dès le départ (je lui parle)</label>
+    <div class="field"><label for="textSize">Taille du texte (de loin : très grand)</label>
+      <select id="textSize"><option value="1">Normal</option><option value="1.25">Grand</option><option value="1.5">Très grand</option></select></div>
+    <button id="voiceTest" class="btn ghost" type="button">🔊 Tester la voix</button>
     <label class="check"><input id="recOn" type="checkbox"> Enregistrer ma séance (la vidéo reste sur cet appareil)</label>
     <div class="field" id="recKindField" style="display:none">
       <label for="recKind">Vidéo enregistrée</label>
@@ -187,8 +222,10 @@
   <div id="errorBox"></div>
 
   <p class="note">Ceci n'est pas un avis médical. Arrête en cas de douleur.<br>
-  <a href="?test">Lancer les tests du moteur</a></p>
+  <a href="?test">Lancer les tests du moteur</a><br><small id="ver"></small></p>
 </section>
+
+<button id="updBar" type="button">Nouvelle version disponible — touche pour recharger</button>
 
 <!-- ================= ÉCRAN SÉANCE ================= -->
 <section id="live" class="screen">
@@ -205,17 +242,20 @@
     <div id="counter"><div class="n" id="repN">0</div><div class="goal" id="repGoal">/ 10</div><div class="last" id="repLast"></div></div>
   </div>
   <div id="big"></div>
-  <div id="sub"></div>
-  <div id="cue"></div>
-  <div id="askRow"><input id="askIn" placeholder="Pose ta question (ex. « suis-je bien placé ? »)" autocomplete="off"><button id="askBtn" class="btn primary small">Envoyer</button></div>
+  <div id="noSound" role="alert"><span>🔇 Pas de son ? Vérifie que ton iPhone n'est pas en mode silencieux et que le volume est monté.</span><button id="noSoundTest" class="btn primary small" type="button">Tester la voix</button><button id="noSoundX" class="btn ghost small" type="button" aria-label="Fermer">✕</button></div>
   <div class="hud bottom">
     <span id="disclaimer">Pas un avis médical. Arrête en cas de douleur.</span>
+    <div id="sub"></div>
+    <div id="cue"></div>
+    <div id="askRow">
+      <div class="askline"><button id="micBtn" class="btn ghost" aria-label="Micro" aria-pressed="false" type="button">🎤</button><input id="askIn" placeholder="Pose ta question…" autocomplete="off" enterkeyhint="send"><button id="askBtn" class="btn primary" type="button">Envoyer</button></div>
+      <small id="askHint">Astuce : touche le micro du clavier pour dicter ta question.</small>
+    </div>
     <div id="ctl">
-      <button id="micBtn" class="btn ghost" aria-label="Micro" aria-pressed="false">🎤</button>
-      <button id="askToggle" class="btn ghost" aria-label="Poser une question par écrit">💬</button>
-      <button id="pauseBtn" class="btn ghost">⏸ Pause</button>
-      <button id="restartBtn" class="btn ghost" aria-label="Recommencer">🔄</button>
-      <button id="stopBtn" class="btn stop">⏹ Terminer</button>
+      <button id="pauseBtn" class="btn ghost" type="button">⏸ Pause</button>
+      <button id="stopBtn" class="btn stop" type="button">⏹ Terminer</button>
+      <button id="restartBtn" class="btn ghost" type="button">🔄 Refaire</button>
+      <button id="askToggle" class="btn ghost" type="button">💬 Question</button>
     </div>
   </div>
 </section>
@@ -286,7 +326,7 @@ const BONES = [
   [23,25],[25,27],[27,29],[29,31],[27,31],
   [24,26],[26,28],[28,30],[30,32],[28,32],
 ];
-const VOICE_GAP_MS = 3000;
+const VOICE_GAP_MS = 3000, VOICE_REPEAT_MS = 8000;
 
 // ---------- 2) LISSAGE : filtre One-Euro ----------
 class LowPass { constructor(){ this.y = null; } f(x, a){ this.y = this.y === null ? x : a * x + (1 - a) * this.y; return this.y; } }
@@ -1417,21 +1457,46 @@ function drawLabel(text, p, mirrored, row = 0) {
 }
 
 // ---------- 9) VOIX ----------
+// Phrase parlée courte : première phrase, 12 mots au plus (sans lookbehind : compatible vieux iOS).
+const shortSpeech = (t, max = 12) => {
+  const first = String(t || "").replace(/\s+/g, " ").trim().split(/[.!?;:]\s|\s[—–]\s/)[0];
+  const w = first.split(" ");
+  return (w.length > max ? w.slice(0, max).join(" ") : first).replace(/[.!?]+$/, "") + ".";
+};
 const voice = {
-  on: true, lastAt: 0, lastText: "", speaking: false, endedAt: 0,
-  pick() { const vs = speechSynthesis.getVoices(); return vs.find(v => /^fr(-|_)FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; },
+  on: true, lastAt: 0, lastText: "", speaking: false, endedAt: 0, ok: null, said: {}, startT: 0, seq: 0,
+  synth() { return window.speechSynthesis; },
+  pick() { const vs = this.synth()?.getVoices?.() || []; return vs.find(v => /^fr(-|_)FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; },
+  // Renvoie vrai si la phrase est partie. `force` ignore l'écart et la répétition ; `always` parle même en pause.
   say(text, { force = false, always = false } = {}) {
-    if (!this.on || !("speechSynthesis" in window) || !text) return;
-    if (session?.paused && !always) return;                     // en pause, le coach se tait (sauf pour répondre)
+    const syn = this.synth(); if (!this.on || !syn || !text) return false;
+    if (session?.paused && !always) return false;               // en pause, le coach se tait (sauf pour répondre)
     const now = performance.now();
-    if (!force && (now - this.lastAt < VOICE_GAP_MS || text === this.lastText)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; u.rate = 1.05; const v = this.pick(); if (v) u.voice = v;
-    u.onstart = () => { this.speaking = true; };
-    u.onend = u.onerror = () => { this.speaking = false; this.endedAt = performance.now(); };
-    speechSynthesis.speak(u); this.lastAt = now; this.lastText = text;
+    if (!force) {
+      if (now - this.lastAt < VOICE_GAP_MS) return false;
+      if (now - (this.said[text] ?? -1e9) < VOICE_REPEAT_MS) return false;   // jamais deux fois la même phrase en 8 s
+    }
+    this.said[text] = now; this.lastAt = now; this.lastText = text;
+    if (syn.speaking || syn.pending) { syn.cancel(); setTimeout(() => this._speak(text, 0), 150); }   // iOS : pas de speak() collé à cancel()
+    else this._speak(text, 0);
+    return true;
   },
-  unlock() { if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } },
+  _speak(text, attempt) {
+    const syn = this.synth(); if (!syn) return;
+    const my = ++this.seq, u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; u.rate = 1.0; const v = this.pick(); if (v) u.voice = v;
+    let started = false;
+    u.onstart = () => { started = true; this.speaking = true; this.ok = true; $("noSound").style.display = "none"; };
+    u.onend = u.onerror = () => { this.speaking = false; this.endedAt = performance.now(); };
+    syn.speak(u);
+    clearTimeout(this.startT);
+    this.startT = setTimeout(() => {                             // la phrase n'a pas démarré : on réessaie une fois, puis on prévient
+      if (started || my !== this.seq) return;
+      if (attempt < 1) { try { syn.cancel(); } catch { /* rien */ } setTimeout(() => this._speak(text, attempt + 1), 150); }
+      else { this.ok = false; if ($("live").classList.contains("active")) $("noSound").style.display = "flex"; }
+    }, 1200);
+  },
+  unlock() { const syn = this.synth(); if (syn) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; syn.speak(u); } },
+  test() { const was = this.on; this.on = true; this.unlock(); this.say("Test de la voix. Si tu m'entends, tout est bon.", { force: true, always: true }); this.on = was; },
 };
 
 // ---------- 10) SÉANCE ----------
@@ -1440,12 +1505,15 @@ let running = false, lastVideoTime = -1, mirrored = false, stream = null;
 let fpsFrames = 0, fpsT0 = performance.now();
 let session = null, lastCue = "", srcKind = "user", lastSavedId = null;
 
+const cueSize = (t) => { const n = String(t || "").length; return n <= 24 ? 46 : n <= 40 ? 38 : n <= 64 ? 30 : 24; };
 function showCue(text, level = "warn", rule = null) {
   lastCue = text || "";
   const el = $("cue");
-  if (!text) { el.style.display = "none"; el.dataset.t = ""; return; }
-  if (el.dataset.t === text + level) return;            // évite de reconstruire le bouton à chaque image
+  if (!text) { el.style.display = "none"; el.dataset.t = ""; $("live").dataset.lv = ""; return; }
+  $("live").dataset.lv = level === "info" ? "" : level;     // bordure verte / orange / rouge sur tout l'écran
+  if (el.dataset.t === text + level) return;                // évite de reconstruire le bouton à chaque image
   el.dataset.t = text + level; el.className = level; el.style.display = "block"; el.textContent = text;
+  el.style.setProperty("--cs", cueSize(text) + "px");
   if (rule) { const b = document.createElement("button"); b.className = "why"; b.textContent = "Pourquoi ?"; b.onclick = () => openWhy(rule); el.appendChild(b); }
 }
 function setBig(t) { const b = $("big"); b.textContent = t; b.style.display = t ? "flex" : "none"; }
@@ -1456,7 +1524,7 @@ function startSession(exKey, goal) {
   const engine = !ex ? null : ex.type === "hold" ? new HoldEngine(ex) : new RepEngine(ex);
   session = { exKey, ex, engine, phase: ex ? "placement" : "free", goal, calib: { since: 0, samples: [] }, cdStart: 0, streak: {}, lastHoldVoice: 0,
     paused: false, lastIssue: null, lastRep: null, lastLm: null, lastAspect: 1, lastM: null, lastHoldMark: 0 };
-  $("pauseBtn").textContent = "⏸ Pause";
+  $("pauseBtn").textContent = "⏸ Pause"; resetStopBtn(); $("live").dataset.lv = "";
   $("counter").style.display = ex ? "block" : "none";
   $("repN").textContent = ex?.type === "hold" ? "0:00" : "0";
   $("repGoal").textContent = ex?.type === "hold" ? `/ ${fmtTime(goal * 1000)}` : `/ ${goal}`;
@@ -1475,6 +1543,12 @@ function processFrame(lm, aspect, now) {
     return;
   }
   const ex = s.ex;
+  if (s.phase === "placement") {                                 // le coach guide le placement à voix haute, avant la 1re répétition
+    const pr = placementReport(lm, aspect, ex, "placement");
+    const lead = s.seen ? "" : "Je te vois. ";
+    if (!pr.ok) { drawPose(lm); s.calib.since = 0; s.calib.samples = []; showCue(pr.cue, "warn"); if (voice.say(lead + pr.say)) s.seen = true; return; }
+    if (!s.seen && voice.say("Je te vois. Mets-toi en position de départ.")) s.seen = true;
+  }
   if (!visibleAll(lm, ex.points)) { drawPose(lm); showCue("Recule ou recadre : je ne vois pas tout ce qu'il faut pour cet exercice.", "warn"); return; }
   const view = detectView(lm, aspect);
   const raw = ex.metrics(lm, aspect, sideKey);
@@ -1482,7 +1556,7 @@ function processFrame(lm, aspect, now) {
   if (s.phase === "placement") {
     drawPose(lm);
     if (view !== ex.vue) { s.calib.since = 0; s.calib.samples = []; showCue(`Tourne-toi : vue ${ex.vue} demandée (détectée : ${view}).`, "warn"); return; }
-    if (!ex.ready(raw)) { s.calib.since = 0; s.calib.samples = []; showCue("Mets-toi en position de départ et ne bouge plus.", "info"); return; }
+    if (!ex.ready(raw)) { s.calib.since = 0; s.calib.samples = []; showCue("Mets-toi en position de départ et ne bouge plus.", "info"); voice.say("Mets-toi en position de départ."); return; }
     if (!s.calib.since) s.calib.since = now;
     s.calib.samples.push(raw);
     showCue("Calibrage… ne bouge pas", "info");
@@ -1527,7 +1601,7 @@ function handleEvent(ev) {
     if (issue && issue.rule.fiabilite !== "faible") {
       if (performance.now() - s.lastHoldMark > 4000) { s.lastHoldMark = performance.now(); mark(issue.rule.message, issue.level === "bad" ? "bad" : "warn"); }
       showCue(`⚠️ ${issue.rule.message}`, issue.level === "bad" ? "bad" : "warn", issue.rule);
-      voice.say(issue.rule.message + ".");
+      voice.say(shortSpeech(issue.rule.message));
     } else showCue(`✅ Bien aligné — ${fmtTime(held)}`, "ok");
     const sec = Math.floor(held / 1000);
     if (sec > 0 && sec % 15 === 0 && sec !== s.lastHoldVoice) { s.lastHoldVoice = sec; voice.say(`${sec} secondes.`, { force: true }); }
@@ -1548,11 +1622,11 @@ function handleEvent(ev) {
     voice.say(done ? `${rep.n}. Objectif atteint, bravo !` : `${rep.n}.`, { force: true });
   } else if (!issue || issue.rule.fiabilite === "faible") {
     showCue(`✅ Rep ${rep.n} — bonne technique`, "ok");
-    voice.say(done ? `${rep.n}. Objectif atteint, bravo !` : `${rep.n}. ${rep.n % 3 === 0 ? "Super, continue !" : "Bien."}`, { force: true });
+    voice.say(done ? `${rep.n}. Objectif atteint, bravo !` : rep.n % 5 === 0 ? `${rep.n}. Super, continue !` : "Bien.", { force: true });
   } else {
     showCue(`⚠️ ${issue.rule.message}`, issue.level === "bad" ? "bad" : "warn", issue.rule);
     const speak = issue.rule.fiabilite === "élevée" || s.streak[issue.rule.id] >= 3;
-    voice.say(speak ? `${rep.n}. ${issue.rule.message}.` : `${rep.n}.`, { force: true });
+    voice.say(speak ? shortSpeech(issue.rule.message) : `${rep.n}.`, { force: true });
   }
   if (done) setTimeout(() => { if (session === s) endSession(); }, 2500);
 }
@@ -1565,12 +1639,13 @@ function loop() {
     const res = landmarker.detectForVideo(video, now);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const raw = res.landmarks?.[0];
-    if (!raw) { smoother.reset(); $("viewChip").textContent = "Vue : —"; if (session) { session.lastLm = null; if (!session.paused) showCue("Je ne te vois pas. Mets-toi en entier dans l'image.", "bad"); } }
+    if (!raw) { smoother.reset(); $("viewChip").textContent = "Vue : —"; if (session) { session.lastLm = null; if (!session.paused) { showCue("Je ne te vois pas", "bad"); voice.say("Je ne te vois pas. Recule un peu."); } } }
     else {
       const lm = smoother.smooth(raw, now), aspect = canvas.width / canvas.height;
       $("viewChip").textContent = "Vue : " + detectView(lm, aspect);
       if (session?.paused) { session.lastLm = lm; session.lastAspect = aspect; drawPose(lm); } else processFrame(lm, aspect, now);
     }
+    if (session && srcKind !== "file" && noBodyTick(session, !!raw, now)) { setPaused(true); coachReply("Je ne te vois plus, je mets en pause."); }
     if (recorder.on && recorder.canvas && !recorder.pausedAt) recFrame();
     fpsFrames++;
   }
@@ -1582,6 +1657,7 @@ function loop() {
 // ---------- 11) BILAN ----------
 function endSession() {
   const s = session; if (!s) return;
+  clearTimeout(s.pauseTimer); resetStopBtn();
   if (s.paused) setPaused(false);
   session = null;
   if (s.engine instanceof RepEngine) { const last = s.engine.flush(); if (last) { session = s; handleEvent(last); session = null; } }
@@ -1731,7 +1807,7 @@ function stopAll() {
   video.removeAttribute("src"); video.load();
   showCue(""); setBig("");
 }
-$("stopBtn").addEventListener("click", () => { if (session) endSession(); else { stopAll(); go("home"); } });
+$("stopBtn").addEventListener("click", () => { if (session) requestStop(); else { stopAll(); go("home"); } });
 $("againBtn").addEventListener("click", () => { go("home"); start(); });
 $("homeBtn").addEventListener("click", () => go("home"));
 addEventListener("resize", fitStage);
@@ -1742,6 +1818,24 @@ let subTimer = 0;
 function setSub(text) { const el = $("sub"); el.textContent = text; el.style.display = text ? "block" : "none"; clearTimeout(subTimer); if (text) subTimer = setTimeout(() => { el.style.display = "none"; }, 9000); }
 function coachReply(text) { setSub("Coach : " + text); voice.say(text, { force: true, always: true }); }
 
+// --- v4 : arrêt sûr, arrêt automatique, réponses variées ---
+const APP_VERSION = "4.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
+let stopArmedT = 0;
+function resetStopBtn() { clearTimeout(stopArmedT); stopArmedT = 0; const b = $("stopBtn"); b.textContent = "⏹ Terminer"; b.classList.remove("armed"); }
+function requestStop(confirmFn = endSession) {            // 1er appui : on arme ; 2e appui dans les 2,5 s : on termine
+  if (stopArmedT) { resetStopBtn(); confirmFn(); return true; }
+  const b = $("stopBtn"); b.textContent = "Appuie encore pour terminer"; b.classList.add("armed");
+  stopArmedT = setTimeout(resetStopBtn, 2500);
+  return false;
+}
+function noBodyTick(s, seen, now) { if (seen) { s.noBody = 0; return false; } if (!s.noBody) s.noBody = now; return !s.paused && now - s.noBody > NOBODY_MS; }
+const LEAD = { formcheck: ["Alors, ", "Je regarde : ", "Voyons… "], score: ["Pour l'instant, ", "Jusque-là, ", "Alors : "], why: ["Je t'explique : ", "Bonne question. ", "Alors, "], placement: ["", "Je vérifie… ", "Je regarde ta position. "] };
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+function lead(kind, text) {
+  const l = LEAD[kind] ? rnd(LEAD[kind]) : ""; if (!l) return text;
+  return l + (/[,:…]\s$/.test(l) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
+}
+
 // --- Pause / reprise / recommencer ---
 function setPaused(p) {
   const s = session; if (!s || s.paused === p) return;
@@ -1751,8 +1845,11 @@ function setPaused(p) {
     s.paused = true;
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     recPause(); if (srcKind === "file") video.pause();
-    showCue("⏸ En pause — dis « continue » ou appuie sur ▶", "info");
+    showCue("⏸ En pause — touche l'écran ou ▶", "info");
+    clearTimeout(s.pauseTimer);
+    s.pauseTimer = setTimeout(() => { if (session === s && s.paused) { coachReply("Pause trop longue, j'éteins la caméra."); endSession(); } }, PAUSE_MAX_MS);
   } else {
+    clearTimeout(s.pauseTimer);
     s.paused = false; smoother.reset(); recResume(); if (srcKind === "file") video.play().catch(() => {});
     showCue("");
   }
@@ -1790,17 +1887,18 @@ function parseCommand(text) {
 // --- Réponse "suis-je bien placé ?" : calculée à partir des mesures ---
 function partName(i) { return i === 0 ? "la tête" : i <= 12 ? "les épaules" : i <= 14 ? "les coudes" : i <= 16 ? "les poignets" : i <= 24 ? "les hanches" : i <= 26 ? "les genoux" : "les pieds"; }
 function placementReport(lm, aspect, ex, phase = "placement") {
-  if (!ex) return { ok: false, text: "Je suis en mode libre : choisis un exercice pour que je vérifie ta position." };
-  if (!lm) return { ok: false, text: "Je ne te vois pas. Mets-toi en entier dans l'image, avec plus de lumière si possible." };
+  const R = (ok, text, cue, say) => ({ ok, text, cue: cue || text, say: say || cue || text });
+  if (!ex) return R(false, "Je suis en mode libre : choisis un exercice pour que je vérifie ta position.", "Mode libre", "Choisis un exercice.");
+  if (!lm) return R(false, "Je ne te vois pas. Mets-toi en entier dans l'image, avec plus de lumière si possible.", "Je ne te vois pas", "Je ne te vois pas. Recule un peu.");
   const missing = [...new Set(ex.points.filter(i => !(lm[i].visibility >= VISIBILITY_MIN)).map(partName))];
-  if (missing.length) return { ok: false, text: `Il me manque ${missing.join(", ")}. Recule ou recadre pour que tout le corps soit visible.` };
+  if (missing.length) return R(false, `Il me manque ${missing.join(", ")}. Recule ou recadre pour que tout le corps soit visible.`, `Je ne vois pas ${missing.join(" ni ")}`, `Je ne vois pas ${missing[0]}. Recule.`);
   const ys = ex.points.map(i => lm[i].y), xs = ex.points.map(i => lm[i].x), span = Math.max(...ys) - Math.min(...ys);
-  if (span < 0.18) return { ok: false, text: "Tu es trop loin. Rapproche-toi ou rapproche le téléphone, entre deux et trois mètres." };
-  if (Math.min(...ys) < 0.02 || Math.max(...ys) > 0.98 || Math.min(...xs) < 0.02 || Math.max(...xs) > 0.98) return { ok: false, text: "Tu es coupé par le bord de l'image. Recule un peu." };
-  const view = detectView(lm, aspect);
-  if (view !== ex.vue) return { ok: false, text: view === "3/4" ? `Tourne-toi encore un peu : il me faut une vue ${ex.vue}, je te vois de trois quarts.` : `Tourne-toi : il me faut une vue ${ex.vue}, et je te vois en vue ${view}.` };
-  if (phase === "placement" && ex.ready && !ex.ready(ex.metrics(lm, aspect, bestSide(lm)))) return { ok: true, text: `Tu es bien cadré en vue ${view}. Mets-toi maintenant en position de départ, sans bouger, pour la calibration.` };
-  return { ok: true, text: `Oui, tu es bien placé : vue ${view}, et tout ton corps est visible.` };
+  if (span < 0.18) return R(false, "Tu es trop loin. Rapproche-toi ou rapproche le téléphone, entre deux et trois mètres.", "Rapproche-toi", "Tu es trop loin. Rapproche-toi.");
+  if (Math.min(...ys) < 0.02 || Math.max(...ys) > 0.98 || Math.min(...xs) < 0.02 || Math.max(...xs) > 0.98) return R(false, "Tu es coupé par le bord de l'image. Recule un peu.", "Tu es coupé : recule", "Tu es coupé. Recule un peu.");
+  const view = detectView(lm, aspect), de = ex.vue === "profil" ? "de profil" : "de face";
+  if (view !== ex.vue) return R(false, view === "3/4" ? `Tourne-toi encore un peu : il me faut une vue ${ex.vue}, je te vois de trois quarts.` : `Tourne-toi : il me faut une vue ${ex.vue}, et je te vois en vue ${view}.`, `Tourne-toi ${de}`, view === "3/4" ? `Encore un peu, ${de}.` : `Tourne-toi ${de}.`);
+  if (phase === "placement" && ex.ready && !ex.ready(ex.metrics(lm, aspect, bestSide(lm)))) return R(true, `Tu es bien cadré en vue ${view}. Mets-toi maintenant en position de départ, sans bouger, pour la calibration.`, "Bien cadré : position de départ", "Mets-toi en position de départ.");
+  return R(true, `Oui, tu es bien placé : vue ${view}, et tout ton corps est visible.`, "Bien placé", "Tu es bien placé.");
 }
 function formCheckReply() {
   const s = session, ex = s?.ex; if (!ex) return "Choisis un exercice pour que je juge ta technique.";
@@ -1836,7 +1934,7 @@ function buildAIContext() {
     regles: (ex?.rules || []).map(r => ({ nom: r.nom, mesuree: r.active, consigne: r.consigne, seuil: r.seuil, fiabilite: r.fiabilite, sources: r.sources.map(k => SOURCES[k]?.auteurs).filter(Boolean) })),
   };
 }
-const AI_SYSTEM = "Tu es FormCoach, un coach sportif vocal. Tu réponds en français, de vive voix : une à trois phrases courtes, sans liste, sans markdown, sans émoji. " +
+const AI_SYSTEM = "Tu es FormCoach, un coach sportif vocal. Tu tutoies, tu parles comme un vrai coach sympa et direct, de vive voix : une à trois phrases courtes, sans liste, sans markdown, sans émoji, avec des mots simples. Réponds d'abord à la question, puis donne un conseil concret si utile. " +
   "Tu ne reçois QUE des mesures chiffrées calculées par une caméra (angles, scores, règles) : tu ne vois ni l'image ni la vidéo. Appuie-toi uniquement sur ces données et sur les règles fournies, et signale quand la fiabilité d'une règle est moyenne ou faible. " +
   "Si la question porte sur quelque chose que la caméra ne mesure pas (par exemple l'arrondi du dos, le poids de la charge, une douleur), dis clairement que tu ne peux pas le voir et indique ce que la personne peut vérifier elle-même. " +
   "Aucun avis médical : en cas de douleur, conseille d'arrêter et de voir un professionnel de santé. Ne prétends jamais avoir vu quelque chose.";
@@ -1869,11 +1967,12 @@ async function askAI(question, { fetchFn = fetch, cfg = aiCfg() } = {}) {
 
 // --- Micro (reconnaissance vocale du navigateur) ---
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR_OK = !!SR && !navigator.standalone;      // pas de reconnaissance vocale dans une app ajoutée à l'écran d'accueil iPhone
 function updateMic() { const b = $("micBtn"); b.classList.toggle("on", listener.on); b.textContent = listener.on ? "🎙️ Écoute" : "🎤"; b.setAttribute("aria-pressed", listener.on); }
 const listener = {
   rec: null, on: false, noted: false,
   start() {
-    if (!SR) { toast("Le micro ne marche pas dans ce navigateur : utilise Chrome ou Edge. Les boutons à l'écran restent disponibles."); return false; }
+    if (!SR_OK) { toast(navigator.standalone ? "Le micro mains libres n'existe pas dans une app installée sur iPhone : utilise 💬 puis le micro du clavier pour dicter." : "Le micro mains libres ne marche pas ici : utilise 💬 puis le micro du clavier (ou Chrome/Edge)."); return false; }
     if (this.on) return true;
     const r = new SR(); r.lang = "fr-FR"; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3;
     r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) this.heard([...e.results[i]].map(a => a.transcript)); };
@@ -1907,13 +2006,13 @@ async function handleVoice(text, c) {
     case "finish": endSession(); break;
     case "restart": restartSession(); break;
     case "repeat": coachReply(voice.lastText || "Je n'ai rien dit pour l'instant."); break;
-    case "placement": coachReply(placementReport(s.lastLm, s.lastAspect, s.ex, s.phase).text); break;
-    case "formcheck": coachReply(formCheckReply()); break;
-    case "why": coachReply(whyReply()); break;
-    case "score": coachReply(scoreReply()); break;
+    case "placement": coachReply(lead("placement", placementReport(s.lastLm, s.lastAspect, s.ex, s.phase).text)); break;
+    case "formcheck": coachReply(lead("formcheck", formCheckReply())); break;
+    case "why": coachReply(lead("why", whyReply())); break;
+    case "score": coachReply(lead("score", scoreReply())); break;
     case "ask": {
       const cfg = aiCfg();
-      if (!cfg.on) { coachReply("Je n'ai pas compris. Tu peux dire : pause, continue, c'est bon, recommence, répète, pourquoi, suis-je bien placé, ou mon score. Pour poser une question libre, active le dialogue avec l'IA dans l'accueil."); break; }
+      if (!cfg.on) { coachReply(rnd(["Je n'ai pas compris. Dis : pause, continue, c'est bon, recommence, répète, pourquoi, suis-je bien placé, ou mon score.", "Hmm, je n'ai pas saisi. Demande-moi : suis-je bien placé, est-ce que c'est bon, pourquoi, ou mon score.", "Je ne suis pas sûr de comprendre. Essaie : pause, continue, répète, ou suis-je bien placé."]) + " Pour parler librement, active l'IA dans l'accueil."); break; }
       setSub("Coach : …");
       try { coachReply(await askAI(c.text, { cfg })); } catch (e) { coachReply(e.message); }
     }
@@ -2045,6 +2144,25 @@ function downloadCurrent() {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
+// --- v4 : taille du texte, test de la voix, gestes, mise à jour ---
+const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const applyTextSize = () => document.documentElement.style.setProperty("--tz", $("textSize").value);
+$("textSize").value = lsGet("fcTz", "1.25"); if (!$("textSize").value) $("textSize").value = "1.25"; applyTextSize();
+$("textSize").addEventListener("change", () => { applyTextSize(); try { localStorage.setItem("fcTz", $("textSize").value); } catch { /* rien */ } });
+$("voiceTest").addEventListener("click", () => voice.test());
+$("noSoundTest").addEventListener("click", () => voice.test());
+$("noSoundX").addEventListener("click", () => { $("noSound").style.display = "none"; });
+$("ver").textContent = "Version " + APP_VERSION;
+(() => {                                                       // appui sur la vidéo = pause/reprise ; appui long (1,5 s) = terminer
+  const st = $("stage"); let t = 0, fired = false, sx = 0, sy = 0;
+  st.addEventListener("pointerdown", (e) => { fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(t); t = setTimeout(() => { if (session) { fired = true; navigator.vibrate?.(60); endSession(); } }, 1500); });
+  st.addEventListener("pointermove", (e) => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clearTimeout(t); });
+  st.addEventListener("pointerup", () => clearTimeout(t)); st.addEventListener("pointercancel", () => clearTimeout(t));
+  st.addEventListener("click", () => { if (fired) { fired = false; return; } if (session) togglePause(); });
+  st.addEventListener("contextmenu", (e) => e.preventDefault());
+})();
+$("updBar").addEventListener("click", () => location.reload());
+
 // --- Boutons, clavier ---
 $("pauseBtn").addEventListener("click", togglePause);
 $("restartBtn").addEventListener("click", restartSession);
@@ -2055,7 +2173,7 @@ $("askBtn").addEventListener("click", sendTyped);
 $("askIn").addEventListener("keydown", (e) => { if (e.key === "Enter") sendTyped(); e.stopPropagation(); });
 addEventListener("keydown", (e) => {
   if (!session || !$("live").classList.contains("active") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
-  if (e.key === " ") { e.preventDefault(); togglePause(); } else if (e.key === "Escape") endSession();
+  if (e.key === " ") { e.preventDefault(); togglePause(); } else if (e.key === "Escape") requestStop();
 });
 $("histBtn").addEventListener("click", () => { go("history"); renderHistory(); });
 $("histHome").addEventListener("click", () => go("home"));
@@ -2072,7 +2190,7 @@ const saveKey = () => { try { if ($("aiKeep").checked && $("apiKey").value) loca
 $("apiKey").addEventListener("change", saveKey); $("aiKeep").addEventListener("change", saveKey);
 $("aiBox").open = $("aiOn").checked = !!$("apiKey").value;
 refreshHistCount();
-if (!SR) { $("micOn").disabled = true; $("micOn").parentElement.title = "Le micro nécessite Chrome ou Edge"; }
+if (!SR_OK) { $("micOn").disabled = true; $("micOn").parentElement.title = "Micro mains libres : Chrome, Edge ou Safari dans un onglet"; $("micBtn").style.display = "none"; }
 
 // ---------- 13) TESTS (ouvrir la page avec ?test) ----------
 // Squat : squelette de profil synthétique (regard vers la droite).
@@ -2349,6 +2467,46 @@ async function runTests() {
   } else check("IndexedDB indisponible : test ignoré", true);
   check("Heure de repère : jamais négative", (() => { recorder.t0 = performance.now(); recorder.on = true; recorder.markers = []; mark("x", "ok"); const t = recorder.markers[0].t; recorder.on = false; return t >= 0; })());
 
+  head("Lot 5 : téléphone, voix, arrêt sûr");
+  const nap = (ms) => new Promise(r => setTimeout(r, ms));
+  check("Version affichée", APP_VERSION === "4.0" && /4\.0/.test($("ver").textContent), $("ver").textContent);
+  check("Texte du coach : court = très gros (≥ 36 px)", cueSize("Bien !") >= 36 && cueSize("Bien !") > cueSize("x".repeat(80)));
+  check("Texte du coach : long reste lisible (≥ 22 px)", cueSize("x".repeat(160)) >= 22);
+  check("Parole : première phrase seulement", shortSpeech("Descends plus bas. Pousse les talons dans le sol.") === "Descends plus bas.");
+  check("Parole : 12 mots au plus", shortSpeech("un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze").replace(/\.$/, "").split(" ").length <= 12);
+  for (const [nom, r] of [["de face", rFace], ["pieds cachés", rMiss], ["trop loin", placementReport(farLm, 1, SQ)], ["coupé", placementReport(cutLm, 1, SQ)], ["personne", placementReport(null, 1, SQ)], ["bien placé", placementReport(goodLm, 1, SQ, "active")]])
+    check(`Placement « ${nom} » : message d'écran et de voix courts`, r.cue && r.say && r.cue.length <= 40 && r.say.split(" ").length <= 9, `${r.cue} / ${r.say}`);
+  check("Placement de face : « Tourne-toi de profil » à voix haute", /Tourne-toi de profil/.test(rFace.say), rFace.say);
+
+  const calls = []; let starts = true, saidNow;
+  const fake = { speaking: false, pending: false, cancel() { calls.push("cancel"); }, speak(u) { calls.push("speak:" + u.text); if (starts) setTimeout(() => u.onstart && u.onstart(), 10); } };
+  const realSynth = voice.synth, wasOn = voice.on; voice.synth = () => fake; voice.on = true; voice.said = {}; voice.lastAt = 0; voice.ok = null;
+  saidNow = voice.say("Bien.", { force: true }); await nap(60);
+  check("Voix : la phrase part et la voix est confirmée", saidNow === true && calls.includes("speak:Bien.") && voice.ok === true);
+  voice.lastAt = 0;
+  check("Voix : même phrase dans les 8 s ignorée", voice.say("Bien.") === false);
+  check("Voix : phrase forcée acceptée", voice.say("Bien.", { force: true }) === true);
+  check("Voix : deux phrases rapprochées → la 2e attend 3 s", voice.say("Autre.") === false);
+  fake.speaking = true; calls.length = 0; voice.say("Nouvelle.", { force: true }); await nap(60);
+  check("Voix : cancel() puis speak() avec un délai (iOS)", calls[0] === "cancel" && !calls.includes("speak:Nouvelle."), calls.join(","));
+  await nap(200);
+  check("Voix : la phrase part après le délai", calls.includes("speak:Nouvelle."));
+  fake.speaking = false; starts = false; calls.length = 0; voice.ok = null; voice.say("Silence ?", { force: true, always: true });
+  await nap(3000);
+  check("Voix muette : 2 essais puis « pas de son » détecté", voice.ok === false && calls.filter(c => c === "speak:Silence ?").length === 2, calls.join(","));
+  voice.synth = realSynth; voice.on = wasOn; voice.ok = null; voice.said = {};
+
+  let conf = 0;
+  check("Terminer : 1er appui arme seulement", requestStop(() => conf++) === false && conf === 0 && $("stopBtn").classList.contains("armed") && /encore/.test($("stopBtn").textContent));
+  check("Terminer : 2e appui termine", requestStop(() => conf++) === true && conf === 1 && !$("stopBtn").classList.contains("armed"));
+  const nb = { noBody: 0, paused: false };
+  check("Personne vu : pas de pause avant 20 s", noBodyTick(nb, false, 1000) === false && noBodyTick(nb, false, 15000) === false);
+  check("Personne vu : pause après 20 s", noBodyTick(nb, false, 21500) === true);
+  check("Quelqu'un revient : compteur remis à zéro", noBodyTick(nb, true, 23000) === false && nb.noBody === 0);
+  check("Réponses variées (amorces)", new Set(Array.from({ length: 60 }, () => lead("score", "Cinq répétitions."))).size >= 2);
+  check("Amorce inconnue : texte inchangé", lead("zzz", "Texte.") === "Texte.");
+  check("Micro : indisponible dans une app installée iPhone", typeof SR_OK === "boolean");
+
   head("Règles et sources");
   for (const [k, ex] of Object.entries(EXERCISES)) for (const r of ex.rules) {
     if (!r.active) continue;
@@ -2365,6 +2523,8 @@ if (new URLSearchParams(location.search).has("test")) { go("tests"); runTests();
 
 // ---------- PWA : installation + mode hors ligne ----------
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) $("updBar").style.display = "block"; });
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Hors ligne indisponible :", e)));
 }
 let installEvt = null;
@@ -2373,7 +2533,7 @@ $("installBtn").addEventListener("click", async () => { if (!installEvt) return;
 addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; toast("FormCoach est installé sur ton appareil."); });
 
 window.FormCoach = { angleDeg, detectView, RepEngine, HoldEngine, EXERCISES, SOURCES, simulateMetrics, synthSquat, synthPlank, loadLandmarker, renderSummary, openWhy, go, startSession, processFrame, getSession: () => session,
-  parseCommand, placementReport, setPaused, restartSession, askAI, buildAIContext, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice };
+  parseCommand, placementReport, setPaused, restartSession, askAI, buildAIContext, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice, voice, cueSize, shortSpeech, requestStop, noBodyTick, lead, APP_VERSION, SR_OK };
 </script>
 </body>
 </html>
