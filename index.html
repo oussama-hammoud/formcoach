@@ -87,6 +87,9 @@
   .chips2 button { flex: 0 0 auto; border: 0; border-radius: 99px; background: var(--card); min-height: 44px; padding: 0 18px; font-weight: 800; }
   .chips2 button[aria-pressed="true"] { background: var(--ink); color: #fff; }
   #pick { display: grid; gap: 14px; }
+  #exSearch { width: 100%; min-height: 52px; border: 2px solid transparent; border-radius: 99px; background: var(--card); padding: 0 22px; font: inherit; font-weight: 700; color: var(--ink); } #exSearch:focus { border-color: #0b6552; outline: none; }
+  .chips2.eq button { background: transparent; box-shadow: inset 0 0 0 2px #c3d5cd; min-height: 44px; padding: 0 15px; font-size: .92rem; } .chips2.eq button[aria-pressed="true"] { background: #0b6552; box-shadow: none; color: #fff; }
+  .exCard[hidden] { display: none; } .exCard { min-height: 205px; justify-content: flex-end; }
   #exGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .exCard { display: flex; flex-direction: column; background: var(--card); border: 0; border-radius: 28px 28px 28px 12px; padding: 10px 12px 14px; text-align: left; transition: transform .2s, box-shadow .2s; }
   .exCard:active { transform: scale(.97); }
@@ -207,7 +210,10 @@
   <div id="errorBox" role="alert"></div>
   <div id="pick">
     <h2>Choisis ton exercice</h2>
-    <div class="chips2" id="groups"></div>
+    <input id="exSearch" type="search" placeholder="Chercher : tirage, triceps, leg press…" aria-label="Chercher un exercice" autocomplete="off" enterkeyhint="search">
+    <div class="chips2" id="groups" role="group" aria-label="Muscle"></div>
+    <div class="chips2 eq" id="equips" role="group" aria-label="Matériel"></div>
+    <p class="note" id="exCount" role="status" style="text-align:left"></p>
     <div id="exGrid"></div>
   </div>
   <p class="note">Ceci n'est pas un avis médical. Arrête en cas de douleur.</p>
@@ -400,7 +406,7 @@ function detectView(lm, aspect) {
   const r = sw / torso;
   return r > 0.45 ? "face" : r < 0.3 ? "profil" : "3/4";
 }
-const visibleAll = (lm, idx) => idx.every(i => (lm[i].visibility ?? 0) >= VISIBILITY_MIN);
+const visibleAll = (lm, idx, min = VISIBILITY_MIN) => idx.every(i => (lm[i].visibility ?? 0) >= min);
 // De profil, un côté du corps cache l'autre : le côté le mieux vu suffit (sauf si l'exercice compare les deux jambes).
 const needed = (ex, lm) => { if (ex.vue !== "profil" || ex.driver === "asym") return ex.points; const odd = bestSide(lm) === "left" ? 1 : 0; return ex.points.filter(i => i < 11 || i % 2 === odd); };
 function bestSide(lm) {
@@ -1591,13 +1597,13 @@ function processFrame(lm, aspect, now) {
     if (!pr.ok) { drawPose(lm); s.calib.since = 0; s.calib.samples = []; showCue(pr.cue, "warn"); if (voice.say(lead + pr.say)) s.seen = true; return; }
     if (!s.seen && voice.say("Je te vois. Mets-toi en position de départ.")) s.seen = true;
   }
-  if (!visibleAll(lm, needed(ex, lm))) { drawPose(lm); showCue("Recule ou recadre : je ne vois pas tout ce qu'il faut pour cet exercice.", "warn"); return; }
+  if (!visibleAll(lm, needed(ex, lm), ex.visMin)) { drawPose(lm); showCue("Recule ou recadre : je ne vois pas tout ce qu'il faut pour cet exercice.", "warn"); return; }
   const view = detectView(lm, aspect);
   const raw = ex.metrics(lm, aspect, sideKey);
 
   if (s.phase === "placement") {
     drawPose(lm);
-    if (view !== ex.vue) { s.calib.since = 0; s.calib.samples = []; showCue(`Tourne-toi : vue ${ex.vue} demandée (détectée : ${view}).`, "warn"); return; }
+    if (!vueOk(ex, view)) { s.calib.since = 0; s.calib.samples = []; showCue(`Tourne-toi : vue ${ex.vue} demandée (détectée : ${view}).`, "warn"); return; }
     if (!ex.ready(raw)) { s.calib.since = 0; s.calib.samples = []; showCue("Mets-toi en position de départ et ne bouge plus.", "info"); voice.say("Mets-toi en position de départ."); return; }
     if (!s.calib.since) s.calib.since = now;
     s.calib.samples.push(raw);
@@ -1637,14 +1643,14 @@ function handleEvent(ev) {
   if (ev.type === "out") { showCue("Reprends la position pour continuer le chrono.", "info"); return; }
   if (ev.type === "hold") {
     const held = s.engine.held;
-    $("repN").textContent = fmtTime(held); setRing(held / (s.goal * 1000)); $("repLast").textContent = `${s.engine.score} % droit`;
+    $("repN").textContent = fmtTime(held); setRing(held / (s.goal * 1000)); $("repLast").textContent = activeRules(ex).length ? `${s.engine.score} % droit` : "";
     const issue = mainIssue(ev.lasting);
     s.lastIssue = issue && issue.rule.fiabilite !== "faible" ? issue : null;
     if (issue && issue.rule.fiabilite !== "faible") {
       if (performance.now() - s.lastHoldMark > 4000) { s.lastHoldMark = performance.now(); mark(issue.rule.message, issue.level === "bad" ? "bad" : "warn"); }
       showCue(issue.rule.message.split(",")[0], issue.level === "bad" ? "bad" : "warn", issue.rule);
       voice.say(shortSpeech(issue.rule.message));
-    } else showCue("Bien aligné, tiens bon", "ok");
+    } else showCue(activeRules(ex).length ? "Bien aligné, tiens bon" : "Tiens bon", "ok");
     const sec = Math.floor(held / 1000);
     if (sec > 0 && sec % 15 === 0 && sec !== s.lastHoldVoice) { s.lastHoldVoice = sec; voice.say(`${sec} secondes.`, { force: true }); }
     if (held >= s.goal * 1000) { voice.say("Objectif atteint, bravo !", { force: true }); endSession(); }
@@ -1757,6 +1763,7 @@ function renderSummary(s) {
   if (ex.type === "hold") {
     const top = Object.entries(eng.timeBy).map(([id, ms]) => ({ rule: ex.rules.find(r => r.id === id), ms })).sort((a, b) => b.ms - a.ms).slice(0, 3);
     if (eng.held < 500) { card.innerHTML = `<div class="card"><h2>Rien à mesurer cette fois</h2><p>Je n'ai pas vu de maintien. Vérifie ton placement (vue ${esc(ex.vue)}, tout le corps dans l'image) et réessaie.</p></div>`; return; }
+    if (!activeRules(ex).length) card.innerHTML = `<div class="gauge"><div class="val" style="margin:0">${fmtTime(eng.held)}</div><div class="sub">tenu</div><h2>Bravo, c'est fait</h2><div class="sub">${esc(ex.nom)}</div></div>`; else
     card.innerHTML = hero(eng.score, "% du temps bien aligné", praise(eng.score)) +
       `<div class="card facts" style="display:flex"><div><b>${fmtTime(eng.held)}</b><span>temps tenu</span></div><div><b>${fmtTime(eng.goodMs)}</b><span>bien aligné</span></div></div>${wave}
       <div class="card"><h2>${top.length ? "À travailler" : "Rien à corriger, bravo"}</h2>${top.map(t => errBlock(t.rule, `${fmtTime(t.ms)} au total`)).join("")}</div>`;
@@ -1772,7 +1779,7 @@ function renderSummary(s) {
       `<div class="card facts" style="display:flex"><div><b>${reps.length}</b><span>répétitions</span></div>${countOnly ? "" : `<div><b>${good}</b><span>réussies</span></div>`}<div><b>${secs} s</b><span>par répétition</span></div></div>
       ${countOnly ? "" : `<div class="card"><h2>Ta technique, répétition par répétition</h2><div id="repCh"></div>
         <details class="tbl"><summary>Voir le tableau</summary><table><tr><th>Répétition</th><th>Score</th><th>Avis</th></tr>${reps.map(r => `<tr><td>${r.n}</td><td>${r.score}</td><td>${lvlOf(r.score)[0]}</td></tr>`).join("")}</table></details></div>`}${wave}
-      <div class="card"><h2>${countOnly ? "Compteur seulement" : top.length ? "À travailler" : "Rien à corriger, bravo"}</h2>${countOnly ? "<p>Je n'ai pas trouvé de source sérieuse pour juger cet exercice à la caméra : je compte, c'est tout.</p>" : ""}
+      <div class="card"><h2>${countOnly ? "Compteur seulement" : top.length ? "À travailler" : "Rien à corriger, bravo"}</h2>${countOnly ? `<p>${ex.essai ? "Le comptage est encore en test sur cet exercice : vérifie le nombre." : "Je ne sais pas juger cet exercice de façon fiable à la caméra : je compte, c'est tout."}</p>` : ""}
       ${top.map(t => errBlock(t.rule, `${t.n} répétition${t.n > 1 ? "s" : ""} sur ${reps.length}`)).join("")}</div>`;
     if (!countOnly) lineChart($("repCh"), reps.map(r => ({ y: r.score, x: String(r.n), color: lvlOf(r.score)[1], tip: `Rép. ${r.n} : ${r.score}, ${lvlOf(r.score)[0]}` })), { label: `Score de chaque répétition, moyenne ${sc} sur 100` });
   }
@@ -1818,12 +1825,12 @@ const FIG = (() => {
   // anchor = point fixé au sol/à la barre. Une seule jambe/bras donnée : la 2e (plus loin) est décalée de 10°.
   function P(t, l, a, anchor, x = {}) {
     const two = (v, d) => (v.length === 2 ? [v[0], v[1], v[0] + d, v[1] + d] : v);
-    return { t, l: two(l, 10), a: two(a, 10), ft: x.ft || [90, 90], hw: x.hw || 0, sw: x.sw || 0, ht: x.ht || 0, anchor };
+    return { t, l: two(l, 10), a: two(a, 10), ft: x.ft || [90, 90], hw: x.hw || 0, sw: x.sw || 0, ht: x.ht || 0, sy: x.sy || 0, anchor };
   }
   function joints(p) {
     const neck = upv(p.t, LEN.torso), J = { pel: [0, 0], neck, head: add(neck, upv(p.t + p.ht, LEN.neck + LEN.head)) };
     for (let i = 0; i < 2; i++) {
-      const sg = i ? 1 : -1, hip = [sg * p.hw, 0], sh = add(neck, [sg * p.sw, 0]);
+      const sg = i ? 1 : -1, hip = [sg * p.hw, 0], sh = add(neck, [sg * p.sw, -(p.sy || 0)]);
       const k = add(hip, dn(p.l[i * 2], LEN.thigh)), an = add(k, dn(p.l[i * 2 + 1], LEN.shin)), to = add(an, dn(p.ft[i], LEN.foot));
       const el = add(sh, dn(p.a[i * 2], LEN.ua)), wr = add(el, dn(p.a[i * 2 + 1], LEN.fa));
       Object.assign(J, { ["hip" + i]: hip, ["sh" + i]: sh, ["k" + i]: k, ["an" + i]: an, ["to" + i]: to, ["el" + i]: el, ["wr" + i]: wr });
@@ -1835,9 +1842,9 @@ const FIG = (() => {
   const place = (kf) => { const J = joints(kf), o = {}; for (const k in J) o[k] = add(J[k], kf.pel); return o; };
   const mix = (a, b, u) => a + (b - a) * u;
   const m = (x, y, u) => (Array.isArray(x) ? x.map((v, i) => mix(v, y[i], u)) : mix(x, y, u));
-  const lerp = (A, B, u) => ({ t: m(A.t, B.t, u), l: m(A.l, B.l, u), a: m(A.a, B.a, u), ft: m(A.ft, B.ft, u), hw: m(A.hw, B.hw, u), sw: m(A.sw, B.sw, u), ht: m(A.ht, B.ht, u), pel: m(A.pel, B.pel, u) });
+  const lerp = (A, B, u) => ({ t: m(A.t, B.t, u), l: m(A.l, B.l, u), a: m(A.a, B.a, u), ft: m(A.ft, B.ft, u), hw: m(A.hw, B.hw, u), sw: m(A.sw, B.sw, u), ht: m(A.ht, B.ht, u), sy: m(A.sy, B.sy, u), wa: m(A.wa || 0, B.wa || 0, u), pel: m(A.pel, B.pel, u) });
 
-  const D = (poses, props = [], vb = [0, -14, 120, 114]) => ({ poses: poses.map(bake), props, vb });
+  const D = (poses, props = [], vb = [0, -14, 120, 114], o = {}) => ({ scene: o.scene, links: o.links, load: o.load, plate: o.plate, floor: o.floor, poses: poses.map(bake), props, vb });
   const DEF = {
     squat: D([P(0, [0, 0], [0, 0], ["a0", 55, 88]), P(35, [80, -20], [80, 80], ["a0", 55, 88])]),
     pushup: D([P(75, [-75, -75, -75, -75], [0, 0, 0, 0], ["w0", 92, 88], { ft: [10, 10] }), P(85, [-85, -85, -85, -85], [-60, 60, -60, 60], ["w0", 92, 88], { ft: [10, 10] })]),
@@ -1855,7 +1862,7 @@ const FIG = (() => {
     calf: D([P(0, [0, 0], [0, 0], ["t0", 68, 88], { ft: [90, 90] }), P(0, [0, 0], [0, 0], ["t0", 68, 88], { ft: [48, 48] })]),
     dips: D([P(0, [65, 65, 72, 72], [-5, -5, -5, -5], ["w0", 30, 70]), P(0, [82, 82, 88, 88], [-70, 25, -70, 25], ["w0", 30, 70])], ["bench"]),
     row: D([P(72, [18, -8], [0, 0], ["a0", 64, 88]), P(72, [18, -8], [-98, -8], ["a0", 64, 88])], ["wt"]),
-    triceps: D([P(0, [0, 0], [158, -40, 166, -32], ["p", 60, 46], { sw: 3 }), P(0, [0, 0], [176, 176, 178, 178], ["p", 60, 46], { sw: 3 })], ["wt"], [0, -27, 120, 127]),
+    triceps: D([P(0, [0, 0], [176, -184, 178, -182], ["p", 60, 46], { sw: 3 }), P(0, [0, 0], [158, -40, 166, -32], ["p", 60, 46], { sw: 3 })], ["wt"], [0, -27, 120, 127]),
     crunch: D([P(-88, [135, 37, 143, 45], [100, -100, 100, -100], ["a0", 80, 86]), P(-50, [135, 37, 143, 45], [100, -100, 100, -100], ["a0", 80, 86], { ht: -8 })]),
     climbers: D([P(75, [60, -63, -75, -75], [0, 0, 0, 0], ["w0", 94, 88], { ft: [10, 10] }), P(75, [-75, -75, 60, -63], [0, 0, 0, 0], ["w0", 94, 88], { ft: [10, 10] })]),
     highknees: D([P(0, [95, -10, 0, 0], [-40, 60, 50, 170], ["a1", 60, 88]), P(0, [0, 0, 95, -10], [50, 170, -40, 60], ["a0", 60, 88])]),
@@ -1897,12 +1904,17 @@ const FIG = (() => {
     const order = front ? ["leg0", "leg1", "shoe0", "shoe1", "shorts1", "shorts0", "torso", "head", "arm1", "arm0", "slv1", "slv0"]
       : ["arm1", "slv1", "leg1", "shoe1", "shorts1", "leg0", "shoe0", "shorts0", "head", "torso", "w1", "w0", "arm0", "slv0"];
     const fill = { arm0: C.skin, leg0: C.skin, arm1: front ? C.skin : C.skinF, leg1: front ? C.skin : C.skinF, shorts0: C.short, shorts1: front ? C.short : C.shortF, shoe0: C.shoe, shoe1: front ? C.shoe : C.shoeF, slv0: T[0], slv1: front ? T[0] : T[1], torso: T[0] };
+    if (opacity === 1 && d.links) E.links = d.links.map(k => { const e = el("path", { stroke: C.ironIn, "stroke-width": k.w || 1.3, "stroke-linecap": "round", fill: "none" }); g.appendChild(e); return [k, e]; });
     for (const k of order) {
       if (k === "head") { E.head = el("g", {}); E.head.innerHTML = front ? HEAD_FRONT : HEAD_SIDE; g.appendChild(E.head); }
       else if (k[0] === "w") { if (d.props.includes("wt")) g.appendChild(E[k] = plate(d)); }
       else { E[k] = el("path", { fill: fill[k] }); if (k.startsWith("shoe")) { E[k].setAttribute("stroke", C.sole); E[k].setAttribute("stroke-width", ".9"); } g.appendChild(E[k]); }
     }
     if (front && d.props.includes("wt")) for (const k of ["w0", "w1"]) g.appendChild(E[k] = bell());
+    if (d.load) { g.appendChild(E.load = plate({ props: d.load === "neck" || d.load === "hip" ? ["big"] : [] })); E.loadAt = d.load; }
+    if (d.plate) g.appendChild(E.plate = el("path", { stroke: C.iron, "stroke-width": 4, "stroke-linecap": "round" }));
+    if (d.props.includes("hbar") || d.props.includes("hbar0")) { E.hbar = el("path", { stroke: C.iron, "stroke-width": d.props.includes("hbar0") ? 1.4 : 2.4, "stroke-linecap": "round" }); g.insertBefore(E.hbar, E.arm1); E.barExt = d.props.includes("hbar0") ? 0 : d.props.includes("big") ? 16 : 7;
+      if (d.props.includes("big")) { E.disc = [0, 1].map(() => { const c = el("rect", { width: 4, height: 17, rx: 2, fill: C.iron }); g.appendChild(c); return c; }); } }
     if (key === "free") { E.dots = el("g", { fill: "#fff", stroke: C.sole, "stroke-width": 1 }); for (let i = 0; i < 12; i++) E.dots.appendChild(el("circle", { r: 1.9 })); g.appendChild(E.dots); }
     svg.appendChild(g); return E;
   }
@@ -1929,11 +1941,17 @@ const FIG = (() => {
     const hd = J.head, r = Math.atan2(hd[0] - n[0], n[1] - hd[1]) * 180 / Math.PI;
     E.head.setAttribute("transform", `translate(${f1(hd[0])} ${f1(hd[1])}) rotate(${f1(r)})`);
     for (const i of [0, 1]) if (E["w" + i]) { const w = at(J["el" + i], J["wr" + i], 1.12); E["w" + i].setAttribute("transform", `translate(${f1(w[0])} ${f1(w[1])})`); }
+    const H0 = at(J.el0, J.wr0, 1.12), H1 = at(J.el1, J.wr1, 1.12), FROM = { h: H0, h1: H1, m: at(H0, H1, 0.5), a: J.an0, a1: J.an1, p: J.pel };
+    if (E.links) for (const [k, e] of E.links) e.setAttribute("d", `M${f1(FROM[k.from][0])} ${f1(FROM[k.from][1])}L${k.to[0]} ${k.to[1]}`);
+    if (E.load) { const q = { neck: Q(1.02, -5.5), hip: Q(0.04, 9), an: at(J.k0, J.an0, 0.92), k: at(J.hip0, J.k0, 0.86) }[E.loadAt]; E.load.setAttribute("transform", `translate(${f1(q[0])} ${f1(q[1] - (E.loadAt === "k" ? 7 : 0))})`); }
+    if (E.plate) { const a = J.an0, t = J.to0, dx = t[0] - a[0], dy = t[1] - a[1], ox = -dy * 0.45, oy = dx * 0.45, s = (a[0] + ox - p[0]) ** 2 + (a[1] + oy - p[1]) ** 2 > (a[0] - ox - p[0]) ** 2 + (a[1] - oy - p[1]) ** 2 ? 1 : -1; E.plate.setAttribute("d", `M${f1(a[0] - dx * 0.9 + ox * s)} ${f1(a[1] - dy * 0.9 + oy * s)}L${f1(t[0] + dx * 0.5 + ox * s)} ${f1(t[1] + dy * 0.5 + oy * s)}`); }
+    if (E.hbar) { const L = H0[0] < H1[0] ? H0 : H1, R = L === H0 ? H1 : H0; E.hbar.setAttribute("d", `M${f1(L[0] - E.barExt)} ${f1(L[1])}L${f1(R[0] + E.barExt)} ${f1(R[1])}`); if (E.disc) [L[0] - E.barExt + 1, R[0] + E.barExt - 5].forEach((x, i) => { E.disc[i].setAttribute("x", f1(x)); E.disc[i].setAttribute("y", f1(L[1] - 8.5)); }); }
     if (E.dots) [J.sh0, J.sh1, J.el0, J.el1, J.wr0, J.wr1, J.hip0, J.hip1, J.k0, J.k1, J.an0, J.an1].forEach((q, i) => { E.dots.children[i].setAttribute("cx", q[0]); E.dots.children[i].setAttribute("cy", q[1]); });
   }
   function base(key, label) {
     const d = DEF[key] || DEF.free, svg = el("svg", { viewBox: d.vb.join(" "), class: "fig", role: "img", "aria-label": label || key });
     if (d.floor !== false) svg.appendChild(el("ellipse", { cx: d.cx || 60, cy: 91, rx: d.rx || 44, ry: 3.4, fill: "#12322b", opacity: 0.13 }));
+    if (d.scene) { const g = el("g", { fill: "none" }); g.innerHTML = d.scene; svg.appendChild(g); }
     if (d.props.includes("bar")) svg.appendChild(el("rect", { x: 16, y: 2.4, width: 88, height: 3.2, rx: 1.6, fill: C.iron }));
     if (d.props.includes("bench")) { const g = el("g", {}); g.innerHTML = `<rect x="3" y="71" width="31" height="5.5" rx="2.7" fill="${C.wood}"/><path d="M8 76V90M29 76V90" stroke="${C.iron}" stroke-width="2.6" stroke-linecap="round"/>`; svg.appendChild(g); }
     return { svg, d };
@@ -1952,7 +1970,7 @@ const FIG = (() => {
     if (live.size && !document.hidden) raf = requestAnimationFrame(tick); else if (live.size) setTimeout(() => { if (!raf && live.size) raf = requestAnimationFrame(tick); }, 500);
   }
   return {
-    DEF, LEN, joints, place, bake, frameAt,
+    DEF, LEN, P, D, joints, place, bake, frameAt,
     // Figure animée (départ ↔ arrivée en boucle)
     anim(key, label) {
       const { svg, d } = base(key, label), E = layer(svg, d, key); svg._fig = { E, d }; svg._seek = (sec) => draw(E, place(frameAt(d.poses, sec)));
@@ -1971,10 +1989,303 @@ const FIG = (() => {
   };
 })();
 
+// ---------- 12a-bis) EXERCICES DE SALLE ----------
+// Le mouvement de référence de chaque exercice est décrit une seule fois, par sa figure (départ → effort). On en tire l'amplitude attendue :
+// "prog" va de 0 (ta position de départ, mesurée au calibrage) à 1 (amplitude de référence). Une répétition compte à partir de 50 %.
+Object.assign(SOURCES, {
+  schoenfeld2020: { auteurs: "Schoenfeld BJ, Grgic J", titre: "Effects of range of motion on muscle development during resistance training interventions: a systematic review", revue: "SAGE Open Med, 2020;8:2050312120901559", url: "https://doi.org/10.1177/2050312120901559", niveau: 1 },
+  andersen2014: { auteurs: "Andersen V et al.", titre: "Effects of grip width on muscle strength and activation in the lat pull-down", revue: "J Strength Cond Res, 2014;28(4):1135-1142", url: "https://doi.org/10.1097/JSC.0000000000000232", niveau: 1 },
+  martinezcava2022: { auteurs: "Martínez-Cava A et al.", titre: "Bench press at full range of motion produces greater neuromuscular adaptations than partial executions after prolonged resistance training", revue: "J Strength Cond Res, 2022;36(1):10-15", url: "https://doi.org/10.1519/JSC.0000000000003391", niveau: 1 },
+  maeo2023: { auteurs: "Maeo S et al.", titre: "Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position", revue: "Eur J Sport Sci, 2023;23(7):1240-1250", url: "https://doi.org/10.1080/17461391.2022.2100279", niveau: 1 },
+});
+const MUSCLES = [["", "Tous"], ["pecs", "Pecs"], ["dos", "Dos"], ["epaules", "Épaules"], ["biceps", "Biceps"], ["triceps", "Triceps"], ["avantbras", "Avant-bras"], ["quadri", "Quadriceps"], ["fessiers", "Fessiers et ischios"], ["mollets", "Mollets"], ["abdos", "Abdos"], ["cardio", "Cardio"]];
+const EQUIPS = [["", "Tout matériel"], ["machine", "Machine"], ["poulie", "Poulie"], ["barre", "Barre"], ["halteres", "Haltères"], ["corps", "Sans charge"]];
+// [muscle, matériel, noms de recherche] des exercices déjà présents
+const TAGS = { squat: ["quadri", "corps", "air squat"], pushup: ["pecs", "corps", "push up"], lunge: ["quadri", "corps", "lunge"], bridge: ["fessiers", "corps", "glute bridge"], curl: ["biceps", "halteres", "dumbbell curl"], press: ["epaules", "halteres", "shoulder press militaire"],
+  plank: ["abdos", "corps", "plank gainage"], rdl: ["fessiers", "barre", "romanian deadlift ischios"], lateral: ["epaules", "halteres", "lateral raise"], pullup: ["dos", "corps", "pull up"], sideplank: ["abdos", "corps", "side plank obliques"], jacks: ["cardio", "corps", "jumping jacks"],
+  sumo: ["quadri", "corps", "sumo squat adducteurs"], calf: ["mollets", "corps", "calf raise"], dips: ["triceps", "corps", "bench dips"], row: ["dos", "halteres", "dumbbell row tirage"], triceps: ["triceps", "halteres", "overhead extension"], crunch: ["abdos", "corps", "crunch"],
+  climbers: ["cardio", "corps", "mountain climbers"], highknees: ["cardio", "corps", "high knees"], burpee: ["cardio", "corps", "burpees"], superman: ["dos", "corps", "lombaires"], goblet: ["quadri", "halteres", "goblet squat kettlebell"], kneepushup: ["pecs", "corps", "knee push up"], reverselunge: ["quadri", "corps", "reverse lunge"] };
+
+// ----- Mesures génériques (rapportées à la longueur du buste ou à la largeur des épaules) -----
+const midPt = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+function sideMetrics(lm, aspect, sideKey) {
+  const s = pts(lm, sideKey), T = dist(s.shoulder, s.hip, aspect) || 1e-3;
+  return { elbow: angleDeg(s.shoulder, s.elbow, s.wrist, aspect), knee: angleDeg(s.hip, s.knee, s.ankle, aspect), hip: angleDeg(s.shoulder, s.hip, s.knee, aspect), arm: angleDeg(s.hip, s.shoulder, s.elbow, aspect),
+    reach: dist(s.shoulder, s.wrist, aspect) / T, hand: (s.shoulder.y - s.wrist.y) / T, thighV: 90 - fromHorizontal(s.hip, s.knee, aspect), heel: (s.toe.y - s.heel.y) / T, trunk: fromHorizontal(s.hip, s.shoulder, aspect),
+    wristA: angleDeg(s.elbow, s.wrist, lm[sideKey === "left" ? 19 : 20], aspect) };
+}
+function frontMetrics(lm, aspect) {
+  const L = pts(lm, "left"), R = pts(lm, "right"), sw = dist(L.shoulder, R.shoulder, aspect) || 1e-3, sh = midPt(L.shoulder, R.shoulder), hp = midPt(L.hip, R.hip), T = dist(sh, hp, aspect) || 1e-3, w = midPt(L.wrist, R.wrist);
+  return { elbow: (angleDeg(L.shoulder, L.elbow, L.wrist, aspect) + angleDeg(R.shoulder, R.elbow, R.wrist, aspect)) / 2, arm: (angleDeg(L.hip, L.shoulder, L.elbow, aspect) + angleDeg(R.hip, R.shoulder, R.elbow, aspect)) / 2,
+    spread: dist(L.wrist, R.wrist, aspect) / sw, hand: (sh.y - w.y) / T, knees: dist(L.knee, R.knee, aspect) / sw, feet: dist(L.ankle, R.ankle, aspect) / sw, shrug: (sh.y - lm[0].y) / sw, bend: Math.abs(leanFromVertical(hp, sh, 1, aspect)), twist: (w.x - sh.x) * aspect / sw };
+}
+// Les 33 points du corps à partir d'une figure : sert à calculer l'amplitude de référence, et aux tests.
+function figLandmarks(pose) {
+  const J = FIG.place(pose), lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.99 })), put = (i, p) => { lm[i].x = (p[0] + 40) / 200; lm[i].y = (p[1] + 50) / 200; };
+  put(0, J.head);
+  for (const i of [0, 1]) {
+    const o = i ? 0 : 1, a = J["an" + i], t = J["to" + i], e = J["el" + i], w = J["wr" + i];     // 0 = côté proche (droite sur l'image de profil) ; indices pairs = droite du corps
+    put(11 + o, J["sh" + i]); put(13 + o, e); put(15 + o, w); put(23 + o, J["hip" + i]); put(25 + o, J["k" + i]); put(27 + o, a); put(31 + o, t);
+    put(29 + o, [a[0] - (t[0] - a[0]) * 0.25, a[1] - (t[1] - a[1]) * 0.25]); const h = (pose.wa || 0) * Math.PI / 180, dx = (w[0] - e[0]) * 0.35, dy = (w[1] - e[1]) * 0.35;
+    put(19 + o, [w[0] + dx * Math.cos(h) + dy * Math.sin(h), w[1] - dx * Math.sin(h) + dy * Math.cos(h)]);
+  }
+  return lm;
+}
+const PT = { arms: [11, 12, 13, 14, 15, 16, 23, 24], legs: [11, 12, 23, 24, 25, 26, 27, 28], hips: [11, 12, 23, 24, 25, 26], feet: [23, 24, 25, 26, 27, 28, 29, 30, 31, 32], wrist: [11, 12, 13, 14, 15, 16, 19, 20, 23, 24], head: [0, 11, 12, 23, 24], trunk: [11, 12, 23, 24] };
+const DRV = { elbow: ["arms", "elbow", "coudes"], reach: ["arms", "elbow", "bras"], arm: ["arms", "elbow", "bras"], hand: ["arms", "wrist", "bras"], spread: ["arms", "wrist", "bras"], twist: ["arms", "wrist", "bras"], wristA: ["wrist", "wrist", "mains"], knee: ["legs", "knee", "jambes"], hip: ["hips", "hip", "hanches"], thighV: ["hips", "knee", "cuisses"], trunk: ["trunk", "shoulder", "buste"], heel: ["feet", "ankle", "pieds"], knees: ["hips", "knee", "genoux"], feet: ["legs", "ankle", "jambes"], shrug: ["head", "shoulder", "épaules"], bend: ["trunk", "shoulder", "buste"] };
+const ampRules = (key, src, why) => [
+  r_({ id: key + "_amp", active: true, fiabilite: src[0] === "martinezcava2022" ? "faible" : "moyenne", agg: "max", metric: "prog", nom: "Amplitude complète", consigne: "Aller jusqu'au bout du mouvement à chaque répétition.",
+    mesure: "Amplitude de ta répétition, comparée au mouvement de référence de la figure.", seuil: "OK ≥ 85 % · limite 72–85 % · erreur < 72 %",
+    eval: (x) => x >= 0.85 ? "ok" : x >= 0.72 ? "warn" : "bad", fmt: (x) => `${Math.round(x * 100)} % de l'amplitude`,
+    message: "Va jusqu'au bout du mouvement", conseil: "Si tu n'arrives pas à faire le mouvement en entier, prends un peu plus léger. Ne force jamais dans une amplitude qui fait mal.",
+    sources: src, justification: why + " Les seuils sont les nôtres." }),
+  r_({ id: key + "_back", active: true, fiabilite: "moyenne", gravite: 0.6, agg: "top", metric: "back", nom: "Retour complet", consigne: "Revenir à la position de départ entre deux répétitions.",
+    mesure: "Distance qui reste jusqu'à ta position de départ, après la répétition.", seuil: "OK si le retour est fait à 85 %", eval: (x) => x >= 0.85 ? "ok" : "warn", fmt: (x) => `retour à ${Math.round(Math.min(1, x) * 100)} %`,
+    message: "Reviens bien au départ", conseil: "Reviens complètement à la position de départ avant de repartir : les demi-répétitions réduisent l'amplitude.", sources: src, justification: why + " Seuil fixé par nous." }),
+  tempoRule(key + "_tempo", ["myer2014"], "Contrôle le retour"),
+];
+const WHY = {
+  bas: [["schoenfeld2020"], "La revue de Schoenfeld et Grgic trouve un avantage à l'amplitude complète pour les muscles du bas du corps."],
+  bench: [["martinezcava2022"], "Martínez-Cava et al. mesurent de meilleurs progrès avec le développé couché complet qu'avec des versions partielles, chez des hommes déjà entraînés."],
+  tri: [["maeo2023"], "Maeo et al. ont entraîné l'extension du coude de 90° à bras tendu ; notre amplitude de référence s'en inspire."],
+  lat: [["andersen2014", "youdas2010"], "Andersen et al. étudient le tirage vertical ; l'amplitude du coude est reprise des tractions complètes de Youdas et al., par analogie."],
+};
+
+// ----- Décors des figures -----
+const IR = "#26423c", LT = "#8fb0a4";
+const ln = (x1, y1, x2, y2, w = 2.4, c = LT) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const pad = (x, y, t, len = 34, side = -8.8) => { const a = t * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a), bx = x - uy * side, by = y + ux * side, m = [bx + ux * len / 2, by + uy * len / 2]; return ln(m[0], m[1], m[0], 90) + ln(bx - ux * 3, by - uy * 3, bx + ux * len, by + uy * len, 5, IR); };
+const seat = (x, y = 74.5) => ln(x, y, x, 90) + ln(x - 9, y, x + 13, y, 5, IR);
+const post = (x, y) => ln(x + 3, y, x + 3, 90, 3) + `<circle cx="${x}" cy="${y}" r="3.2" fill="${IR}"/>`;
+const box = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="${90 - y}" rx="2.5" fill="${LT}"/>`;
+const TALL = [0, -27, 120, 127], WIDE = [0, -14, 120, 114];
+const SIT = [88, 0], FL = [-4, -4, 4, 4], FS = [-58, -4, 58, 4];
+const chestA = (t) => [30 - t, 150 - t], headA = (t) => [110 - t, 230 - t];
+// Gabarits : renvoient une figure { poses, props, vb, ...décor }
+const { P: PO, D: FD } = FIG;
+const F = {
+  stand: (a0, a1, o = {}) => FD([PO(o.t || 0, [0, 0], a0, ["a0", 55, 88]), PO(o.t1 ?? (o.t || 0), [0, 0], a1, ["a0", 55, 88])], o.props || ["wt"], o.vb || WIDE, o),
+  front: (a0, a1, o = {}) => FD([PO(0, o.l || FL, a0, ["p", 60, 46], { hw: 6, sw: 9, ...o.x0 }), PO(o.t1 || 0, o.l1 || o.l || FL, a1, ["p", 60, 46], { hw: 6, sw: 9, ...o.x1 })], o.props || ["wt"], o.vb || TALL, o),
+  fsit: (a0, a1, o = {}) => FD([PO(0, o.l || FS, a0, ["p", 60, 54], { hw: 6, sw: 9 }), PO(0, o.l1 || o.l || FS, a1, ["p", 60, 54], { hw: 6, sw: 9 })], o.props || [], o.vb || [0, -20, 120, 120], { ...o, scene: `<rect x="46" y="59" width="28" height="5" rx="2.5" fill="${IR}"/>` + ln(60, 64, 60, 90) + (o.scene || "") }),
+  lie: (a0, a1, o = {}) => { const t = o.t ?? -90, x = o.x || 64, y = o.y || 62, l = o.l || [80, 0]; return FD([PO(t, l, a0, ["p", x, y]), PO(t, l, a1, ["p", x, y])], o.props || ["wt"], o.vb || WIDE, { ...o, scene: pad(x, y, t, 38) + (o.scene || "") }); },
+  sit: (a0, a1, o = {}) => { const t = o.t ?? -5, l = o.l || SIT, l1 = o.l1 || l, x = o.x || 44; return FD([PO(t, l, a0, ["p", x, 66], o.x0), PO(o.t1 ?? t, l1, a1, ["p", x, 66], o.x1)], o.props || [], o.vb || WIDE, { ...o, scene: seat(x) + (o.back === false ? "" : pad(x, 66, t, 32)) + (o.scene || "") }); },
+  bent: (a0, a1, o = {}) => FD([PO(o.t || 72, [18, -8], a0, ["a0", 60, 88]), PO(o.t || 72, [18, -8], a1, ["a0", 60, 88])], o.props || ["wt"], WIDE, o),
+  floor: (t0, l0, a0, t1, l1, a1, o = {}) => FD([PO(t0, l0, a0, ["p", o.x || 62, 84], { ft: [l0.at(-1) + 90, l0.at(-1) + 90] }), PO(t1, l1, a1, ["p", o.x || 62, o.y1 || 84], { ft: [l1.at(-1) + 90, l1.at(-1) + 90] })], [], WIDE, o),
+  hang: (l0, l1, o = {}) => FD([PO(0, l0, [180, 180, 180, 180], ["w0", 55, 2], { ft: [l0[1] + 90, l0[1] + 90] }), PO(o.t1 || 0, l1, [180, 180, 180, 180], ["w0", 55, 2], { ft: [l1[1] + 90, l1[1] + 90] })], [], [0, -14, 120, 132], { floor: false, scene: `<circle cx="55" cy="0" r="3" fill="${IR}"/>` }),
+};
+const cable = (x, y, from = "h") => ({ links: [{ from, to: [x, y] }] });
+const top = (o = {}) => ({ props: [], scene: post(88, -10), ...cable(88, -10), vb: [0, -20, 120, 120], ...o }), low = (o = {}) => ({ props: [], scene: post(94, 82), ...cable(94, 82), ...o });
+const SQ = (a0, a1, o = {}) => FD([PO(0, [0, 0], a0, ["a0", 55, 88]), PO(35, [80, -20], a1, ["a0", 55, 88])], o.props || [], WIDE, o);
+const RACK = [-25, 150], LUNGE = (arms, o) => FD([PO(0, [0, 0], arms, ["a0", 45, 88]), PO(0, [80, 0, -15, -80], arms, ["a0", 68, 88])], o.props || ["wt"], WIDE, o);
+const HINGE = (o = {}) => FD([PO(0, [0, 0], o.a || [0, 0], ["a0", 60, 88]), PO(75, [22, 2], o.a1 || o.a || [0, 0], ["a0", 60, 88])], o.props || ["wt", "big"], WIDE, o);
+const DEAD = (o = {}) => FD([PO(0, [0, 0], [0, 0], ["a0", 55, 88]), PO(68, [72, -14], [0, 0], ["a0", 55, 88])], ["wt", "big"], WIDE, o);
+const THRUST = (o = {}) => FD([PO(-55, [130, 8], [40, 40], ["a0", 84, 88]), PO(-88, [90, 0], [75, 75], ["a0", 84, 88])], [], WIDE, { scene: ln(27, 74, 27, 90) + ln(16, 73, 38, 73, 6, IR), ...o });
+const PULL = (a1, a0, o = {}) => F.fsit(a0, a1, { props: ["hbar"], links: [{ from: "m", to: [60, -36] }], vb: [0, -40, 120, 140], scene: `<circle cx="60" cy="-36" r="3" fill="${IR}"/>` + ln(20, -36, 100, -36, 3), ...o });
+
+// ----- Fabrique -----
+// add(clé, "Nom", "noms anglais / recherche", muscle, matériel, figure, moteur, départ, effort, "muscles", options)
+// moteur : "=squat" reprend les règles d'un exercice existant (options.only pour filtrer) ; sinon la mesure qui sert à compter, avec options.why pour juger l'amplitude.
+const NEW_EX = [];
+function add(key, nom, alias, muscle, equip, fig, eng, dep, act, muscles, o = {}) {
+  FIG.DEF[key] = fig; NEW_EX.push(key); TAGS[key] = [muscle, equip, alias];
+  GROUP[key] = muscle === "abdos" ? "tronc" : muscle === "cardio" ? "cardio" : ["quadri", "fessiers", "mollets"].includes(muscle) ? "jambes" : "haut";
+  const face = o.face ?? fig.poses[0].sw >= 6, vue = face ? "face" : "profil", hold = o.hold, ecc = !!o.ecc;
+  const howto = { etapes: [dep, act, hold ? "Respire calmement et tiens la position sans bouger." : o.fin || (ecc ? "Remonte en poussant, sans à-coup, jusqu'à la position de départ." : "Reviens lentement à la position de départ, en contrôlant la charge.")],
+    erreurs: o.err || (hold ? ["Bloquer sa respiration", "Perdre la position"] : ["Prendre trop lourd et tricher avec de l'élan", "Faire des demi-répétitions", "Relâcher brusquement la charge au retour"]), muscles, ...(o.att ? { attention: o.att } : {}) };
+  if (eng[0] === "=") {
+    const b = EXERCISES[eng.slice(1)];
+    EXERCISES[key] = { ...b, nom, howto, consignesPlacement: o.place || b.consignesPlacement, rules: o.only ? b.rules.filter(r => !r.active || o.only.some(x => r.id.endsWith(x))) : b.rules, ...(o.ready ? { ready: o.ready } : {}) };
+    return;
+  }
+  const calc = face ? frontMetrics : sideMetrics, val = (p) => calc(figLandmarks(p), 1, "right")[eng], [v0, v1] = o.ref || [val(fig.poses[0]), val(fig.poses[o.eff ?? fig.poses.length - 1])], D = v1 - v0, [ptk, joint, part] = DRV[eng];
+  const place = o.place || `${face ? "Mets-toi de face ou de dos" : "Mets-toi de profil"}, à 2-3 m. Je dois voir ${{ arms: "tes bras et tes hanches", legs: "ton corps en entier", hips: "ton buste et tes genoux", feet: "tes jambes et tes pieds", wrist: "ton bras et ta main", head: "ta tête et tes hanches", trunk: "ton buste et tes hanches" }[ptk]}${equip === "machine" || equip === "poulie" ? ", sans que la machine les cache" : ""}.`;
+  EXERCISES[key] = { nom, vue, type: hold ? "hold" : "reps", consignesPlacement: place, howto, points: PT[ptk], metrics: calc, souple: !o.why || face, ...(equip === "machine" || equip === "poulie" ? { visMin: 0.4 } : {}), refs: { drv: eng, v0, v1 },
+    ...(hold ? { ready: (m) => Math.abs(m[eng] - v0) < hold, inPosition: (m) => Math.abs(m[eng] - v0) < hold * 1.3, label: () => [], rules: [] } : {
+      derive: (m, base) => { const prog = base ? (m[eng] - base[eng]) / D : 0; return { ...m, prog, back: 1 - Math.max(0, prog) }; },
+      ready: (m) => Math.abs(m[eng] - v0) < Math.abs(D) * 0.45, eccFirst: ecc, driver: "prog", dir: "up", seuils: { rest: 0.25, start: 0.35, attempt: 0.5, rise: 0.1 },
+      label: (m) => [[joint, `${Math.max(0, Math.round(m.prog * 100))} %`]], partialMessage: `Pas comptée : va plus loin avec ${/^(jam|han|cui|mai|épa)/.test(part) ? "les" : part === "buste" ? "le" : "les"} ${part}`,
+      rules: o.why ? ampRules(key, ...WHY[o.why]) : [] }) };
+}
+const BENCH_ATT = "Avec une barre lourde, garde quelqu'un à côté de toi ou règle les sécurités du rack.", BACK_ATT = "Garde le dos plat. Je ne peux pas voir s'il s'arrondit : commence léger et filme-toi de côté.";
+
+// --- Pecs ---
+const PRESS1 = [60, 180], UP = [180, 180];
+add("bench", "Développé couché barre", "bench press barbell", "pecs", "barre", F.lie(UP, PRESS1, { props: ["wt", "big"] }), "reach", "Allongé sur le banc, pieds au sol, barre au-dessus de la poitrine, bras tendus.", "Descends la barre lentement jusqu'à frôler le milieu de la poitrine, coudes à environ 45° du corps.", "Pectoraux, triceps, avant des épaules.", { ecc: 1, why: "bench", att: BENCH_ATT });
+add("benchdb", "Développé couché haltères", "dumbbell bench press", "pecs", "halteres", F.lie(UP, PRESS1), "reach", "Allongé sur le banc, un haltère dans chaque main, bras tendus au-dessus de la poitrine.", "Descends les haltères de chaque côté de la poitrine, avant-bras verticaux.", "Pectoraux, triceps, avant des épaules.", { ecc: 1, why: "bench" });
+add("benchincl", "Développé incliné barre", "incline bench press", "pecs", "barre", F.lie(UP, [38, 180], { t: -50, x: 56, y: 64, l: SIT, props: ["wt", "big"], vb: [0, -20, 120, 120] }), "reach", "Banc incliné entre 30 et 45°, barre au-dessus du haut de la poitrine, bras tendus.", "Descends la barre vers le haut de la poitrine.", "Haut des pectoraux, avant des épaules, triceps.", { ecc: 1, why: "bench", att: BENCH_ATT });
+add("benchincldb", "Développé incliné haltères", "incline dumbbell press", "pecs", "halteres", F.lie(UP, [38, 180], { t: -50, x: 56, y: 64, l: SIT, vb: [0, -20, 120, 120] }), "reach", "Banc incliné, haltères au-dessus du haut de la poitrine, bras tendus.", "Descends les haltères de chaque côté du haut de la poitrine.", "Haut des pectoraux, avant des épaules, triceps.", { ecc: 1, why: "bench" });
+add("benchdecl", "Développé décliné", "decline bench press", "pecs", "barre", F.lie(UP, [70, 180], { t: -105, x: 64, y: 58, l: [72, 10], props: ["wt", "big"] }), "reach", "Allongé sur un banc décliné, pieds bloqués, bras tendus au-dessus du bas de la poitrine.", "Descends la barre vers le bas de la poitrine.", "Bas des pectoraux, triceps.", { ecc: 1, why: "bench", att: BENCH_ATT });
+add("benchsmith", "Développé couché Smith machine", "smith machine bench press guidé", "pecs", "machine", F.lie(UP, PRESS1, { props: ["wt", "big"], scene: ln(37, -8, 37, 90) }), "reach", "Allongé sous la barre guidée, bras tendus au-dessus de la poitrine.", "Descends la barre jusqu'à la poitrine.", "Pectoraux, triceps, avant des épaules.", { ecc: 1, why: "bench", att: "Règle les butées juste au-dessus de ta poitrine avant de commencer." });
+const PUSH = [[-15, 95], [88, 88]];
+add("chestpress", "Presse pectorale (machine)", "chest press machine pack", "pecs", "machine", F.sit(...PUSH, { links: [{ from: "h", to: [62, 8], w: 3 }], scene: ln(34, 8, 62, 8, 3) }), "reach", "Assis, dos contre le dossier, poignées à hauteur du milieu de la poitrine.", "Pousse les poignées devant toi jusqu'à avoir les bras presque tendus.", "Pectoraux, triceps, avant des épaules.");
+add("inclpress", "Presse inclinée (machine)", "incline chest press machine", "pecs", "machine", F.sit([-5, 130], [125, 125], { t: -20, links: [{ from: "h", to: [30, 0], w: 3 }], scene: ln(20, 0, 30, 0, 3) }), "reach", "Assis, dos contre le dossier, poignées à hauteur du haut de la poitrine.", "Pousse vers l'avant et vers le haut jusqu'à avoir les bras presque tendus.", "Haut des pectoraux, triceps, avant des épaules.");
+add("flydb", "Écarté couché haltères", "dumbbell fly flyes", "pecs", "halteres", F.lie(UP, [38, 42]), "reach", "Allongé sur le banc, haltères au-dessus de la poitrine, coudes légèrement pliés.", "Ouvre les bras sur les côtés jusqu'à hauteur de la poitrine, sans plier davantage les coudes.", "Pectoraux.", { ecc: 1, ref: [0.95, 0.3], fin: "Referme les bras au-dessus de la poitrine, comme pour enlacer un arbre.", err: ["Descendre trop bas et forcer sur l'épaule", "Plier les coudes et transformer le geste en développé", "Prendre trop lourd"] });
+const OPEN = [-88, -88, 88, 88], CLOSE = [-25, 42, 25, -42];
+add("pecdeck", "Butterfly (pec deck)", "pec deck machine fly pack écarté", "pecs", "machine", F.fsit([-88, -100, 88, 100], [-30, 45, 30, -45], { scene: ln(60, 18, 60, 56, 16, LT) }), "spread", "Assis, dos contre le dossier, bras ouverts, coudes légèrement pliés.", "Ramène les poignées l'une vers l'autre devant la poitrine et serre une seconde.", "Pectoraux.");
+const CROSS = (o) => ({ props: [], scene: post(6, o) + post(110, o), links: [{ from: "h", to: [6, o] }, { from: "h1", to: [110, o] }] });
+add("cablefly", "Écarté à la poulie haute", "cable crossover vis-à-vis poulies pack", "pecs", "poulie", F.front([-100, -105, 100, 105], [-20, 25, 20, -25], CROSS(-14)), "spread", "Debout entre les deux poulies hautes, un pied devant, bras ouverts.", "Ramène les mains devant le bas de la poitrine, coudes presque fixes.", "Pectoraux, surtout la partie basse.");
+add("lowcablefly", "Écarté à la poulie basse", "low cable fly", "pecs", "poulie", F.front([-45, -45, 45, 45], [-60, 140, 60, -140], CROSS(82)), "spread", "Debout entre les deux poulies basses, bras ouverts vers le bas.", "Remonte les mains devant toi jusqu'à hauteur du menton.", "Haut des pectoraux, avant des épaules.");
+add("pullover", "Pull-over haltère", "dumbbell pullover", "pecs", "halteres", F.lie(UP, [262, 262], { x: 74 }), "arm", "Allongé sur le banc, un haltère tenu à deux mains au-dessus de la poitrine.", "Descends l'haltère derrière la tête, bras presque tendus, jusqu'à sentir l'étirement.", "Pectoraux, grand dorsal.", { ecc: 1 });
+add("inclpushup", "Pompe inclinée (mains surélevées)", "incline push up", "pecs", "corps", FD([PO(42, [-42, -42, -42, -42], [0, 0, 0, 0], ["w0", 86, 62], { ft: [20, 20] }), PO(57, [-57, -57, -57, -57], [-60, 60, -60, 60], ["w0", 86, 62], { ft: [20, 20] })], [], WIDE, { scene: box(76, 64, 28) }), "=pushup", "Mains sur un banc, corps en ligne droite, bras tendus.", "Descends la poitrine vers le banc en pliant les coudes à environ 90°.", "Pectoraux, triceps, gainage.", { ecc: 1, ready: (m) => m.elbow > 155 && m.bodyTilt < 62 });
+add("declpushup", "Pompe déclinée (pieds surélevés)", "decline push up", "pecs", "corps", FD([PO(87, [-87, -87, -87, -87], [0, 0, 0, 0], ["w0", 94, 88], { ft: [0, 0] }), PO(98, [-98, -98, -98, -98], [-60, 60, -60, 60], ["w0", 94, 88], { ft: [0, 0] })], [], WIDE, { scene: box(8, 71, 22) }), "=pushup", "Pieds sur un banc, mains au sol, corps en ligne droite.", "Descends la poitrine vers le sol en pliant les coudes à environ 90°.", "Haut des pectoraux, épaules, triceps.", { ecc: 1 });
+add("diamond", "Pompe diamant (mains serrées)", "diamond push up close grip", "triceps", "corps", { ...FIG.DEF.pushup }, "=pushup", "En position de pompe, mains rapprochées sous la poitrine.", "Descends en gardant les coudes près du corps.", "Triceps, pectoraux.", { ecc: 1 });
+
+// --- Dos ---
+const HI = [-160, -165, 160, 165], LO = [-45, -172, 45, 172];
+add("latpull", "Tirage vertical poulie haute", "lat pulldown lats pull down tirage poitrine", "dos", "poulie", PULL(LO, HI), "elbow", "Assis, cuisses calées, mains un peu plus larges que les épaules, bras tendus vers la barre.", "Tire la barre vers le haut de la poitrine en amenant les coudes vers le bas.", "Grand dorsal, biceps, milieu du dos.", { why: "lat", err: ["Se pencher loin en arrière pour s'aider", "Tirer la barre derrière la nuque", "Ne pas retendre les bras en haut"] });
+add("latclose", "Tirage vertical prise serrée", "close grip lat pulldown v-bar", "dos", "poulie", PULL([-22, 176, 22, -176], [-176, 172, 176, -172]), "elbow", "Assis, cuisses calées, mains rapprochées, bras tendus vers le haut.", "Tire la poignée vers le haut de la poitrine, coudes près du corps.", "Grand dorsal, biceps.", { why: "lat" });
+add("latsup", "Tirage vertical supination", "reverse grip underhand lat pulldown", "dos", "poulie", PULL([-18, -178, 18, 178], [-178, -178, 178, 178]), "elbow", "Assis, paumes tournées vers toi, mains à largeur d'épaules, bras tendus.", "Tire la barre vers le haut de la poitrine.", "Grand dorsal, biceps.", { why: "lat" });
+const BARP = (a1, a0, o = {}) => FD([PO(0, [-3, -3, 3, 3], a0, ["w0", o.x || 42, 4], { hw: 5, sw: 9 }), PO(0, o.l || [-3, -3, 3, 3], a1, ["w0", o.x1 || o.x || 42, 4], { hw: 5, sw: 9 })], ["bar"], [0, -14, 120, 122], { floor: false, scene: o.scene });
+add("chinup", "Traction supination", "chin up", "dos", "corps", BARP([-20, 178, 20, -178], [-178, -178, 178, 178], { x: 50, x1: 47 }), "=pullup", "Suspendu, paumes vers toi, mains à largeur d'épaules, bras tendus.", "Tire jusqu'à passer le menton au-dessus de la barre.", "Grand dorsal, biceps.");
+add("assistpull", "Traction assistée (machine)", "assisted pull up machine", "dos", "machine", BARP([-50, -175, 50, 175], [-165, -160, 165, 160], { x1: 38, scene: ln(60, 88, 60, 98, 3) + ln(38, 98, 82, 98, 5, IR) }), "=pullup", "Genoux ou pieds sur l'appui, mains sur la barre, bras tendus.", "Tire jusqu'à passer le menton au-dessus des mains.", "Grand dorsal, biceps.", { only: ["_rom", "_hang", "_tempo"] });
+add("straightarm", "Tirage bras tendus à la poulie", "straight arm pulldown pull-over poulie", "dos", "poulie", F.stand([125, 125], [15, 12], top({ t: 15 })), "arm", "Debout face à la poulie haute, buste un peu penché, bras tendus devant toi.", "Descends la barre jusqu'aux cuisses en gardant les bras tendus.", "Grand dorsal.");
+const ROWP = [[78, 80], [-30, 85]];
+add("seatedrow", "Tirage horizontal à la poulie", "seated cable row rowing assis", "dos", "poulie", F.sit(...ROWP, { t: 0, x: 40, l: [78, 74], back: false, scene: post(112, 50) + ln(88, 66, 92, 88, 4, IR), ...cable(112, 50) }), "=row", "Assis, pieds calés, genoux un peu pliés, dos droit, bras tendus.", "Tire la poignée vers le nombril en serrant les omoplates.", "Milieu du dos, grand dorsal, biceps.", { only: ["_range", "_swing", "_lockout", "_tempo"], ready: (m) => m.elbow > 150, place: "Mets-toi de profil, à 2-3 m. Je dois voir ton bras, ton épaule et tes hanches. Commence bras tendus." });
+add("machinerow", "Rowing machine", "machine row chest supported iso lateral", "dos", "machine", F.sit(...ROWP, { t: 4, x: 38, back: false, scene: ln(56, 34, 56, 56, 5, IR) + ln(56, 56, 60, 90), links: [{ from: "h", to: [96, 88], w: 3 }] }), "=row", "Assis, poitrine contre l'appui, bras tendus vers les poignées.", "Tire les coudes vers l'arrière en serrant les omoplates.", "Milieu du dos, grand dorsal, biceps.", { only: ["_range", "_lockout", "_tempo"], ready: (m) => m.elbow > 150, place: "Mets-toi de profil, à 2-3 m, sans que la machine cache ton bras. Commence bras tendus." });
+add("barrow", "Rowing barre penché", "bent over barbell row", "dos", "barre", F.bent([0, 0], [-70, 20], { props: ["wt", "big"], t: 60 }), "=row", "Debout, buste penché à environ 45°, dos plat, barre en main, bras tendus.", "Tire la barre vers le nombril.", "Grand dorsal, milieu du dos, biceps, lombaires.", { att: BACK_ATT });
+add("tbar", "Rowing T-bar", "t-bar row landmine", "dos", "barre", F.bent([0, 0], [-70, 20], { props: ["wt", "big"], t: 60, links: [{ from: "h", to: [8, 88], w: 2.6 }] }), "=row", "Buste penché, dos plat, poignée en main, bras tendus.", "Tire la charge vers le ventre en serrant les omoplates.", "Milieu du dos, grand dorsal, biceps.", { att: BACK_ATT });
+add("chestrow", "Rowing haltères sur banc incliné", "chest supported dumbbell row incline", "dos", "halteres", FD([PO(48, [-25, -30], [0, 0], ["p", 42, 49]), PO(48, [-25, -30], [-70, 15], ["p", 42, 49])], ["wt"], WIDE, { scene: pad(42, 49, 48, 34, 9.5) }), "=row", "Poitrine contre un banc incliné, haltères en main, bras tendus vers le sol.", "Tire les coudes vers les hanches.", "Milieu du dos, grand dorsal, biceps.", { only: ["_range", "_lockout", "_tempo"] });
+add("onearmrow", "Rowing un bras à la poulie", "single arm cable row", "dos", "poulie", F.stand([75, 78], [-35, 85], { props: [], scene: post(104, 52), ...cable(104, 52) }), "elbow", "Debout face à la poulie, bras tendu, dos droit.", "Tire le coude vers l'arrière, sans tourner le buste.", "Grand dorsal, milieu du dos, biceps.");
+add("invrow", "Rowing inversé (sous la barre)", "inverted row australian pull up", "dos", "corps", FD([PO(-62, [62, 62], UP, ["w0", 34, 30], { ft: [150, 150] }), PO(-50, [50, 50], [95, 205], ["w0", 34, 30], { ft: [140, 140] })], [], WIDE, { scene: ln(34, 28, 34, 90) + `<circle cx="34" cy="28" r="3" fill="${IR}"/>` }), "elbow", "Suspendu sous une barre, talons au sol, corps droit, bras tendus.", "Tire la poitrine vers la barre en gardant le corps droit.", "Milieu du dos, grand dorsal, biceps.");
+add("deadlift", "Soulevé de terre", "deadlift conventional", "dos", "barre", DEAD(), "hip", "Prends la barre au sol et lève-toi une première fois : on commence debout, barre contre les cuisses.", "Descends la barre le long des jambes, hanches en arrière, dos plat, jusqu'au sol.", "Fessiers, ischio-jambiers, dos, quadriceps.", { ecc: 1, fin: "Pousse dans le sol et tends les hanches et les genoux en même temps pour te relever.", err: ["Arrondir le dos", "Tirer avec les bras", "Laisser la barre s'éloigner des jambes"], att: BACK_ATT });
+add("trapbar", "Soulevé de terre trap bar", "hex bar trap bar deadlift", "dos", "barre", DEAD(), "hip", "Debout au centre de la barre hexagonale, poignées en main, bras tendus.", "Descends en pliant les hanches et les genoux, dos plat, jusqu'à poser les disques.", "Quadriceps, fessiers, dos.", { ecc: 1, att: BACK_ATT });
+add("rackpull", "Rack pull", "rack pull partial deadlift", "dos", "barre", FD([PO(0, [0, 0], [0, 0], ["a0", 60, 88]), PO(42, [35, -8], [0, 0], ["a0", 60, 88])], ["wt", "big"], WIDE, { scene: ln(96, 30, 96, 90) }), "hip", "Debout, barre contre les cuisses, sécurités réglées sous les genoux.", "Descends la barre jusqu'aux sécurités, dos plat.", "Haut du dos, fessiers, lombaires.", { ecc: 1, att: BACK_ATT });
+add("hyperext", "Extension lombaire au banc", "back extension hyperextension lombaires", "dos", "machine", FD([PO(45, [-45, -45, -45, -45], chestA(45), ["p", 58, 52], { ft: [45, 45] }), PO(118, [-45, -45, -45, -45], chestA(118), ["p", 58, 52], { ft: [45, 45] })], [], WIDE, { scene: ln(66, 60, 58, 90) + ln(61, 65, 71, 55, 6, IR) }), "hip", "Hanches sur l'appui, chevilles calées, corps droit, bras croisés.", "Descends le buste en pliant les hanches, dos plat.", "Lombaires, fessiers, ischio-jambiers.", { ecc: 1, fin: "Remonte jusqu'à l'alignement du corps, sans te cambrer." });
+const DOWN = [-6, -4, 6, 4];
+add("shrug", "Shrugs haltères", "dumbbell shrug trapèzes traps", "dos", "halteres", F.front(DOWN, DOWN, { x1: { sy: 5.5 } }), "shrug", "Debout, haltères le long du corps, bras tendus.", "Hausse les épaules vers les oreilles et tiens une seconde.", "Trapèzes.", { err: ["Rouler les épaules", "Plier les coudes", "Prendre de l'élan"] });
+add("shrugbar", "Shrugs barre", "barbell shrug trapèzes traps", "dos", "barre", F.front([-4, 0, 4, 0], [-4, 0, 4, 0], { props: ["hbar", "big"], x1: { sy: 5.5 } }), "shrug", "Debout, barre devant les cuisses, bras tendus.", "Hausse les épaules vers les oreilles et tiens une seconde.", "Trapèzes.");
+
+// --- Épaules ---
+const OH0 = [-70, -178, 70, 178], OH1 = [-168, -174, 168, 174];
+add("ohp", "Développé militaire barre", "overhead press military barbell", "epaules", "barre", F.front(OH0, OH1, { props: ["hbar", "big"], vb: [0, -32, 120, 132] }), "=press", "Debout, barre à hauteur des clavicules, abdos et fessiers serrés.", "Pousse la barre au-dessus de la tête, bras tendus.", "Épaules, triceps, gainage.");
+add("seatedpress", "Développé épaules assis", "seated dumbbell shoulder press", "epaules", "halteres", F.fsit([-80, 180, 80, -180], [-165, -175, 165, 175], { props: ["wt"] }), "=press", "Assis, dos droit, haltères à hauteur d'épaules.", "Pousse les haltères au-dessus de la tête.", "Épaules, triceps.");
+add("arnold", "Développé Arnold", "arnold press", "epaules", "halteres", F.fsit([-15, 176, 15, -176], [-165, -175, 165, 175], { props: ["wt"] }), "=press", "Assis, haltères devant le menton, paumes vers toi.", "Pousse vers le haut en tournant les paumes vers l'avant.", "Épaules, triceps.");
+add("machinepress", "Presse épaules (machine)", "machine shoulder press", "epaules", "machine", F.sit([25, 172], [172, 178], { vb: [0, -24, 120, 124], links: [{ from: "h", to: [18, 10], w: 3 }] }), "hand", "Assis, dos contre le dossier, poignées à hauteur d'épaules.", "Pousse vers le haut jusqu'à avoir les bras presque tendus.", "Épaules, triceps.");
+add("landmine", "Développé landmine", "landmine press", "epaules", "barre", F.stand([15, 160], [130, 130], { t: 10, links: [{ from: "h", to: [112, 88], w: 2.6 }] }), "reach", "Debout, bout de la barre tenu devant l'épaule.", "Pousse la barre vers l'avant et vers le haut, bras tendu.", "Avant des épaules, haut des pectoraux, triceps.");
+add("frontraise", "Élévations frontales", "front raise dumbbell", "epaules", "halteres", F.stand([4, 4], [90, 90]), "arm", "Debout, haltères devant les cuisses, bras presque tendus.", "Monte les bras devant toi jusqu'à hauteur d'épaules.", "Avant des épaules.");
+add("latcable", "Élévation latérale à la poulie", "cable lateral raise", "epaules", "poulie", F.front(DOWN, [-6, -4, 88, 88], { props: [], scene: post(6, 82), links: [{ from: "h1", to: [6, 82] }] }), "hand", "Debout, de côté par rapport à la poulie basse, poignée dans la main la plus éloignée.", "Monte le bras sur le côté jusqu'à hauteur d'épaule.", "Côté des épaules.");
+add("latmachine", "Élévations latérales (machine)", "lateral raise machine", "epaules", "machine", F.fsit([-8, 40, 8, -40], [-88, -20, 88, 20], { scene: ln(60, 18, 60, 56, 16, LT) }), "arm", "Assis, bras contre les coussins, coudes pliés.", "Monte les coudes sur les côtés jusqu'à hauteur d'épaules.", "Côté des épaules.");
+add("uprightrow", "Tirage menton", "upright row", "epaules", "barre", F.front([3, 2, -3, -2], [-100, 72, 100, -72], { props: ["hbar"] }), "hand", "Debout, barre devant les cuisses, mains à largeur d'épaules.", "Tire la barre le long du corps jusqu'à la poitrine, coudes vers l'extérieur.", "Épaules, trapèzes.", { att: "Si ça pince dans l'épaule, écarte les mains, monte moins haut, ou choisis les élévations latérales." });
+add("facepull", "Face pull à la poulie", "face pull corde", "epaules", "poulie", F.stand([92, 92], [-80, 130], { props: [], scene: post(104, 26), ...cable(104, 26) }), "elbow", "Debout face à la poulie, corde à hauteur du visage, bras tendus.", "Tire la corde vers le visage en écartant les mains, coudes hauts.", "Arrière des épaules, milieu du dos.");
+add("reardelt", "Oiseau haltères (buste penché)", "rear delt fly reverse", "epaules", "halteres", F.bent([0, 0], [-62, -62]), "reach", "Buste penché, dos plat, haltères sous les épaules.", "Ouvre les bras sur les côtés jusqu'à hauteur du dos.", "Arrière des épaules, milieu du dos.", { ref: [0.95, 0.35] });
+add("reversepec", "Butterfly inversé (machine)", "reverse pec deck rear delt machine", "epaules", "machine", F.fsit([-30, 45, 30, -45], [-88, -100, 88, 100], {}), "spread", "Assis face au dossier, bras tendus devant toi, poignées en main.", "Ouvre les bras vers l'arrière en serrant les omoplates.", "Arrière des épaules, milieu du dos.");
+add("pushpress", "Push press", "push press", "epaules", "barre", FD([PO(0, [0, 0], [30, 168], ["a0", 55, 88]), PO(6, [28, -22], [30, 168], ["a0", 55, 88]), PO(0, [0, 0], [174, 178], ["a0", 55, 88])], ["wt", "big"], [0, -30, 120, 130]), "hand", "Debout, barre sur le haut des épaules.", "Plie un peu les genoux, puis pousse avec les jambes et les bras jusqu'à bras tendus.", "Épaules, triceps, jambes.");
+add("extrot", "Rotation externe élastique", "external rotation band coiffe des rotateurs", "epaules", "poulie", F.front([-3, 65, 3, -65], [-3, -75, 3, 75], { props: ["hbar0"] }), "spread", "Debout, coudes collés au corps et pliés à 90°, élastique entre les mains.", "Écarte les mains vers l'extérieur sans décoller les coudes.", "Rotateurs de l'épaule.");
+
+// --- Biceps ---
+const C0 = [3, 3], C1 = [3, 150];
+add("barcurl", "Curl barre", "barbell curl biceps", "biceps", "barre", F.stand(C0, C1, { props: ["wt", "big"] }), "=curl", "Debout, barre en main, paumes vers l'avant, coudes contre le corps.", "Monte la barre vers les épaules sans bouger les coudes.", "Biceps.");
+add("ezcurl", "Curl barre EZ", "ez bar curl", "biceps", "barre", F.stand(C0, C1), "=curl", "Debout, barre EZ en main, coudes contre le corps.", "Monte la barre vers les épaules sans bouger les coudes.", "Biceps, avant-bras.");
+add("hammer", "Curl marteau", "hammer curl", "biceps", "halteres", F.stand(C0, C1), "=curl", "Debout, haltères le long du corps, paumes face à face.", "Monte les haltères en gardant les paumes face à face.", "Biceps, brachial, avant-bras.");
+add("cablecurl", "Curl à la poulie basse", "cable curl", "biceps", "poulie", F.stand(C0, C1, low()), "=curl", "Debout face à la poulie basse, barre en main, coudes contre le corps.", "Monte la barre vers les épaules.", "Biceps.");
+add("ropehammer", "Curl marteau à la corde", "rope hammer curl cable", "biceps", "poulie", F.stand(C0, C1, low()), "=curl", "Debout face à la poulie basse, corde en main, paumes face à face.", "Monte les mains vers les épaules.", "Biceps, brachial, avant-bras.");
+add("reversecurl", "Curl inversé", "reverse curl pronation", "avantbras", "barre", F.stand(C0, C1), "=curl", "Debout, barre en main, paumes vers le sol.", "Monte la barre sans bouger les coudes.", "Avant-bras, brachial.");
+add("inclinecurl", "Curl incliné haltères", "incline dumbbell curl", "biceps", "halteres", F.sit([0, 0], [0, 145], { t: -38, props: ["wt"], x: 52 }), "elbow", "Assis sur un banc incliné, bras tendus vers le sol.", "Monte les haltères sans avancer les coudes.", "Biceps, surtout la longue portion.");
+add("preacher", "Curl au pupitre", "preacher curl larry scott", "biceps", "barre", F.sit([48, 50], [48, 168], { t: 14, back: false, props: ["wt"], scene: ln(56, 42, 74, 60, 5, IR) + ln(68, 58, 68, 90) }), "elbow", "Assis, bras posés sur le pupitre, presque tendus.", "Monte la charge vers les épaules sans décoller les bras.", "Biceps.", { att: "Ne laisse pas tomber la charge en bas : garde un tout petit pli au coude." });
+add("machinecurl", "Curl biceps (machine)", "machine biceps curl", "biceps", "machine", F.sit([60, 62], [60, 178], { t: 8, back: false, scene: ln(56, 48, 78, 60, 5, IR) + ln(70, 58, 70, 90) }), "elbow", "Assis, bras sur l'appui, poignées en main.", "Plie les coudes pour amener les poignées vers toi.", "Biceps.");
+add("concentration", "Curl concentré", "concentration curl", "biceps", "halteres", F.sit([12, 10], [12, 150], { t: 38, back: false, props: ["wt"] }), "elbow", "Assis, buste penché, coude calé contre l'intérieur de la cuisse.", "Monte l'haltère vers l'épaule.", "Biceps.");
+add("spider", "Curl araignée", "spider curl", "biceps", "halteres", FD([PO(48, [-25, -30], [0, 0], ["p", 42, 49]), PO(48, [-25, -30], [0, 140], ["p", 42, 49])], ["wt"], WIDE, { scene: pad(42, 49, 48, 34, 9.5) }), "elbow", "Poitrine contre un banc incliné, bras tendus vers le sol.", "Monte les haltères sans bouger les coudes.", "Biceps.");
+add("highcurl", "Curl poulies hautes", "high cable curl", "biceps", "poulie", F.front([-92, -92, 92, 92], [-92, -205, 92, 205], CROSS(8)), "elbow", "Debout entre deux poulies à hauteur d'épaules, bras ouverts.", "Plie les coudes pour amener les mains vers la tête.", "Biceps.");
+
+// --- Triceps ---
+const TD0 = [4, 105], TD1 = [4, 6];
+add("pushdown", "Extension triceps à la poulie", "triceps pushdown barre", "triceps", "poulie", F.stand(TD0, TD1, top({ t: 8 })), "elbow", "Debout face à la poulie haute, coudes collés au corps, avant-bras à l'horizontale.", "Pousse la barre vers le bas jusqu'à avoir les bras tendus.", "Triceps.", { why: "tri", err: ["Écarter ou avancer les coudes", "Se pencher sur la barre pour pousser avec le corps", "Remonter trop vite"] });
+add("ropepush", "Extension triceps à la corde", "rope pushdown triceps", "triceps", "poulie", F.stand(TD0, TD1, top({ t: 8 })), "elbow", "Debout face à la poulie haute, corde en main, coudes collés au corps.", "Pousse vers le bas et écarte la corde en fin de mouvement.", "Triceps.", { why: "tri" });
+add("onearmpush", "Extension triceps un bras", "single arm triceps pushdown", "triceps", "poulie", F.stand(TD0, TD1, top({ t: 4 })), "elbow", "Debout, poignée dans une main, coude collé au corps.", "Tends le bras vers le bas.", "Triceps.", { why: "tri" });
+const OHT = [[158, -40, 160, -36], [172, -186, 174, -184]];
+add("ohcable", "Extension triceps au-dessus de la tête (poulie)", "overhead cable triceps extension", "triceps", "poulie", F.stand(...OHT, { t: 14, props: [], scene: post(14, 20), links: [{ from: "h", to: [14, 20] }], vb: TALL }), "elbow", "Dos à la poulie, corde derrière la tête, coudes vers le haut.", "Tends les bras vers le haut sans bouger les coudes.", "Triceps, surtout la longue portion.", { why: "tri" });
+add("skull", "Barre au front (skull crusher)", "skullcrusher lying triceps extension", "triceps", "barre", F.lie([184, 184], [190, 285], { x: 72 }), "elbow", "Allongé sur le banc, barre au-dessus des épaules, bras tendus.", "Plie les coudes pour descendre la barre vers le front, bras immobiles.", "Triceps.", { ecc: 1, att: "Descends lentement : la barre arrive près du visage." });
+add("kickback", "Kickback triceps", "triceps kickback", "triceps", "halteres", F.bent([-82, 5], [-82, -82]), "elbow", "Buste penché, bras collé au corps, coude plié à 90°.", "Tends le bras vers l'arrière et tiens une seconde.", "Triceps.");
+add("closebench", "Développé couché prise serrée", "close grip bench press", "triceps", "barre", F.lie(UP, [68, 180], { props: ["wt", "big"] }), "reach", "Allongé sur le banc, mains à largeur d'épaules, bras tendus.", "Descends la barre vers le bas de la poitrine, coudes près du corps.", "Triceps, pectoraux.", { ecc: 1, why: "bench", att: BENCH_ATT });
+add("pardips", "Dips aux barres parallèles", "parallel bar dips chest", "triceps", "corps", FD([PO(6, [10, -50], [-2, -2], ["w0", 55, 44], { ft: [30, 30] }), PO(22, [15, -55], [-62, 25], ["w0", 55, 44], { ft: [30, 30] })], [], [0, -30, 120, 130], { scene: ln(38, 46, 84, 46, 3.4, IR) + ln(80, 46, 80, 90) }), "elbow", "Sur les barres, bras tendus, épaules basses.", "Descends en pliant les coudes à environ 90°.", "Triceps, pectoraux, avant des épaules.", { ecc: 1, att: "Ne descends pas plus bas si tu sens un étirement douloureux à l'avant de l'épaule." });
+add("dipmachine", "Dips (machine)", "seated dip machine triceps", "triceps", "machine", F.sit([-45, 45], [-4, 4], { t: 0, links: [{ from: "h", to: [14, 60], w: 3 }] }), "elbow", "Assis, dos contre le dossier, poignées en main, coudes pliés.", "Pousse vers le bas jusqu'à avoir les bras tendus.", "Triceps, pectoraux.");
+
+// --- Avant-bras ---
+const WR = (o) => FD([{ ...PO(30, SIT, [40, 88], ["p", 40, 66]), wa: o ? 45 : -45 }, { ...PO(30, SIT, [40, 96], ["p", 40, 66]), wa: o ? -40 : 50 }], ["wt"], WIDE, { scene: seat(40) });
+const WNOTE = "Le mouvement est tout petit : approche le téléphone. Mon comptage est approximatif sur cet exercice.";
+add("wristcurl", "Flexion des poignets", "wrist curl avant-bras", "avantbras", "halteres", WR(0), "wristA", "Assis, avant-bras posés sur les cuisses, paumes vers le haut.", "Enroule les poignets vers le haut.", "Fléchisseurs de l'avant-bras.", { ref: [140, 178], att: WNOTE });
+add("revwrist", "Extension des poignets", "reverse wrist curl", "avantbras", "halteres", WR(1), "wristA", "Assis, avant-bras posés sur les cuisses, paumes vers le sol.", "Relève le dos des mains vers le haut.", "Extenseurs de l'avant-bras.", { ref: [140, 178], att: WNOTE });
+add("farmer", "Marche du fermier (sur place)", "farmer walk carry grip", "avantbras", "halteres", FD([PO(0, FL, DOWN, ["p", 60, 46], { hw: 6, sw: 9 })], ["wt"], WIDE), "arm", "Debout, une charge lourde dans chaque main, épaules basses.", "Marche sur place à petits pas, en restant dans l'image.", "Avant-bras, trapèzes, gainage.", { hold: 25 });
+add("deadhang", "Suspension à la barre", "dead hang grip", "avantbras", "corps", FD([PO(0, [-3, -3, 3, 3], [-172, -174, 172, 174], ["w0", 46, 4], { hw: 5, sw: 9 })], ["bar"], [0, -14, 120, 124], { floor: false }), "arm", "Suspends-toi à la barre, mains à largeur d'épaules.", "Reste suspendu, épaules actives.", "Avant-bras, grand dorsal.", { hold: 35 });
+
+// --- Quadriceps ---
+const SQP = "Mets-toi de profil, en entier dans l'image, à 2-3 m. Les montants du rack ne doivent pas cacher tes jambes.", SQF = "Descends jusqu'à avoir les cuisses au moins parallèles au sol, talons au sol.", RACK_ATT = "Règle les sécurités du rack juste sous ta position la plus basse.";
+add("backsquat", "Squat barre", "barbell back squat", "quadri", "barre", SQ([-25, 150], [-60, 115], { load: "neck" }), "=squat", "Debout, barre posée sur le haut du dos, pieds à largeur d'épaules.", SQF, "Quadriceps, fessiers, gainage.", { ecc: 1, place: SQP, att: RACK_ATT });
+add("frontsquat", "Squat avant barre", "front squat", "quadri", "barre", SQ([75, 215], [78, 215], { props: ["wt", "big"] }), "=squat", "Debout, barre sur l'avant des épaules, coudes hauts.", SQF + " Garde les coudes hauts.", "Quadriceps, gainage.", { ecc: 1, place: SQP, att: RACK_ATT });
+add("smithsquat", "Squat Smith machine", "smith machine squat guidé", "quadri", "machine", SQ([-25, 150], [-60, 115], { load: "neck", scene: ln(56, -10, 56, 90) }), "=squat", "Debout sous la barre guidée, pieds légèrement devant toi.", SQF, "Quadriceps, fessiers.", { ecc: 1, place: SQP, only: ["_depth", "_lockout", "_tempo"] });
+add("dbsquat", "Squat haltères", "dumbbell squat", "quadri", "halteres", SQ([0, 0], [0, 0], { props: ["wt"] }), "=squat", "Debout, un haltère dans chaque main, bras le long du corps.", SQF, "Quadriceps, fessiers.", { ecc: 1 });
+add("boxsquat", "Squat sur box", "box squat", "quadri", "barre", SQ([-25, 150], [-60, 115], { load: "neck", scene: box(12, 74, 26) }), "=squat", "Debout devant une box ou un banc, barre sur le haut du dos.", "Descends en arrière jusqu'à toucher la box, sans t'y laisser tomber.", "Fessiers, quadriceps.", { ecc: 1, place: SQP, only: ["_depth", "_heels", "_lockout", "_tempo"] });
+add("jumpsquat", "Squat sauté", "jump squat", "cardio", "corps", { ...FIG.DEF.squat }, "knee", "Debout, pieds à largeur d'épaules.", "Descends en squat puis saute.", "Quadriceps, fessiers, mollets.", { ecc: 1, fin: "Amortis en pliant les genoux et enchaîne." });
+add("legpress", "Presse à cuisses", "leg press", "quadri", "machine", FD([PO(-42, [122, 122], [30, 60], ["p", 42, 70], { ft: [212, 212] }), PO(-42, [162, 74], [30, 60], ["p", 42, 70], { ft: [212, 212] })], [], WIDE, { plate: 1, scene: pad(42, 70, -42, 34) + ln(60, 84, 112, 44, 3) }), "knee", "Assis, dos et bassin plaqués contre le dossier, pieds à largeur d'épaules, jambes presque tendues.", "Descends la charge en pliant les genoux à environ 90°, bassin collé.", "Quadriceps, fessiers.", { ecc: 1, why: "bas", fin: "Pousse avec tout le pied, sans verrouiller brusquement les genoux.", err: ["Bassin qui décolle en bas", "Genoux qui rentrent vers l'intérieur", "Verrouiller les genoux d'un coup"] });
+add("hacksquat", "Hack squat (machine)", "hack squat machine", "quadri", "machine", FD([PO(-28, [28, 28], [-10, 150], ["a0", 82, 84], { ft: [70, 70] }), PO(-28, [98, -8], [-10, 150], ["a0", 82, 84], { ft: [70, 70] })], [], WIDE, { scene: ln(14, 14, 58, 90, 4, IR) + ln(74, 90, 98, 86, 4, IR) }), "knee", "Dos contre le chariot, épaules sous les appuis, jambes presque tendues.", "Descends jusqu'à avoir les cuisses parallèles à la plateforme.", "Quadriceps, fessiers.", { ecc: 1, why: "bas" });
+add("legext", "Leg extension", "leg extension quadriceps machine", "quadri", "machine", F.sit([-2, 5], [-2, 5], { l: [90, -8], l1: [90, 84], load: "an", x1: { ft: [172, 172] } }), "knee", "Assis, dos contre le dossier, boudin sur le bas des tibias.", "Tends les jambes et serre les cuisses une seconde.", "Quadriceps.", { why: "bas", err: ["Donner un coup pour lancer la charge", "Décoller les fesses du siège", "Laisser retomber la charge"] });
+add("bulgarian", "Squat bulgare", "bulgarian split squat", "quadri", "halteres", FD([PO(4, [12, 0, -22, -72], [0, 0], ["a0", 66, 88], { ft: [90, 0] }), PO(10, [80, -4, -12, -92], [0, 0], ["a0", 66, 88], { ft: [90, 0] })], ["wt"], WIDE, { scene: box(6, 72, 24) }), "=lunge", "Pied arrière posé sur un banc, pied avant loin devant.", "Descends jusqu'à avoir le genou avant plié à environ 90°.", "Quadriceps, fessiers.", { ecc: 1, only: ["_depth", "_tempo"] });
+add("dblunge", "Fente avant haltères", "dumbbell lunge", "quadri", "halteres", LUNGE([0, 0, 4, 4], {}), "=lunge", "Debout, un haltère dans chaque main.", "Fais un grand pas en avant et descends, genou avant vers 90°.", "Quadriceps, fessiers.", { ecc: 1 });
+add("barlunge", "Fente avant barre", "barbell lunge", "quadri", "barre", LUNGE([-25, 150], { props: [], load: "neck" }), "=lunge", "Debout, barre sur le haut du dos.", "Fais un grand pas en avant et descends, genou avant vers 90°.", "Quadriceps, fessiers.", { ecc: 1 });
+add("stepup", "Montée sur banc (step-up)", "step up box", "quadri", "halteres", FD([PO(16, [82, -6, -12, -12], [0, 0], ["a0", 70, 70]), PO(0, [0, 0, 12, -30], [0, 0], ["a0", 70, 70])], ["wt"], [0, -26, 120, 126], { scene: box(56, 73, 34) }), "knee", "Un pied entièrement posé sur le banc, l'autre au sol.", "Pousse sur le pied du haut pour monter jusqu'à avoir la jambe tendue.", "Quadriceps, fessiers.");
+add("pistol", "Squat sur une jambe", "pistol squat single leg", "quadri", "corps", FD([PO(0, [0, 0, 30, 25], [70, 70], ["a0", 55, 88]), PO(42, [92, -28, 84, 86], [88, 88], ["a0", 55, 88], { ft: [90, 170] })], [], WIDE), "knee", "Debout sur la jambe côté caméra, l'autre tendue devant toi.", "Descends lentement, talon au sol.", "Quadriceps, fessiers, équilibre.", { ecc: 1 });
+add("sissy", "Sissy squat", "sissy squat", "quadri", "corps", FD([PO(0, [0, 0], [40, 80], ["t0", 66, 88]), PO(-32, [32, -52], [40, 80], ["t0", 66, 88], { ft: [40, 40] })], [], WIDE, { scene: ln(82, 40, 82, 90, 3) }), "knee", "Debout, une main sur un appui.", "Avance les genoux et penche le corps en arrière, hanches tendues.", "Quadriceps.", { ecc: 1, att: "Exercice exigeant pour les genoux : évite-le si tu as mal, et commence avec une petite amplitude." });
+add("wallsit", "Chaise contre le mur", "wall sit", "quadri", "corps", FD([PO(0, [90, 0], [10, 60], ["p", 44, 66])], [], WIDE, { scene: box(26, 6, 9) }), "knee", "Dos plaqué au mur, cuisses parallèles au sol, genoux à 90°.", "Garde les cuisses à l'horizontale.", "Quadriceps, fessiers.", { hold: 28 });
+
+// --- Fessiers et ischio-jambiers ---
+add("hipthrust", "Hip thrust barre", "barbell hip thrust fessiers glutes", "fessiers", "barre", THRUST({ load: "hip" }), "=bridge", "Haut du dos contre un banc, barre sur le pli des hanches, pieds à plat.", "Monte les hanches jusqu'à l'alignement épaules, hanches, genoux.", "Fessiers, ischio-jambiers.", { place: "Mets-toi de profil, à 2-3 m, téléphone à hauteur du banc. Je dois voir ton corps en entier." });
+add("thrustmachine", "Hip thrust (machine)", "hip thrust machine glute drive", "fessiers", "machine", THRUST({ load: "hip", links: [{ from: "p", to: [108, 60], w: 3 }] }), "=bridge", "Dos contre le dossier, coussin sur les hanches, pieds à plat.", "Monte les hanches jusqu'à l'alignement épaules, hanches, genoux.", "Fessiers, ischio-jambiers.");
+add("slbridge", "Pont fessier sur une jambe", "single leg glute bridge", "fessiers", "corps", FD([PO(-88, [135, 37, 118, 118], [90, 90, 90, 90], ["a0", 80, 86], { ft: [90, 200] }), PO(-115, [115, 5, 115, 115], [90, 90, 90, 90], ["a0", 80, 86], { ht: 25, ft: [90, 200] })], [], WIDE), "=bridge", "Allongé, un pied au sol côté caméra, l'autre jambe tendue.", "Monte les hanches en gardant le bassin droit.", "Fessiers, ischio-jambiers.");
+add("lyingcurl", "Leg curl allongé", "lying leg curl ischios", "fessiers", "machine", FD([PO(90, [-90, -88], [10, 60], ["p", 52, 60], { ft: [-88, -88] }), PO(90, [-90, -192], [10, 60], ["p", 52, 60], { ft: [-192, -192] })], [], WIDE, { load: "an", scene: ln(52, 70, 52, 90) + ln(24, 69, 88, 69, 5, IR) }), "knee", "Allongé sur le ventre, boudin au-dessus des talons, jambes tendues.", "Plie les genoux pour amener les talons vers les fesses.", "Ischio-jambiers.", { why: "bas" });
+add("seatedcurl", "Leg curl assis", "seated leg curl ischios", "fessiers", "machine", F.sit([-2, 5], [-2, 5], { l: [92, 82], l1: [92, -14], load: "an", x0: { ft: [170, 170] }, x1: { ft: [76, 76] } }), "knee", "Assis, dos contre le dossier, jambes presque tendues sur le boudin.", "Plie les genoux pour ramener les talons sous le siège.", "Ischio-jambiers.", { why: "bas" });
+add("standcurl", "Leg curl debout", "standing leg curl", "fessiers", "machine", FD([PO(10, [0, 0, 4, 4], [55, 80], ["a1", 55, 88]), PO(10, [0, -100, 4, 4], [55, 80], ["a1", 55, 88], { ft: [-10, 90] })], [], WIDE, { load: "an", scene: ln(82, 34, 82, 90, 3) }), "knee", "Debout, la jambe qui travaille côté caméra, boudin au-dessus du talon.", "Plie le genou pour monter le talon vers la fesse.", "Ischio-jambiers.", { why: "bas" });
+add("nordic", "Nordic curl", "nordic hamstring curl", "fessiers", "corps", FD([PO(0, [0, -90], chestA(0), ["p", 42, 66], { ft: [-90, -90] }), PO(48, [-48, -90], chestA(48), ["p", 58.3, 73.3], { ft: [-90, -90] })], [], WIDE, { scene: ln(10, 80, 24, 80, 4, IR) }), "knee", "À genoux, chevilles bloquées, corps droit des genoux aux épaules.", "Descends vers l'avant le plus lentement possible.", "Ischio-jambiers.", { ecc: 1, fin: "Rattrape-toi avec les mains et remonte." });
+add("dbrdl", "Soulevé de terre roumain haltères", "dumbbell romanian deadlift rdl", "fessiers", "halteres", HINGE({ props: ["wt"] }), "=rdl", "Debout, haltères devant les cuisses, genoux à peine pliés.", "Pousse les hanches en arrière et descends les haltères le long des jambes.", "Ischio-jambiers, fessiers, lombaires.", { ecc: 1, att: BACK_ATT });
+add("goodmorning", "Good morning", "good morning barbell", "fessiers", "barre", HINGE({ props: [], load: "neck", a: [-25, 150], a1: [-100, 75] }), "=rdl", "Debout, barre sur le haut du dos, genoux à peine pliés.", "Pousse les hanches en arrière et incline le buste, dos plat.", "Ischio-jambiers, lombaires, fessiers.", { ecc: 1, att: BACK_ATT + " Va très léger au début." });
+add("slrdl", "Soulevé de terre une jambe", "single leg romanian deadlift", "fessiers", "halteres", FD([PO(0, [0, 0, 2, 0], [0, 0], ["a0", 60, 88]), PO(76, [6, 0, -72, -72], [0, 0], ["a0", 60, 88], { ft: [90, 10] })], ["wt"], [-8, -14, 124, 114]), "hip", "Debout sur la jambe côté caméra, haltère en main.", "Incline le buste en levant l'autre jambe derrière toi.", "Ischio-jambiers, fessiers, équilibre.", { ecc: 1 });
+add("pullthrough", "Pull-through à la poulie", "cable pull through", "fessiers", "poulie", HINGE({ props: [], a: [0, 0], a1: [-45, -45], scene: post(10, 80), links: [{ from: "h", to: [10, 80] }] }), "hip", "Dos à la poulie basse, corde entre les jambes, debout.", "Pousse les hanches en arrière en laissant passer la corde entre les jambes.", "Fessiers, ischio-jambiers.", { ecc: 1 });
+add("kbswing", "Kettlebell swing", "kettlebell swing russian", "fessiers", "halteres", FD([PO(0, [0, 0], [20, 20], ["a0", 60, 88]), PO(62, [36, -12], [-40, -40], ["a0", 60, 88]), PO(0, [0, 0], [88, 88], ["a0", 60, 88])], ["wt"], WIDE), "hip", "Debout, kettlebell tenu à deux mains.", "Pousse les hanches en arrière, puis tends-les d'un coup pour lancer le kettlebell à hauteur d'épaules.", "Fessiers, ischio-jambiers, cardio.", { ecc: 1, eff: 1, fin: "Laisse redescendre entre les jambes et enchaîne.", att: BACK_ATT });
+add("cablekick", "Kickback fessier à la poulie", "cable glute kickback", "fessiers", "poulie", FD([PO(14, [4, 4, 6, -2], [60, 80], ["a1", 52, 88]), PO(20, [-48, -50, 6, -2], [60, 80], ["a1", 52, 88], { ft: [30, 90] })], [], WIDE, { scene: post(98, 82), links: [{ from: "a", to: [98, 82] }] }), "thighV", "Debout face à la poulie basse, sangle à la cheville côté caméra.", "Pousse la jambe vers l'arrière sans cambrer le dos.", "Fessiers.");
+add("donkey", "Kickback au sol (quatre pattes)", "donkey kick", "fessiers", "corps", FD([PO(80, [0, -88, 0, -88], [0, 0, 0, 0], ["p", 40, 64], { ft: [-90, -90] }), PO(80, [-82, -178, 0, -88], [0, 0, 0, 0], ["p", 40, 64], { ft: [-120, -90] })], [], [-8, -14, 124, 114]), "thighV", "À quatre pattes, mains sous les épaules, genoux sous les hanches.", "Monte la jambe côté caméra, genou plié, jusqu'à l'alignement avec le dos.", "Fessiers.");
+add("abductor", "Abducteurs (machine)", "hip abductor machine", "fessiers", "machine", F.fsit([-20, 20, 20, -20], [-20, 20, 20, -20], { l: [-22, 0, 22, 0], l1: [-68, -14, 68, 14] }), "knees", "Assis, genoux serrés contre les coussins.", "Écarte les genoux le plus loin possible, sans élan.", "Moyen fessier.");
+add("adductor", "Adducteurs (machine)", "hip adductor machine", "fessiers", "machine", F.fsit([-20, 20, 20, -20], [-20, 20, 20, -20], { l: [-68, -14, 68, 14], l1: [-22, 0, 22, 0] }), "knees", "Assis, genoux écartés contre les coussins.", "Serre les genoux l'un vers l'autre.", "Adducteurs.");
+add("cableabd", "Abduction de hanche à la poulie", "cable hip abduction", "fessiers", "poulie", F.front(DOWN, DOWN, { props: [], l1: [-4, -4, 38, 38], scene: post(6, 82), links: [{ from: "a1", to: [6, 82] }], vb: WIDE }), "feet", "Debout, de côté par rapport à la poulie, sangle à la cheville la plus éloignée.", "Écarte la jambe sur le côté, buste droit.", "Moyen fessier.");
+add("revhyper", "Hyperextension inversée", "reverse hyperextension", "fessiers", "machine", FD([PO(90, [-8, -8], [10, 60], ["p", 46, 44], { ft: [60, 60] }), PO(90, [-86, -86], [10, 60], ["p", 46, 44], { ft: [-60, -60] })], [], [-8, -14, 124, 114], { scene: ln(64, 54, 64, 90) + ln(46, 53, 88, 53, 5, IR) }), "thighV", "Buste à plat ventre sur l'appui, jambes dans le vide.", "Monte les jambes jusqu'à l'alignement du corps.", "Fessiers, ischio-jambiers, lombaires.");
+
+// --- Mollets ---
+const CALF = (o = {}) => FD([PO(0, [0, 0], o.a || [0, 0], ["t0", 66, o.y || 88]), PO(0, [0, 0], o.a || [0, 0], ["t0", 66, o.y || 88], { ft: [48, 48] })], o.props || [], o.vb || WIDE, o);
+add("calfmachine", "Mollets debout (machine)", "standing calf raise machine", "mollets", "machine", CALF({ a: [40, 165], y: 82, vb: [0, -24, 120, 124], load: "neck", scene: box(58, 84, 26) }), "=calf", "Debout, avant du pied sur la marche, épaules sous les appuis.", "Monte le plus haut possible sur la pointe des pieds et tiens une seconde.", "Mollets.");
+add("dbcalf", "Mollets debout haltères", "dumbbell calf raise", "mollets", "halteres", CALF({ props: ["wt"] }), "=calf", "Debout, un haltère dans chaque main.", "Monte le plus haut possible sur la pointe des pieds.", "Mollets.");
+add("seatedcalf", "Mollets assis (machine)", "seated calf raise soléaire", "mollets", "machine", FD([PO(0, [90, 0], [20, 60], ["t0", 72, 88]), PO(0, [98, 0], [20, 60], ["t0", 72, 88], { ft: [50, 50] })], [], WIDE, { load: "k", scene: seat(42) }), "heel", "Assis, avant du pied sur l'appui, coussin sur les cuisses.", "Monte les talons le plus haut possible.", "Mollets, surtout le soléaire.");
+add("presscalf", "Mollets à la presse", "leg press calf raise", "mollets", "machine", FD([PO(-42, [120, 118], [30, 60], ["p", 42, 70], { ft: [222, 222] }), PO(-42, [120, 118], [30, 60], ["p", 42, 70], { ft: [165, 165] })], [], WIDE, { plate: 1, scene: pad(42, 70, -42, 34) + ln(60, 84, 112, 44, 3) }), "heel", "Assis à la presse, jambes presque tendues, avant du pied sur le bas de la plateforme.", "Pousse avec la pointe des pieds.", "Mollets.");
+
+// --- Abdos ---
+const LEGB = [135, 37, 143, 45];
+add("situp", "Relevé de buste (sit-up)", "sit up", "abdos", "corps", FD([PO(-88, LEGB, chestA(-88), ["a0", 82, 86]), PO(-12, LEGB, chestA(-12), ["a0", 82, 86])], [], WIDE), "trunk", "Allongé, genoux pliés, bras croisés sur la poitrine.", "Relève tout le buste vers les cuisses.", "Abdominaux, fléchisseurs de hanche.", { att: "Ça charge plus le bas du dos qu'un crunch. Si ton dos te gêne, préfère le crunch." });
+add("cablecrunch", "Crunch à la poulie", "cable crunch kneeling", "abdos", "poulie", FD([PO(8, [0, -90], headA(8), ["p", 40, 66], { ft: [-90, -90] }), PO(78, [6, -90], headA(78), ["p", 38, 66], { ft: [-90, -90] })], [], [0, -20, 120, 120], { scene: post(88, -10), links: [{ from: "h", to: [88, -10] }] }), "hip", "À genoux face à la poulie haute, corde près de la tête.", "Enroule le buste vers les cuisses sans tirer avec les bras.", "Abdominaux.");
+add("crunchmachine", "Crunch (machine)", "ab crunch machine", "abdos", "machine", F.sit(headA(-8), headA(42), { t: -8, t1: 42 }), "hip", "Assis, poignées près de la tête, dos contre le dossier.", "Enroule le buste vers l'avant.", "Abdominaux.");
+add("revcrunch", "Crunch inversé", "reverse crunch", "abdos", "corps", F.floor(-90, [172, 85], [90, 90, 90, 90], -108, [222, 130], [90, 90, 90, 90], { y1: 80 }), "hip", "Allongé, genoux pliés au-dessus des hanches.", "Ramène les genoux vers la poitrine en décollant un peu le bassin.", "Abdominaux.");
+add("legraise", "Relevé de jambes au sol", "lying leg raise", "abdos", "corps", F.floor(-90, [94, 94], [90, 90, 90, 90], -90, [176, 176], [90, 90, 90, 90]), "hip", "Allongé, jambes tendues près du sol, bas du dos plaqué.", "Monte les jambes tendues jusqu'à la verticale.", "Abdominaux, fléchisseurs de hanche.");
+add("hangknee", "Relevé de genoux suspendu", "hanging knee raise captain chair", "abdos", "corps", F.hang([0, 0], [105, 5]), "hip", "Suspendu à la barre, corps immobile.", "Monte les genoux vers la poitrine sans te balancer.", "Abdominaux, fléchisseurs de hanche.");
+add("hangleg", "Relevé de jambes suspendu", "hanging leg raise", "abdos", "corps", F.hang([0, 0], [92, 92]), "hip", "Suspendu à la barre, jambes tendues.", "Monte les jambes tendues jusqu'à l'horizontale.", "Abdominaux, fléchisseurs de hanche.");
+add("toesbar", "Pointes de pieds à la barre", "toes to bar", "abdos", "corps", F.hang([0, 0], [150, 158], { t1: -20 }), "hip", "Suspendu à la barre, jambes tendues.", "Monte les pieds jusqu'à toucher la barre.", "Abdominaux, grand dorsal.");
+add("abwheel", "Roue abdominale", "ab wheel rollout", "abdos", "corps", FD([PO(70, [0, -90], [0, 0, 2, 2], ["p", 30, 66], { ft: [-90, -90] }), PO(88, [-45, -90], [62, 62, 64, 64], ["p", 45.5, 72.4], { ft: [-90, -90] })], ["wt"], WIDE), "arm", "À genoux, mains sur la roue sous les épaules, dos rond et gainé.", "Fais rouler vers l'avant aussi loin que tu peux sans creuser le dos.", "Abdominaux, grand dorsal.", { ecc: 1, fin: "Ramène la roue vers toi.", att: "Arrête-toi avant que le bas du dos se creuse." });
+add("vup", "V-up", "v up jackknife", "abdos", "corps", F.floor(-90, [92, 92], [268, 268, 268, 268], -42, [132, 132], [100, 100, 100, 100]), "hip", "Allongé, bras tendus derrière la tête, jambes tendues.", "Relève en même temps le buste et les jambes, mains vers les pieds.", "Abdominaux.");
+add("bicycle", "Crunch vélo", "bicycle crunch obliques", "abdos", "corps", FD([PO(-70, [100, 92, 165, 60], headA(-70), ["p", 58, 84]), PO(-62, [165, 60, 100, 92], headA(-62), ["p", 58, 84])], [], WIDE), "hip", "Allongé, mains près de la tête, épaules décollées, une jambe tendue.", "Amène un genou vers le coude opposé, puis change de côté. Un aller-retour compte une fois.", "Abdominaux, obliques.");
+add("deadbug", "Dead bug", "dead bug gainage", "abdos", "corps", FD([PO(-90, [178, 90, 178, 90], [180, 180, 180, 180], ["p", 60, 84]), PO(-90, [98, 98, 178, 90], [180, 180, 265, 265], ["p", 60, 84], { ft: [188, 90] })], [], WIDE), "hip", "Allongé, bras vers le plafond, genoux pliés au-dessus des hanches.", "Tends une jambe et le bras opposé près du sol, bas du dos plaqué.", "Abdominaux profonds.");
+add("russtwist", "Russian twist", "russian twist obliques", "abdos", "halteres", F.fsit([-50, 0, -60, -80], [60, 80, 50, 0], { props: [] }), "twist", "Assis, buste légèrement en arrière, mains jointes d'un côté.", "Tourne le buste pour amener les mains de l'autre côté. Un aller-retour compte une fois.", "Obliques.");
+add("sidebend", "Flexion latérale haltère", "side bend obliques", "abdos", "halteres", F.front(DOWN, DOWN, { t1: 26 }), "bend", "Debout, un haltère dans une main.", "Penche le buste du côté de l'haltère, sans tourner.", "Obliques.", { vb: WIDE });
+add("woodchop", "Bûcheron à la poulie", "cable wood chop", "abdos", "poulie", F.front([128, 128, 150, 150], [-22, -22, -52, -52], { props: [], scene: post(110, -18), links: [{ from: "h1", to: [110, -18] }] }), "hand", "Debout, de côté par rapport à la poulie haute, mains jointes sur la poignée.", "Tire en diagonale vers la hanche opposée en tournant le buste.", "Obliques, abdominaux.");
+add("hollow", "Hollow hold", "hollow body hold", "abdos", "corps", FD([PO(-72, [106, 106], [252, 252, 252, 252], ["p", 58, 84], { ft: [196, 196] })], [], [-14, -14, 134, 114]), "hip", "Allongé, bas du dos plaqué, épaules et jambes décollées du sol.", "Garde le bas du dos collé au sol.", "Abdominaux.", { hold: 25 });
+
+// --- Cardio et corps entier ---
+add("rower", "Rameur", "rowing machine erg", "cardio", "machine", FD([PO(18, [122, 30], [78, 80], ["a0", 86, 80], { ft: [130, 130] }), PO(-18, [92, 82], [-35, 88], ["a0", 86, 80], { ft: [170, 170] })], [], WIDE, { scene: ln(20, 88, 104, 88, 3.4, IR) + post(106, 50), links: [{ from: "h", to: [106, 50] }] }), "knee", "Assis, genoux pliés, bras tendus, dos droit.", "Pousse avec les jambes, ouvre le buste, puis tire la poignée vers le ventre.", "Jambes, dos, cardio.", { fin: "Reviens dans l'ordre inverse : bras, buste, jambes." });
+add("thruster", "Thruster", "thruster squat press", "cardio", "barre", FD([PO(0, [0, 0], [174, 178], ["a0", 55, 88]), PO(28, [80, -20], [50, 175], ["a0", 55, 88])], ["wt", "big"], [0, -30, 120, 130]), "knee", "Debout, barre au-dessus de la tête, bras tendus.", "Ramène la barre aux épaules et descends en squat.", "Jambes, épaules, cardio.", { ecc: 1, fin: "Remonte et pousse la barre au-dessus de la tête dans le même élan." });
+add("cleanpress", "Épaulé-développé", "clean and press power clean", "cardio", "barre", FD([PO(68, [72, -14], [0, 0], ["a0", 55, 88]), PO(0, [0, 0], [30, 168], ["a0", 55, 88]), PO(0, [0, 0], [174, 178], ["a0", 55, 88])], ["wt", "big"], [0, -30, 120, 130]), "hand", "Penché, dos plat, barre en main près du sol.", "Tire la barre jusqu'aux épaules, puis pousse-la au-dessus de la tête.", "Corps entier.", { att: "Mouvement technique : apprends-le léger, si possible avec un coach. " + BACK_ATT });
+// Exercices où la détection s'est trompée dans nos essais (corps allongé, caché par la machine, geste minuscule) : pas de note, placement plus souple.
+const ESSAI = ["pullover", "shrug", "shrugbar", "reardelt", "dipmachine", "nordic", "presscalf", "abwheel", "closebench", "wristcurl", "revwrist", "legext", "donkey", "flydb", "facepull", "legpress", "revhyper", "legraise", "seatedcurl", "hacksquat", "lyingcurl", "latclose", "inclpress", "skull", "bicycle", "rower"];
+for (const k of ESSAI) { const ex = EXERCISES[k], { drv, v0, v1 } = ex.refs; ex.howto.attention = [ex.howto.attention, "Comptage en test sur cet exercice : je peux rater ou ajouter des répétitions, et je ne note pas ta technique."].filter(Boolean).join(" "); Object.assign(ex, { essai: true, souple: true, rules: [], visMin: 0.3, ready: (m) => Math.abs(m[drv] - v0) < Math.abs(v1 - v0) * 0.8 }); }
+const vueOk = (ex, v) => v === ex.vue || ex.essai || (ex.souple && v === "3/4");
+
 // Liste des exercices
 $("exercise").innerHTML = Object.entries(EXERCISES).map(([k, ex]) => `<option value="${k}">${esc(ex.nom)} — vue ${esc(ex.vue)}${activeRules(ex).length ? "" : " (compteur seulement)"}</option>`).join("")
   + `<option value="free">Mode libre (squelette seulement)</option>`;
-const exSub = (ex) => ex ? `vue ${ex.vue} · ${activeRules(ex).length ? "technique jugée" : "compteur seulement"}` : "squelette seulement";
+const exSub = (ex) => ex ? `vue ${ex.vue} · ${ex.essai ? "comptage en test" : activeRules(ex).length ? "technique jugée" : "compteur seulement"}` : "squelette seulement";
 const shortName = (ex) => ex ? ex.nom.replace(/\s*\(.*\)/, "") : "Mode libre";
 function paintExCur() {
   const k = $("exercise").value, ex = EXERCISES[k], cur = $("exCur");
@@ -1983,23 +2294,36 @@ function paintExCur() {
   $("howBtn").style.visibility = ex ? "visible" : "hidden";
   $("exGrid").querySelectorAll(".exCard").forEach(c => { c.classList.toggle("sel", c.dataset.k === k); c.setAttribute("aria-pressed", c.dataset.k === k); });
 }
-const GROUPS = [["", "Tous"], ["jambes", "Jambes"], ["haut", "Haut du corps"], ["tronc", "Abdos et dos"], ["cardio", "Cardio"]];
-function setGroup(g) {
-  $("groups").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
-  $("exGrid").querySelectorAll(".exCard").forEach(c => { c.hidden = !!g && GROUP[c.dataset.k] !== g; });
+const flt = { m: "", e: "", q: "" };
+const exHay = {};                                                // texte cherché : nom français, noms anglais, muscles, matériel
+function applyFilter() {
+  const words = norm(flt.q).split(" ").filter(Boolean); let n = 0;
+  for (const c of $("exGrid").children) {
+    const k = c.dataset.k, [m, e] = TAGS[k] || ["", ""], show = (!flt.m || m === flt.m) && (!flt.e || e === flt.e) && words.every(w => exHay[k].includes(w.length > 3 ? w.replace(/s$/, "") : w));
+    c.hidden = !show; if (show) n++;
+  }
+  $("exCount").textContent = n ? `${n} exercice${n > 1 ? "s" : ""}` : "Aucun exercice trouvé. Essaie un autre mot, ou enlève un filtre.";
+}
+function chipRow(id, list, prop) {
+  $(id).innerHTML = list.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${!k}">${n}</button>`).join("");
+  $(id).querySelectorAll("button").forEach(b => b.onclick = () => { flt[prop] = b.dataset.v; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); applyFilter(); });
 }
 function buildExGrid() {
   const g = $("exGrid"); g.innerHTML = "";
-  $("groups").innerHTML = GROUPS.map(([k, n]) => `<button type="button" data-g="${k}" aria-pressed="${!k}">${n}</button>`).join("");
-  $("groups").querySelectorAll("button").forEach(b => b.onclick = () => setGroup(b.dataset.g));
-  for (const k of [...Object.keys(EXERCISES), "free"]) {
-    const ex = EXERCISES[k], b = document.createElement("button");
+  chipRow("groups", MUSCLES, "m"); chipRow("equips", EQUIPS, "e");
+  $("exSearch").addEventListener("input", (e) => { flt.q = e.target.value; applyFilter(); });
+  const paint = (c) => { if (!c.querySelector("svg")) c.prepend(FIG.card(c.dataset.k, c.querySelector("b").textContent)); };
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => { for (const x of es) if (x.isIntersecting) { paint(x.target); io.unobserve(x.target); } }, { rootMargin: "600px" }) : null;   // figures dessinées quand on s'en approche
+  const order = MUSCLES.map(m => m[0]), keys = Object.keys(EXERCISES).sort((a, b) => order.indexOf(TAGS[a][0]) - order.indexOf(TAGS[b][0]));
+  for (const k of [...keys, "free"]) {
+    const ex = EXERCISES[k], b = document.createElement("button"), [m, e, al] = TAGS[k] || ["", "", "libre"], lab = (L, v) => L.find(x => x[0] === v && v)?.[1] || "";
+    exHay[k] = norm([ex?.nom || "Mode libre", al, lab(MUSCLES, m), lab(EQUIPS, e), ex?.howto.muscles || ""].join(" "));
     b.type = "button"; b.className = "exCard"; b.dataset.k = k;
-    b.appendChild(FIG.card(k, ex ? ex.nom : "Mode libre"));
-    b.insertAdjacentHTML("beforeend", `<b>${esc(shortName(ex))}</b><small>${ex ? (activeRules(ex).length ? "Technique jugée" : "Je compte seulement") : "Squelette seulement"}</small>`);
+    b.innerHTML = `<b>${esc(shortName(ex))}</b><small>${ex ? (ex.essai ? "Comptage en test" : activeRules(ex).length ? "Technique jugée" : ex.type === "hold" ? "Chrono" : "Je compte seulement") : "Squelette seulement"}</small>`;
     b.onclick = () => { $("exercise").value = k; $("exercise").dispatchEvent(new Event("change")); scrollTo({ top: 0, behavior: "smooth" }); };
-    g.appendChild(b);
+    g.appendChild(b); if (io) io.observe(b); else paint(b);
   }
+  applyFilter();
 }
 function placeSvg(vue) {                                          // vu du dessus : le sens du regard montre « de profil » ou « de face »
   const rot = vue === "face" ? 180 : 90;
@@ -2104,7 +2428,7 @@ function setSub(text) { const el = $("sub"); el.textContent = text; el.style.dis
 function coachReply(text) { setSub("Coach : " + text); voice.say(text, { force: true, always: true }); }
 
 // --- v4 : arrêt sûr, arrêt automatique, réponses variées ---
-const APP_VERSION = "5.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
+const APP_VERSION = "5.1", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
 let stopArmedT = 0;
 function resetStopBtn() { clearTimeout(stopArmedT); stopArmedT = 0; const b = $("stopBtn"); setBtn("stopBtn", "stop", "Terminer"); b.classList.remove("armed"); }
 function requestStop(confirmFn = endSession) {            // 1er appui : on arme ; 2e appui dans les 2,5 s : on termine
@@ -2149,7 +2473,7 @@ function restartSession() {
 }
 
 // --- Commandes vocales (analyse du texte, sans IA) ---
-const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9? ]+/g, " ").replace(/\s+/g, " ").trim();
+function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9? ]+/g, " ").replace(/\s+/g, " ").trim(); }
 const BODY = /\b(dos|genou|genoux|epaule|epaules|hanche|hanches|jambe|jambes|bras|coude|coudes|pied|pieds|cheville|nuque|poignet|fesses|ventre|dos)\b/;
 function parseCommand(text) {
   const t = norm(text); if (!t) return null;
@@ -2176,13 +2500,13 @@ function placementReport(lm, aspect, ex, phase = "placement") {
   const R = (ok, text, cue, say) => ({ ok, text, cue: cue || text, say: say || cue || text });
   if (!ex) return R(false, "Je suis en mode libre : choisis un exercice pour que je vérifie ta position.", "Mode libre", "Choisis un exercice.");
   if (!lm) return R(false, "Je ne te vois pas. Mets-toi en entier dans l'image, avec plus de lumière si possible.", "Je ne te vois pas", "Je ne te vois pas. Recule un peu.");
-  const missing = [...new Set(needed(ex, lm).filter(i => !(lm[i].visibility >= VISIBILITY_MIN)).map(partName))];
+  const missing = [...new Set(needed(ex, lm).filter(i => !(lm[i].visibility >= (ex.visMin ?? VISIBILITY_MIN))).map(partName))];
   if (missing.length) return R(false, `Il me manque ${missing.join(", ")}. Recule ou recadre pour que tout le corps soit visible.`, `Je ne vois pas ${missing.join(" ni ")}`, `Je ne vois pas ${missing[0]}. Recule.`);
-  const need = needed(ex, lm), ys = need.map(i => lm[i].y), xs = need.map(i => lm[i].x), span = Math.max(...ys) - Math.min(...ys);
+  const need = needed(ex, lm), ys = need.map(i => lm[i].y), xs = need.map(i => lm[i].x), span = Math.max(Math.max(...ys) - Math.min(...ys), Math.max(...xs) - Math.min(...xs));   // allongé, le corps est large et pas haut
   if (span < 0.18) return R(false, "Tu es trop loin. Rapproche-toi ou rapproche le téléphone, entre deux et trois mètres.", "Rapproche-toi", "Tu es trop loin. Rapproche-toi.");
   if (Math.min(...ys) < 0.02 || Math.max(...ys) > 0.98 || Math.min(...xs) < 0.02 || Math.max(...xs) > 0.98) return R(false, "Tu es coupé par le bord de l'image. Recule un peu.", "Tu es coupé : recule", "Tu es coupé. Recule un peu.");
   const view = detectView(lm, aspect), de = ex.vue === "profil" ? "de profil" : "de face";
-  if (view !== ex.vue) return R(false, view === "3/4" ? `Tourne-toi encore un peu : il me faut une vue ${ex.vue}, je te vois de trois quarts.` : `Tourne-toi : il me faut une vue ${ex.vue}, et je te vois en vue ${view}.`, `Tourne-toi ${de}`, view === "3/4" ? `Encore un peu, ${de}.` : `Tourne-toi ${de}.`);
+  if (!vueOk(ex, view)) return R(false, view === "3/4" ? `Tourne-toi encore un peu : il me faut une vue ${ex.vue}, je te vois de trois quarts.` : `Tourne-toi : il me faut une vue ${ex.vue}, et je te vois en vue ${view}.`, `Tourne-toi ${de}`, view === "3/4" ? `Encore un peu, ${de}.` : `Tourne-toi ${de}.`);
   if (phase === "placement" && ex.ready && !ex.ready(ex.metrics(lm, aspect, bestSide(lm)))) return R(true, `Tu es bien cadré en vue ${view}. Mets-toi maintenant en position de départ, sans bouger, pour la calibration.`, "Bien cadré : position de départ", "Mets-toi en position de départ.");
   return R(true, `Oui, tu es bien placé : vue ${view}, et tout ton corps est visible.`, "Bien placé", "Tu es bien placé.");
 }
@@ -2698,6 +3022,8 @@ async function runTests() {
   check("Pieds cachés → dit ce qui manque", !rMiss.ok && /pieds/.test(rMiss.text), rMiss.text);
   const hid = goodLm.map((p, i) => i === 26 || i === 28 ? { ...p, visibility: 0.1 } : p);
   check("Profil : jambe arrière cachée → placement accepté", placementReport(hid, 1, SQ).ok, placementReport(hid, 1, SQ).text);
+  const lyLm = figLandmarks(FIG.DEF.hipthrust.poses[0]).map(p => ({ ...p, y: 0.5 + (p.y - 0.5) * 0.4 }));
+  check("Allongé : pas de « Rapproche-toi » à tort", placementReport(lyLm, 1, EXERCISES.hipthrust).cue !== "Rapproche-toi");
   const farLm = goodLm.map(p => ({ ...p, x: 0.5 + (p.x - 0.5) * 0.2, y: 0.5 + (p.y - 0.5) * 0.2 }));
   check("Trop loin → « trop loin »", /trop loin/.test(placementReport(farLm, 1, SQ).text), placementReport(farLm, 1, SQ).text);
   const cutLm = goodLm.map((p, i) => i === 27 || i === 28 ? { ...p, y: 0.995 } : p);
@@ -2774,9 +3100,29 @@ async function runTests() {
   const sel6 = $("exercise").value; $("exercise").value = "pushup"; $("exercise").dispatchEvent(new Event("change"));
   check("Changer d'exercice met à jour menu et détail", /pompe/i.test($("exCur").textContent) && !!$("howto").querySelector("svg.fig") && /Pompe/i.test($("howto").textContent));
   $("exercise").value = sel6; $("exercise").dispatchEvent(new Event("change"));
+  head("Lot 8 : exercices de salle");
+  check("Plus de 100 exercices de salle ajoutés", NEW_EX.length >= 100, NEW_EX.length);
+  const names8 = Object.values(EXERCISES).map(e => e.nom); check("Aucun nom en double", new Set(names8).size === names8.length);
+  check("Chaque exercice a un muscle, un matériel et une fiche", Object.keys(EXERCISES).every(k => MUSCLES.some(m => m[0] && m[0] === TAGS[k]?.[0]) && EQUIPS.some(m => m[0] && m[0] === TAGS[k]?.[1]) && EXERCISES[k].howto.etapes.length >= 2 && EXERCISES[k].howto.erreurs.length && EXERCISES[k].howto.muscles));
+  for (const k of NEW_EX) {                                      // la figure de chaque exercice « fait » 3 répétitions devant le vrai moteur
+    const ex = EXERCISES[k], poses = FIG.DEF[k].poses, lm0 = figLandmarks(poses[0]), m0 = ex.metrics(lm0, 1, "right"), okV = vueOk(ex, detectView(lm0, 1)), okR = ex.ready(m0);
+    if (ex.type === "hold") { check(`${k} : placement et chrono`, okV && okR && ex.inPosition(m0)); continue; }
+    const eng = new RepEngine(ex), n = poses.length; eng.calibrate(m0); let cnt = 0;
+    const own = ex.refs && (() => { const v = (p) => ex.metrics(figLandmarks(p), 1, "right")[ex.refs.drv]; return Math.abs(v(poses[0]) - ex.refs.v0) < 1e-6; })();
+    if (ex.refs && !own) { const R = ex.refs, M = (u) => ({ ...m0, [R.drv]: R.v0 + (R.v1 - R.v0) * u }); eng.calibrate(M(0)); for (let t = 0; t < 7500; t += 33) if (eng.update(M((1 - Math.cos(t / 2500 * 2 * Math.PI)) / 2), t).ev?.type === "rep") cnt++; if (eng.flush()) cnt++; check(`${k} : 3 répétitions comptées`, cnt === 3, cnt); continue; }
+    for (let t = 0; t <= n * 1250 * 3 + 300; t += 33) if (eng.update(ex.metrics(figLandmarks(FIG.frameAt(poses, t / 1000)), 1, "right"), t).ev?.type === "rep") cnt++;
+    if (eng.flush()) cnt++;
+    check(`${k} : placement accepté, 3 répétitions comptées`, okV && okR && cnt === 3, `vue ${detectView(lm0, 1)}, départ ${okR}, ${cnt}`);
+  }
+  { const b8 = EXERCISES.pushdown, M = (u) => ({ ...b8.metrics(figLandmarks(FIG.DEF.pushdown.poses[0]), 1, "right"), elbow: b8.refs.v0 + (b8.refs.v1 - b8.refs.v0) * u });
+    check("Extension triceps : amplitude complète = OK", all(simulateMetrics(b8, M(0), M(1)), "pushdown_amp", "ok")); check("Extension triceps : 65 % = erreur", all(simulateMetrics(b8, M(0), M(0.65)), "pushdown_amp", "bad")); check("Extension triceps : 45 % = pas comptée", simulateMetrics(b8, M(0), M(0.45)).length === 0); }
+  check("Exercices en test : jamais notés", ESSAI.every(k => EXERCISES[k].essai && !activeRules(EXERCISES[k]).length));
+  const find8 = (q, m = "", e = "") => { Object.assign(flt, { q, m, e }); applyFilter(); const v = [...$("exGrid").children].filter(c => !c.hidden).map(c => c.dataset.k); Object.assign(flt, { q: "", m: "", e: "" }); applyFilter(); return v; };
+  check("Recherche « lat pulldown », « tirage », « épaules »", find8("lats pull down").includes("latpull") && find8("tirage").includes("latpull") && find8("lats pull down").length >= 3 && find8("epaules").includes("ohp"));
+  check("Filtre triceps + poulie", find8("", "triceps", "poulie").length >= 3 && find8("", "triceps", "poulie").every(k => TAGS[k][0] === "triceps")); check("Recherche vide de sens : message", find8("zzzz").length === 0);
   head("Lot 5 : téléphone, voix, arrêt sûr");
   const nap = (ms) => new Promise(r => setTimeout(r, ms));
-  check("Version affichée", APP_VERSION === "5.0" && /5\.0/.test($("ver").textContent), $("ver").textContent);
+  check("Version affichée", APP_VERSION === "5.1" && /5\.1/.test($("ver").textContent), $("ver").textContent);
   check("Texte du coach : court = très gros (≥ 36 px)", cueSize("Bien !") >= 36 && cueSize("Bien !") > cueSize("x".repeat(80)));
   check("Texte du coach : long reste lisible (≥ 22 px)", cueSize("x".repeat(160)) >= 22);
   check("Parole : première phrase seulement", shortSpeech("Descends plus bas. Pousse les talons dans le sol.") === "Descends plus bas.");
