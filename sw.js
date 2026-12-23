@@ -1,7 +1,7 @@
 /* FormCoach — service worker : l'app marche entièrement hors ligne.
    - fichiers de l'app : réseau d'abord (mises à jour), copie locale si pas de réseau ou réseau trop lent ;
    - moteur-*.js (moteur de suivi et modèles, ~25 Mo) : copie locale d'abord, téléchargés une seule fois. */
-const V = "formcoach-v5-1", ENGINE = "formcoach-moteur-1";
+const V = "formcoach-v6-0", ENGINE = "formcoach-moteur-1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
