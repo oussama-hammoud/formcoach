@@ -1,4 +1,4 @@
-# FormCoach 6.0
+# FormCoach 7.0
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -32,3 +32,13 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 - Charges : poids par série, conseil de progression, records, courbes, séries par muscle.
 - Apprendre mon mouvement : 3 répétitions devant la caméra pour les exercices mal comptés.
 - Régularité des répétitions, correction du nombre, sauvegarde et récupération dans un fichier (Réglages).
+
+## Nouveau dans la version 7.0
+
+- Accueil : séance du jour, objectif de la semaine, semaines réussies d'affilée, point à travailler.
+- Point à travailler : le défaut mesuré qui revient le plus, rappelé à voix haute avant ta série.
+- Jauge d'amplitude en direct : passe le trait blanc pour que la répétition compte. Le trait indique le comptage, pas une technique parfaite.
+- Routines guidées sans caméra : échauffement, étirements, cardio par intervalles.
+- Bips, alerte quand la technique baisse, disques à mettre sur la barre, séries légères conseillées.
+- Progrès : calendrier, technique point par point, poids, badges. Image à partager en fin de séance.
+- Caméra avant ou arrière : choix avant de démarrer, et bouton pour basculer pendant la série. Le choix est retenu.
