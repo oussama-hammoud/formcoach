@@ -1,4 +1,4 @@
-# FormCoach 7.0
+# FormCoach 8.0
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -42,3 +42,10 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 - Bips, alerte quand la technique baisse, disques à mettre sur la barre, séries légères conseillées.
 - Progrès : calendrier, technique point par point, poids, badges. Image à partager en fin de séance.
 - Caméra avant ou arrière : choix avant de démarrer, et bouton pour basculer pendant la série. Le choix est retenu.
+
+## Nouveau dans la version 8.0
+
+- Repas : calculs repris de « Plateau » (calories, macros, 7 jours de repas pesés, liste de courses). Repas cochés, autre idée par repas, ajustement proposé selon ton poids réel. Le protocole de perte d'eau avant pesée n'est pas repris.
+- Comptage adaptatif : une répétition assez profonde compte aussi quand le retour est incomplet ; le retour incomplet est signalé dans la technique.
+- Nouveau style sombre, une couleur par groupe musculaire.
+- Corrigé : la fenêtre « Pourquoi ? » ne s'affichait pas.
