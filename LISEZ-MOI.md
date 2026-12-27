@@ -1,4 +1,4 @@
-# FormCoach 8.0
+# FormCoach 9.0
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -49,3 +49,10 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 - Comptage adaptatif : une répétition assez profonde compte aussi quand le retour est incomplet ; le retour incomplet est signalé dans la technique.
 - Nouveau style sombre, une couleur par groupe musculaire.
 - Corrigé : la fenêtre « Pourquoi ? » ne s'affichait pas.
+
+## Nouveau dans la version 9.0
+
+- Espace coach (Réglages, « Je suis coach ») : clients, six modèles de programme avec leurs sources, notes privées, suivi, six alertes, messages.
+- Côté client (Réglages, « J'ai un coach ») : un code suffit, sans e-mail. Séances du coach, effort de 1 à 10, douleur, commentaire. Le client peut partir et tout effacer.
+- Synchro automatique par une base Supabase, déjà branchée (réglages expliqués dans ACTIVER_LA_SYNCHRO.md). Sans réseau, tout est gardé puis envoyé au retour. Jamais de vidéo ni d'image.
+- Limite : 66 exercices sur 156 ont une note de technique. Les alertes arrivent quand l'app du coach est ouverte.

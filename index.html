@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://jyjycmnurnrxtzhveoqg.supabase.co">
 <meta name="theme-color" content="#0d1412">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -282,10 +282,26 @@
   .calc { width: 100%; border-collapse: collapse; } .calc td, .calc th { text-align: left; padding: 9px 0; border-top: 1px solid var(--line); } .calc td:last-child, .calc th:last-child { text-align: right; font-weight: 900; white-space: nowrap; }
   #toast { pointer-events: none; } .nextMeal small { display: block; }
   .nextMeal { display: grid; grid-template-columns: 118px 1fr; gap: 16px; align-items: center; width: 100%; text-align: left; border: 0; } .nextMeal small { color: var(--soft); font-weight: 700; } .nextMeal b { display: block; font-size: 1.45rem; font-weight: 1000; letter-spacing: -.02em; line-height: 1.1; } .nextMeal span { display: block; }
+  /* ==== 9.0 : espace coach ==== */
+  #nav [hidden], .btn[hidden], #pnB[hidden] { display: none; } #nav button { position: relative; } #nav em { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff8a80; color: var(--on); font-style: normal; font-weight: 900; font-size: .78rem; line-height: 20px; } #nav em[hidden] { display: none; }
+  textarea { width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink); background: var(--tint); border: 2px solid transparent; border-radius: 16px; padding: 12px 14px; resize: vertical; } textarea:focus { outline: none; border-color: var(--sun); }
+  .av { flex: 0 0 auto; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 18px; color: var(--on); font-style: normal; font-weight: 1000; font-size: 1.15rem; letter-spacing: -.02em; }
+  .coSum { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 14px; padding: 4px 2px; } .coSum b { display: block; font-size: 3rem; font-weight: 1000; letter-spacing: -.05em; line-height: 1; } .coSum span { color: var(--soft); font-weight: 700; font-size: .95rem; } .coSum .hot b { color: #ff8a80; }
+  .coList { display: grid; } .coRow { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 14px 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font: inherit; } .coRow b { display: block; font-weight: 900; font-size: 1.2rem; overflow-wrap: anywhere; } .coRow small { display: block; color: var(--soft); font-weight: 600; } .coRow .al { color: #ffcf7a; font-weight: 800; } .coRow .al.pain { color: #ff9d95; } .wk7 { color: var(--soft); font-weight: 700; } .wk7 b { display: inline; font-size: 1.7rem; font-weight: 1000; color: var(--ink); }
+  .coHero { --p: #bfe6d5; } .avs { display: flex; justify-content: center; margin-bottom: 8px; } .avs .av { width: 74px; height: 74px; border-radius: 26px; font-size: 1.7rem; box-shadow: 0 0 0 5px #bfe6d5; } .avs .av + .av { margin-left: -12px; }
+  .coHead { display: grid; grid-template-columns: auto 52px minmax(0, 1fr); gap: 12px; align-items: center; } .coHead h1 { font-size: 2rem; overflow-wrap: anywhere; } .coHead small { color: var(--soft); font-weight: 700; }
+  .alrt { background: #ffd98f; color: var(--on); } .alrt.pain { background: #ffab9f; } .alrt.easy { background: #bfe6d5; } .alrt.absent { background: #cfd8f7; } .alrt b { font-size: 1.3rem; font-weight: 1000; letter-spacing: -.02em; line-height: 1.15; } .alrt p { font-weight: 700; margin: 4px 0 2px; } .alrt small { color: #33433d; font-weight: 700; } .alrt .row { flex-wrap: wrap; gap: 8px; } .alrt .btn.primary { background: var(--on); color: #fff; } .alrt .btn.ghost { color: var(--on); box-shadow: inset 0 0 0 2px rgba(20,33,29,.4); }
+  .att { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; } .att div { display: grid; justify-items: center; align-content: end; gap: 4px; } .att i { width: 100%; max-width: 30px; border-radius: 4px 4px 0 0; background: #4a5b54; } .att i.ok { background: var(--go); } .att small { font-size: .74rem; color: var(--soft); text-align: center; line-height: 1.1; min-height: 2.2em; }
+  .resD { border-top: 1px solid var(--line); padding: 12px 0; } .resD summary { cursor: pointer; } .resD summary b { font-size: 1.1rem; font-weight: 900; } .resD summary small { display: block; color: var(--soft); font-weight: 600; } .exR { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; padding: 10px 0; } .exR small { color: var(--soft); font-weight: 600; } .exR > small { grid-column: 1 / -1; } .exR em { font-style: normal; font-weight: 900; color: var(--go); } .exR em.low { color: #ffb84d; }
+  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .goals button { border: 0; border-radius: 16px; min-height: 60px; padding: 8px 12px; background: var(--tint); color: var(--ink); font: inherit; font-weight: 800; text-align: left; line-height: 1.15; } .goals button[aria-pressed="true"] { background: var(--c); color: var(--on); }
+  .tplR { display: grid; grid-template-columns: 1fr auto; gap: 8px; } .msg { border-top: 1px solid var(--line); padding: 10px 0; } .msg p { white-space: pre-wrap; overflow-wrap: anywhere; } .msg small { color: var(--soft); } .draft { box-shadow: inset 0 0 0 2px var(--sun); } .code { font-size: 2.3rem; font-weight: 1000; letter-spacing: .01em; text-align: center; background: var(--sun); color: var(--on); border-radius: 20px; padding: 18px 6px; font-variant-numeric: tabular-nums; } .codeIn { font-size: 1.5rem !important; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+  .coMsg { background: #cfd8f7; color: var(--on); } .coMsg small { color: #33433d; font-weight: 700; } .coMsg p { font-size: 1.15rem; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; } .coMsg .btn.ghost { color: var(--on); box-shadow: inset 0 0 0 2px rgba(20,33,29,.4); } .coMsg .btn.primary { background: var(--on); color: #fff; } .cNote { color: #ffe2a6 !important; font-weight: 700; }
+  .doneRow .cNote { display: block; }
+  .rng { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; font-weight: 800; } .rng output { font-size: 1.5rem; font-weight: 1000; min-width: 34px; text-align: right; } .rng input { grid-column: 1 / -1; width: 100%; height: 40px; accent-color: var(--sun); } .rng input.un { accent-color: #6b7c75; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.500-2h5L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500zM9 11.500a3.200 3.200 0 0 1 5.700-.8M15 13.300a3.200 3.200 0 0 1-5.700.8M15 8.800v2h-2M9 16v-2h2"/></symbol><symbol id="i-plate" viewBox="0 0 24 24"><circle cx="13.500" cy="12" r="6.500"/><circle cx="13.500" cy="12" r="2.800"/><path d="M3.500 4v5M3.500 13v7M2 4v3.500A1.500 1.500 0 0 0 5 7.500V4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="4"/><path d="M8 9h8M8 13h8M8 17h4"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5c0 4-3.6 7-8 7-1 0-2-.2-2.900-.5L4.500 20l1.200-3.700C4.600 15 4 13.300 4 11.500c0-4 3.600-7 8-7s8 3 8 7z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol><symbol id="i-run" viewBox="0 0 24 24"><circle cx="14.500" cy="4.500" r="2"/><path d="M7 9.500l4-2 3.500 2.500-2.500 4.500 3 2.500v4M11.500 15l-2 3-4 .5M14.500 10l2 2h3"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M3 17c4 0 4-9 8-9s4 6 10-3"/><path d="M3 21h18"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9c1.500 1.700 1.500 4.300 0 6M18.700 6.500c3 3.200 3 7.800 0 11"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M5 20h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.500L12 5l8 6.500V20H4z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.500-2h5L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500zM9 11.500a3.200 3.200 0 0 1 5.700-.8M15 13.300a3.200 3.200 0 0 1-5.700.8M15 8.800v2h-2M9 16v-2h2"/></symbol><symbol id="i-plate" viewBox="0 0 24 24"><circle cx="13.500" cy="12" r="6.500"/><circle cx="13.500" cy="12" r="2.800"/><path d="M3.500 4v5M3.500 13v7M2 4v3.500A1.500 1.500 0 0 0 5 7.500V4"/></symbol><symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="4"/><path d="M8 9h8M8 13h8M8 17h4"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5c0 4-3.6 7-8 7-1 0-2-.2-2.900-.5L4.500 20l1.200-3.700C4.600 15 4 13.300 4 11.500c0-4 3.600-7 8-7s8 3 8 7z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol><symbol id="i-run" viewBox="0 0 24 24"><circle cx="14.500" cy="4.500" r="2"/><path d="M7 9.500l4-2 3.500 2.500-2.500 4.500 3 2.500v4M11.500 15l-2 3-4 .5M14.500 10l2 2h3"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M3 17c4 0 4-9 8-9s4 6 10-3"/><path d="M3 21h18"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9c1.500 1.700 1.500 4.300 0 6M18.700 6.500c3 3.200 3 7.800 0 11"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M5 20h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.500L12 5l8 6.500V20H4z"/></symbol></svg>
 
 <!-- ================= ACCUEIL ================= -->
 <section id="today" class="screen page active">
@@ -303,6 +319,7 @@
     <button id="flSkip" class="btn" type="button" aria-label="Suivant"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
   <button id="flPause" class="btn sun wide" type="button"></button><p id="flNext"></p>
 </section>
+<section id="clients" class="screen page"><div id="clientsBody" class="stack"></div></section>
 <section id="food" class="screen page"><div id="foodBody" class="stack"></div></section>
 <section id="home" class="screen page">
   <h1>Exercices</h1>
@@ -341,7 +358,7 @@
 <section id="settings" class="screen page">
   <h1>Réglages</h1>
   <div class="card">
-    <h2>Coach</h2>
+    <h2>Voix</h2>
     <label class="sw"><span>Il me parle<small>La voix de ton téléphone, sans Internet</small></span><input id="voiceOn" type="checkbox" checked></label>
     <label class="sw"><span>Il m'écoute dès le départ<small id="micNote">Micro mains libres. Selon le navigateur, la transcription peut passer par Internet.</small></span><input id="micOn" type="checkbox"></label>
     <label class="sw"><span>Bips<small>Un son à chaque répétition : aigu si c'est bon, grave sinon</small></span><input id="sndOn" type="checkbox"></label>
@@ -349,6 +366,7 @@
       <select id="textSize"><option value="1">Normal</option><option value="1.25">Grand</option><option value="1.5">Très grand (de loin)</option></select></div>
     <button id="voiceTest" class="btn ghost" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Tester la voix</button>
   </div>
+  <div class="card" id="setCoach"></div>
   <div class="card">
     <h2>Caméra</h2>
     <div class="field"><label for="source">Source</label>
@@ -432,7 +450,7 @@
 </div></div>
 <div id="toast" role="status"></div>
 
-<nav id="nav" aria-label="Menu"><button type="button" data-go="today" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Accueil</button><button type="button" data-go="home"><svg class="ic" aria-hidden="true"><use href="#i-run"/></svg>Exercices</button><button type="button" data-go="plans"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Séances</button><button type="button" data-go="food"><svg class="ic" aria-hidden="true"><use href="#i-plate"/></svg>Repas</button><button type="button" data-go="history" id="histBtn"><svg class="ic" aria-hidden="true"><use href="#i-curve"/></svg>Progrès</button></nav>
+<nav id="nav" aria-label="Menu"><button type="button" data-go="today" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Accueil</button><button type="button" data-go="home"><svg class="ic" aria-hidden="true"><use href="#i-run"/></svg>Exercices</button><button type="button" data-go="plans"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Séances</button><button type="button" data-go="food"><svg class="ic" aria-hidden="true"><use href="#i-plate"/></svg>Repas</button><button type="button" data-go="clients" hidden><svg class="ic" aria-hidden="true"><use href="#i-team"/></svg>Clients<em hidden></em></button><button type="button" data-go="history" id="histBtn"><svg class="ic" aria-hidden="true"><use href="#i-curve"/></svg>Progrès</button></nav>
 
 <dialog id="howDlg" aria-labelledby="howTitle"><div class="sheet"><div class="sheetTop"><h2 id="howTitle"></h2><button class="x" id="howX" type="button" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="howto"></div></div></dialog>
 
@@ -1960,9 +1978,10 @@ function renderSummary(s) {
 }
 
 // ---------- 12) INTERFACE ----------
-const screens = ["today", "flow", "food", "home", "plans", "wk", "live", "summary", "history", "settings", "tests"];
+const screens = ["today", "clients", "flow", "food", "home", "plans", "wk", "live", "summary", "history", "settings", "tests"];
 function go(name) {
   for (const k of screens) $(k).classList.toggle("active", k === name);
+  if (name !== "wk") releaseHeld(); if (name === "clients") { renderClients(); coachSync(); }
   if (name === "today") renderToday(); if (name === "food") { renderFood(); countUp($("foodBody")); }
   document.body.classList.toggle("inlive", name === "live"); scrollTo(0, 0);
   document.querySelectorAll("#nav [data-go]").forEach(b => { if (b.dataset.go === name || (name === "summary" && b.dataset.go === "home") || (name === "wk" && b.dataset.go === "plans")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -2700,7 +2719,7 @@ function setSub(text) { const el = $("sub"); el.textContent = text; el.style.dis
 function coachReply(text) { setSub("Coach : " + text); voice.say(text, { force: true, always: true }); }
 
 // --- v4 : arrêt sûr, arrêt automatique, réponses variées ---
-const APP_VERSION = "8.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
+const APP_VERSION = "9.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
 let stopArmedT = 0;
 function resetStopBtn() { clearTimeout(stopArmedT); stopArmedT = 0; const b = $("stopBtn"); setBtn("stopBtn", "stop", "Terminer"); b.classList.remove("armed"); }
 function requestStop(confirmFn = endSession) {            // 1er appui : on arme ; 2e appui dans les 2,5 s : on termine
@@ -3247,7 +3266,7 @@ const curIt = () => workout?.items[workout.i];
 async function startWorkout(p) {
   if (workout && !confirm("Une séance est déjà en cours. La remplacer ?")) return go("wk");
   await loadPast(); releaseCam();
-  workout = { id: "w" + Date.now(), pid: p.id, nom: p.nom, t0: Date.now(), i: 0, log: [], restEnd: 0, restDur: 0, items: p.items.map(x => { const a = advice(x.k, x.r, past); return { ...x, done: 0, kg: a ? a.kg : 0, tip: a?.txt || "", up: !!a?.up }; }) };
+  workout = { id: "w" + Date.now(), pid: p.coach ? "" : p.id, nom: p.nom, coach: p.coach || null, plan0: p.items.map(({ k, s, r, kg, min }) => ({ k, s, r, kg, min })), t0: Date.now(), i: 0, log: [], restEnd: 0, restDur: 0, items: p.items.map(x => { const a = p.coach ? coachLoad(x, p.coach, past) : advice(x.k, x.r, past); return { ...x, done: 0, kg: a ? a.kg : 0, tip: a?.txt || "", up: !!a?.up }; }) };
   voice.on = $("voiceOn").checked; voice.unlock(); keepAwake(true); saveWk(); go("wk"); renderWk(); voice.say(`C'est parti. Premier exercice : ${shortName(EXERCISES[workout.items[0].k])}.`, { force: true });
 }
 function wkCam() {                                             // lance la caméra pour la série en cours
@@ -3294,7 +3313,7 @@ function renderWk() {
     ${!last && !workout.warm ? `<div class="card warmCard"><div class="wkEx"><div class="figBig"><i data-fig="r_arms"></i></div><div><h2>On s'échauffe ?</h2><p>3 minutes, adaptées à cette séance.</p></div></div><div class="row"><button id="wkWarm" class="btn primary small" type="button">S'échauffer</button><button id="wkNoWarm" class="btn ghost small" type="button">Déjà fait</button></div></div>` : ""}
     ${rest ? `<div class="card restCard"><div class="restRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53"/><circle id="restArc" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="100"/></svg><div><b id="restN" role="timer"></b><span>repos</span></div></div><div class="row"><button id="restPlus" class="btn ghost small" type="button">+ 30 s</button><button id="restSkip" class="btn primary small" type="button">Passer le repos</button></div>${workout.auto ? `<p class="note">À la fin, la caméra repart toute seule.</p>` : ""}</div>` : ""}
     ${last ? `<div class="card" id="lastCard"><h2>Série notée${last.score != null ? ` · ${last.score}/100` : ""}</h2><p>${esc(shortName(EXERCISES[last.k]))}${last.issue ? `. À travailler : ${esc(last.issue)}` : ""}</p><div class="stps"></div><div class="field"><b>C'était comment ?</b><div class="opts" role="group" aria-label="Difficulté">${[["facile", "Facile"], ["bien", "Juste bien"], ["dur", "Dur"]].map(([v, l]) => `<button type="button" data-eff="${v}" aria-pressed="${last.eff === v}">${l}</button>`).join("")}</div></div></div>` : ""}
-    <div class="card"><div class="wkEx"><div class="figBig" id="wkFig"></div><div><small>Série ${x.done + 1} sur ${x.s}</small><h2>${esc(shortName(ex))}</h2><b>${x.r} ${hold ? "secondes" : "répétitions"}</b></div></div><div class="stps" id="wkKg"></div><p id="kgHint" class="hintP" hidden></p>${x.tip ? `<p class="tipBox${x.up ? " up" : ""}">${esc(x.tip)}</p>` : ""}
+    <div class="card"><div class="wkEx"><div class="figBig" id="wkFig"></div><div><small>Série ${x.done + 1} sur ${x.s}</small><h2>${esc(shortName(ex))}</h2><b>${x.r} ${hold ? "secondes" : "répétitions"}</b></div></div><div class="stps" id="wkKg"></div><p id="kgHint" class="hintP" hidden></p>${x.note ? `<p class="tipBox up">${esc(coachNom())} : ${esc(x.note)}</p>` : ""}${x.tip ? `<p class="tipBox${x.up ? " up" : ""}">${esc(x.tip)}</p>` : ""}
       <div class="camPick"></div><button id="wkCamBtn" class="btn sun wide" type="button">${icon("play")} Lancer la série</button><div id="wkLoad" class="note"></div><button id="wkMan" class="btn ghost wide" type="button">Je l'ai faite sans la caméra</button>
       <div class="row"><button id="wkHow" class="btn ghost small" type="button">Comment faire ?</button><button id="wkSwap" class="btn ghost small" type="button">Remplacer</button><button id="wkSkip" class="btn ghost small" type="button">Passer</button></div></div>
     ${nxt ? `<p class="note">Ensuite : ${esc(shortName(EXERCISES[nxt.k]))}</p>` : ""}`;
@@ -3338,7 +3357,7 @@ function finishWorkout() {
     <button id="wkStr" class="btn sun wide" type="button">S'étirer, ${stepsMin(routineSteps("str" + zoneOf(keys)))} min</button><button id="wkShare" class="btn primary wide" type="button" disabled>${icon("share")} Partager ma séance</button><button id="wkEnd" class="btn ghost wide" type="button">Voir mes progrès</button>`;
   $("wkStr").onclick = () => startRoutine("str" + zoneOf(keys));
   { const W = { ...w, durMs, vol, sc }; recapImage(W, recs).then(b => { if (b && $("wkShare")) { $("wkShare").disabled = false; $("wkShare").onclick = () => shareRecap(W, recs, b); } }).catch(() => {}); }
-  putFigs($("wkBody")); $("wkEnd").onclick = () => { go("history"); renderHistory(); }; go("wk"); paintWkBar();
+  coachReport(w, durMs).catch(e => { console.warn(e); toast("Bilan non préparé : " + e.message); }); putFigs($("wkBody")); $("wkEnd").onclick = () => { go("history"); renderHistory(); }; go("wk"); paintWkBar();
   voice.say(`Séance terminée, bravo ! ${plural(w.log.length, "série")}${recs.length ? ", et un nouveau record" : ""}.`, { force: true });
 }
 function paintWkBar() { document.querySelectorAll(".wkBar").forEach(b => { b.innerHTML = workout ? `<button type="button" class="btn sun wide">${icon("play")} Reprendre : ${esc(workout.nom)}</button>` : ""; if (workout) b.firstChild.onclick = () => { go("wk"); renderWk(); }; }); }
@@ -3380,12 +3399,12 @@ function renderWks() {
 
 // ----- Sauvegarde : un fichier que tu gardes où tu veux (sans les vidéos) -----
 const LS_KEYS = ["fcKg", "fcLearn", "fcProg", "fcPlans", "fcWks", "fcBody", "fcFlows", "fcGoal", "fcNut", "fcEat"];
-async function makeBackup() { return { app: "FormCoach", v: 1, date: Date.now(), sessions: (await dbAll()).map(({ videos, markers, ...r }) => r), data: Object.fromEntries(LS_KEYS.map(k => [k, store.get(k, null)])) }; }
+async function makeBackup() { return { app: "FormCoach", v: 1, date: Date.now(), sessions: (await dbAll()).map(({ videos, markers, ...r }) => r), data: Object.fromEntries(LS_KEYS.map(k => [k, store.get(k, null)])), coach: await coachBackup() }; }
 async function exportAll() {
   try {
     const name = `formcoach-${new Date().toISOString().slice(0, 10)}.json`, file = new File([JSON.stringify(await makeBackup())], name, { type: "application/json" });
-    if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast("Sauvegarde créée : " + name);
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return true; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast("Sauvegarde créée : " + name); return true;
   } catch (e) { if (e?.name !== "AbortError") toast("Sauvegarde impossible : " + (e?.message || e)); }
 }
 // Lit une sauvegarde sans lui faire confiance : tout est vérifié et borné ; ce que tu as déjà n'est pas écrasé.
@@ -3405,7 +3424,7 @@ async function importAll(text) {
   if (!prog && Array.isArray(D.fcProg?.plans) && D.fcProg.plans.length && SPLIT[D.fcProg.days]) { const P = D.fcProg, one = (f, v) => FORM.find(x => x[0] === f)[2].some(o => o[0] === v) ? v : form[f]; prog = { goal: one("goal", P.goal), niv: one("niv", P.niv), lieu: one("lieu", P.lieu), days: P.days, next: n(P.next, 0, 9) || 0, plans: P.plans.slice(0, 7).map(cleanPlan).filter(p => p.items.length) }; if (!prog.plans.length) prog = null; }
   for (const w of (Array.isArray(D.fcWks) ? D.fcWks : []).slice(0, 300)) if (/^w\d+$/.test(w?.id) && !wks.some(x => x.id === w.id) && n(w.date, 1, 4e12)) wks.push({ id: w.id, nom: String(w.nom || "Séance").slice(0, 60), date: n(w.date, 1, 4e12), durMs: n(w.durMs, 0, 864e5) || 0, sets: n(w.sets, 0, 200) || 0, vol: n(w.vol, 0, 1e7) || 0, score: n(w.score, 0, 100) });
   wks.sort((a, b) => b.date - a.date); importMore(D);
-  store.set("fcKg", kgMem); store.set("fcLearn", learnt); store.set("fcPlans", mine); store.set("fcProg", prog); store.set("fcWks", wks); refreshLabels(); paintKg(); renderPlans();
+  store.set("fcKg", kgMem); store.set("fcLearn", learnt); store.set("fcPlans", mine); store.set("fcProg", prog); store.set("fcWks", wks); refreshLabels(); paintKg(); renderPlans(); { const c = await coachImport(d.coach); if (c) setTimeout(() => toast(`${plural(c, "client")} récupéré${c > 1 ? "s" : ""}.`), 2500); }
   return add;
 }
 $("bkOut").addEventListener("click", exportAll);
@@ -3607,14 +3626,14 @@ async function renderToday() {
   await loadPast(); const items = past; refreshReminders(items); badgeNews(items);
   const now = new Date(), days = activeDays(items), st = weekStats(days, weekGoal), n = prog && prog.plans[prog.next % prog.plans.length], doneW = wks.find(w => dayKey(w.date) === dayKey(now)), h = now.getHours(), f = focusOf(items), mon = monday(now);
   $("todayBody").innerHTML = `<div><h1>${h < 5 || h >= 18 ? "Bonsoir" : "Bonjour"} !</h1><p class="soft">${now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</p></div><div class="wkBar"></div>
-    ${workout ? "" : n ? `<div class="hero next"><small>${doneW ? "Séance du jour faite, bien joué. La prochaine :" : "Ta séance"}</small><b>${esc(n.nom)}</b><div class="figs big">${n.items.slice(0, 5).map(x => `<i data-fig="${x.k}"></i>`).join("")}</div><small>${planSub(n)}</small><button class="btn sun wide" type="button" id="tdPlan">${icon("play")} ${doneW ? "Voir la séance" : "Voir et lancer"}</button></div>`
+    ${my ? myCard() : workout ? "" : n ? `<div class="hero next"><small>${doneW ? "Séance du jour faite, bien joué. La prochaine :" : "Ta séance"}</small><b>${esc(n.nom)}</b><div class="figs big">${n.items.slice(0, 5).map(x => `<i data-fig="${x.k}"></i>`).join("")}</div><small>${planSub(n)}</small><button class="btn sun wide" type="button" id="tdPlan">${icon("play")} ${doneW ? "Voir la séance" : "Voir et lancer"}</button></div>`
       : `<div class="hero next"><b>On prépare ton programme ?</b><small>Quatre questions, et tu as tes séances de la semaine.</small><button class="btn sun wide" type="button" id="tdNew">Créer mon programme</button><button class="link" type="button" id="tdFree">Essayer un exercice avec la caméra</button></div>`}
     ${mealCard()}
     <div class="card"><div class="goalRow"><div class="ring">${ringSvg(st.n / weekGoal)}<div><b>${st.n}</b><span>sur ${weekGoal}</span></div></div><div><h2>${st.n >= weekGoal ? "Objectif atteint !" : st.n ? "Ta semaine avance" : "On commence la semaine ?"}</h2><p>${st.n >= weekGoal ? "Tout ce que tu ajoutes est du bonus." : `Encore ${plural(weekGoal - st.n, "jour")} actif${weekGoal - st.n > 1 ? "s" : ""} pour ton objectif.`}</p>${st.streak > 1 ? `<p><b>${st.streak} semaines réussies d'affilée</b></p>` : ""}<button type="button" class="btn ghost small" id="tdGoal">Changer l'objectif</button></div></div>
       <div class="week">${[...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return `<div><i class="${days.has(dayKey(d)) ? "on" : ""}${dayKey(d) === dayKey(now) ? " now" : ""}">${d.getDate()}</i>${"LMMJVSD"[i]}</div>`; }).join("")}</div></div>
     ${f ? `<div class="card focus"><h2>Ton point à travailler</h2><div class="wkEx"><div class="figBig" id="tdFig"></div><div><small>${esc(shortName(EXERCISES[f.k]))}</small><h3>${esc(f.rule.message)}</h3><p>${f.now[0]} répétitions sur ${f.now[1]}</p></div></div><p>${esc(f.rule.conseil)}</p>${trendTxt(f) ? `<p class="tipBox${f.rate < (f.was ?? 0) - 0.1 ? " up" : ""}">${trendTxt(f)}</p>` : ""}<button class="btn primary wide" type="button" id="tdFocus">Travailler ce point</button></div>` : ""}
     <div class="tiles">${[["warm", "r_arms", "Échauffement", "3 à 4 min"], ["hiit", "highknees", "Cardio", "Intervalles"], ["str", "s_ham", "Étirements", "3 à 5 min"]].map(([k, g, t, s]) => `<button type="button" data-rk="${k}"><i data-fig="${g}"></i><b>${t}</b><small>${s}</small></button>`).join("")}</div>`;
-  putFigs($("todayBody")); countUp($("todayBody")); paintWkBar(); if ($("tdMeal")) $("tdMeal").onclick = () => { foodDay = (new Date().getDay() + 6) % 7; go("food"); }; const on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
+  bindMy($("todayBody")); putFigs($("todayBody")); countUp($("todayBody")); paintWkBar(); if ($("tdMeal")) $("tdMeal").onclick = () => { foodDay = (new Date().getDay() + 6) % 7; go("food"); }; const on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
   on("tdPlan", () => openPlan(n)); on("tdNew", () => { go("plans"); renderPlans(); }); on("tdFree", () => go("home"));
   on("tdGoal", () => { infoSheet("Ton objectif", `<p>Combien de jours actifs par semaine ?</p><div class="stps" id="goalSt"></div><p>Une série, une séance ou un cardio suffit pour qu'un jour compte. L'OMS conseille 150 à 300 minutes d'activité modérée par semaine, avec du renforcement musculaire régulier. Un peu vaut déjà mieux que rien.</p>`, ["who2020"]); $("goalSt").append(stepper(weekGoal, { min: 1, max: 7, lab: "jours", on: v => { weekGoal = v; store.set("fcGoal", v); renderToday(); } })); });
   if (f) { $("tdFig").appendChild(FIG.anim(f.k, shortName(EXERCISES[f.k]))); on("tdFocus", () => { openEx(f.k); $("howBtn").onclick(); }); }
@@ -4410,6 +4429,481 @@ function countUp(root) {
   root.querySelectorAll(".huge, .ring b, .facts b").forEach(e => { const m = e.textContent.match(/^\d[\d\s\u202f\u00a0]*$/); if (!m) return; const to = +e.textContent.replace(/\D/g, ""), end = e.textContent; if (to < 2) return; const t0 = performance.now(); const f = (t) => { const k = Math.min(1, (t - t0) / 650); if (!e.isConnected) return; e.textContent = k === 1 ? end : Math.round(to * (1 - (1 - k) ** 3)).toLocaleString("fr-FR"); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
 }
 
+// ---------- 14) ESPACE COACH : comptes et synchronisation ----------
+// Clé « publishable » : faite pour être publique. La protection est dans la base (chacun ne peut appeler que ses fonctions). Jamais de clé secrète ici.
+const SYNC = { url: "https://jyjycmnurnrxtzhveoqg.supabase.co", key: "sb_publishable_8bCgI8Y4pJOL9VUrVpT4yQ_oEoWjIZl" };
+const syncOn = () => !!(SYNC.url && SYNC.key);
+class SyncError extends Error { constructor(kind, msg) { super(msg || kind); this.kind = kind; } }   // net : pas de réseau ; auth : session finie ; srv : refus
+function makeAuth(slot) {                                       // une session coach et une session client peuvent vivre sur le même appareil
+  let ses = store.get(slot, null), busy = null; const save = (x) => { ses = x; store.set(slot, x); };
+  const http = async (path, body, token, method = "POST") => {
+    let r; try { r = await fetch(SYNC.url + path, { method, headers: { apikey: SYNC.key, "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout?.(20000) }); }
+    catch { throw new SyncError("net"); }
+    let j = null; try { j = await r.json(); } catch {}
+    if (r.ok) return j; const code = j?.error_code || j?.code || "";
+    if (r.status >= 500 || r.status === 429 || r.status === 408) throw new SyncError("net", r.status === 429 ? "trop de demandes" : "service indisponible");
+    throw new SyncError(r.status === 401 ? "auth" : "srv", code || j?.message || String(r.status));
+  };
+  const take = (j) => { if (!j?.access_token) throw new SyncError("srv", "réponse inattendue"); save({ a: j.access_token, r: j.refresh_token, x: Date.now() + (j.expires_in || 3600) * 1000, u: j.user?.id || ses?.u || null }); return ses; };
+  const refresh = () => busy ??= (async () => {
+    try { return take(await http("/auth/v1/token?grant_type=refresh_token", { refresh_token: ses.r })); }
+    catch (e) { if (e.kind !== "net") { save(null); throw new SyncError("auth"); } throw e; } finally { busy = null; }
+  })();
+  return {
+    get on() { return !!ses; }, get uid() { return ses?.u; },
+    password: async (email, password) => take(await http("/auth/v1/token?grant_type=password", { email, password })),
+    anon: async () => ses || take(await http("/auth/v1/signup", {})),
+    newPassword: async (password) => { if (ses.x < Date.now() + 60000) await refresh(); await http("/auth/v1/user", { password }, ses.a, "PUT"); },
+    async rpc(fn, body) {
+      if (!ses) throw new SyncError("auth"); if (ses.x < Date.now() + 60000) await refresh();
+      try { return await http("/rest/v1/rpc/" + fn, body, ses.a); } catch (e) { if (e.kind !== "auth") throw e; await refresh(); return http("/rest/v1/rpc/" + fn, body, ses.a); }
+    },
+    async out() { const s = ses; save(null); if (s) await http("/auth/v1/logout?scope=local", {}, s.a).catch(() => {}); },
+  };
+}
+const coachAuth = makeAuth("fcSesCoach"), myAuth = makeAuth("fcSesClient");
+const syncMsg = (e) => e.kind === "net" ? "Pas de connexion. Je réessaie tout seul." : e.kind === "auth" ? "Session terminée." : "Envoi refusé : " + e.message;
+
+// ----- Données reçues : tout est vérifié et borné avant usage -----
+const cTxt = (v, n) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g, "").slice(0, n), cNum = (v, a, b, d = null) => v == null || v === "" || !Number.isFinite(+v) ? d : clamp(+v, a, b), cInt = (v, a, b, d) => { const x = cNum(v, a, b, d); return x == null ? x : Math.round(x); };
+const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v), arr = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+const isId = (v) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v || "");
+const MIN_DEF = 70;
+function cleanCPlan(p, i = 0) {                                 // une séance de coach : la séance normale + charge, note minimale et consigne
+  return { id: cTxt(p?.id || "c" + i, 30).replace(/[^\w-]/g, ""), nom: cTxt(p?.nom || "Séance", 60), items: arr(p?.items, 25).filter(x => Object.hasOwn(EXERCISES, x?.k)).map(x => ({ k: x.k, s: cInt(x.s, 1, 12, 3), r: cInt(x.r, 1, 300, 10), p: cInt(x.p, 0, 600, 90), kg: cNum(x.kg, 0, 500, 0), min: cInt(x.min, 0, 100, MIN_DEF), note: cTxt(x.note, 200) })) };
+}
+function cleanProg(p) {
+  if (!isObj(p)) return null; const plans = arr(p.plans, 7).map(cleanCPlan).filter(x => x.items.length); if (!plans.length) return null;
+  return { id: cTxt(p.id, 40), nom: cTxt(p.nom || "Programme", 60), goal: Object.hasOwn(CGOAL, p.goal) ? p.goal : "forme", weeks: cInt(p.weeks, 1, 52, 8), inc: cNum(p.inc, 0, 20, 0), at: cNum(p.at, 0, 4e12, 0), plans };
+}
+const cleanMsgs = (m) => arr(m, 40).filter(isObj).map(x => ({ id: cTxt(x.id, 40), at: cNum(x.at, 0, 4e12, 0), txt: cTxt(x.txt, 600), k: Object.hasOwn(EXERCISES, x.k) ? x.k : null }));
+const cleanShared = (s) => ({ nom: cTxt(s?.nom || "Client", 60), days: cInt(s?.days, 1, 7, 3), prog: cleanProg(s?.prog), msgs: cleanMsgs(s?.msgs) });
+const ZONES = ["Cou", "Épaule", "Coude", "Poignet", "Dos", "Hanche", "Genou", "Cheville", "Autre"];
+function cleanResult(d) {
+  if (!isObj(d)) return null; const t0 = cNum(d.t0, 1e12, 4e12); if (t0 == null) return null;
+  return { t0, dur: cInt(d.dur, 0, 864e5, 0), prog: cTxt(d.prog, 40), plan: cTxt(d.plan, 30), nom: cTxt(d.nom, 60), txt: cTxt(d.txt, 500), bw: cNum(d.bw, 20, 400),
+    pain: isObj(d.pain) && ZONES.includes(d.pain.z) ? { z: d.pain.z, n: cInt(d.pain.n, 1, 10, 1) } : null,
+    ex: arr(d.ex, 40).filter(x => Object.hasOwn(EXERCISES, x?.k)).map(x => ({ k: x.k, p: Array.isArray(x.p) ? [cInt(x.p[0], 0, 12, 0), cInt(x.p[1], 0, 300, 0), cNum(x.p[2], 0, 500, 0)] : null, min: cInt(x.min, 0, 100, MIN_DEF), rpe: cInt(x.rpe, 1, 10, null),
+      s: arr(x.s, 40).filter(Array.isArray).map(y => ({ n: cInt(y[0], 0, 3600, 0), kg: cNum(y[1], 0, 500, 0), sc: cInt(y[2], 0, 100, null), m: cInt(y[3], 0, 300, 0) })),
+      f: Object.fromEntries(Object.entries(isObj(x.f) ? x.f : {}).filter(([id, v]) => ruleOf(x.k, id) && Array.isArray(v)).slice(0, 20).map(([id, v]) => [id, [cInt(v[0], 0, 9999, 0), cInt(v[1], 0, 9999, 0)]])) })) };
+}
+
+// ----- Programmes par objectif. Les règles citées viennent des sources ; le reste est un choix, dit comme tel. -----
+Object.assign(SOURCES, {
+  acsm2026: { auteurs: "Currier BS et al. (American College of Sports Medicine)", titre: "Position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults", revue: "Med Sci Sports Exerc, 2026;58(4):851-872", url: "https://doi.org/10.1249/MSS.0000000000003897", niveau: 1 },
+  acsm2011: { auteurs: "Garber CE et al. (American College of Sports Medicine)", titre: "Position stand. Quantity and quality of exercise for developing and maintaining fitness in apparently healthy adults", revue: "Med Sci Sports Exerc, 2011;43(7):1334-1359", url: "https://doi.org/10.1249/MSS.0b013e318213fefb", niveau: 1 },
+  donnelly2009: { auteurs: "Donnelly JE et al. (American College of Sports Medicine)", titre: "Position stand. Physical activity intervention strategies for weight loss and prevention of weight regain for adults", revue: "Med Sci Sports Exerc, 2009;41(2):459-471", url: "https://doi.org/10.1249/MSS.0b013e3181949333", niveau: 1 },
+  wewege2022: { auteurs: "Wewege MA et al.", titre: "The effect of resistance training in healthy adults on body fat percentage, fat mass and visceral fat: a systematic review and meta-analysis", revue: "Sports Med, 2022;52(2):287-300", url: "https://doi.org/10.1007/s40279-021-01562-2", niveau: 1 },
+});
+const CGOAL = {   // big / small : [séries, répétitions, repos] ; deb : débutant
+  perte: { nom: "Perdre du poids", big: [3, 12, 60], small: [2, 15, 45], cardio: ["highknees", "climbers"], weeks: 12, src: ["donnelly2009", "wewege2022"], why: "La musculation fait baisser la masse grasse (0,55 kg de moins en moyenne dans 54 essais), mais peu le poids. L'ACSM associe une perte nette à plus de 250 minutes d'activité par semaine : ajoute de la marche, et la nourriture reste décisive.", choix: "les répétitions, les repos courts et les deux exercices de cardio" },
+  muscle: { nom: "Prendre du muscle", big: [4, 10, 120], deb: [3, 10, 120], small: [3, 12, 75], weeks: 10, inc: 2.5, src: ["acsm2026", "schoenfeldload2017", "acsm2009"], why: "Le volume compte le plus : l'ACSM retient au moins 10 séries par muscle et par semaine. Des charges légères ou lourdes donnent un muscle proche quand on va jusqu'à l'échec.", choix: "le nombre exact de séries et les exercices" },
+  endurance: { nom: "Endurance", big: [3, 20, 45], small: [2, 20, 45], cardio: ["jacks", "highknees"], weeks: 8, src: ["acsm2009", "acsm2011"], why: "Pour l'endurance musculaire, l'ACSM conseille des charges légères à moyennes, plus de 15 répétitions et moins de 90 secondes de repos. Pour le souffle : 150 minutes d'effort modéré par semaine, à faire en plus.", choix: "le nombre de séries et les deux exercices de cardio" },
+  force: { nom: "Force", big: [3, 5, 180], deb: [3, 8, 150], small: [2, 10, 90], weeks: 8, inc: 2.5, src: ["acsm2026", "acsm2009", "schoenfeldrest2016"], why: "La force progresse mieux avec des charges lourdes (80 % du maximum ou plus), une amplitude complète, 2 à 3 séries en début de séance, au moins 2 fois par semaine. Un débutant commence plus léger, à 8 répétitions.", choix: "les petits exercices de fin de séance" },
+  forme: { nom: "Forme générale", big: [2, 12, 75], small: [2, 12, 60], weeks: 8, inc: 2.5, src: ["acsm2011", "acsm2026"], why: "L'ACSM conseille de travailler chaque grand groupe musculaire 2 à 3 jours par semaine, plus 150 minutes d'activité modérée.", choix: "les séries, les répétitions et les repos" },
+  reprise: { nom: "Reprise en douceur", big: [2, 12, 90], small: [1, 12, 60], weeks: 4, easy: true, src: ["acsm2009"], why: "Après plusieurs années d'arrêt, l'ACSM traite la personne comme débutante : 8 à 12 répétitions, 2 à 3 jours par semaine, puis 2 à 10 % de charge en plus quand c'est facile.", choix: "le volume réduit, l'absence de sauts et la durée de 4 semaines" },
+};
+function makeCoachProg({ goal, niv, lieu, days, weeks, inc }) {
+  const G = CGOAL[goal], col = lieu === "salle" ? (niv === "deb" || G.easy ? 0 : 1) : lieu === "halt" ? 2 : 3;
+  const plans = SPLIT[days].map((d, i) => {
+    const seen = new Set(), items = [];
+    for (const sl of DAY[d][1].split(" ")) {
+      const k = SLOT[sl][col], b = BIG.includes(sl); if (seen.has(k)) continue; seen.add(k);
+      const [s, r, p] = b ? (niv === "deb" && G.deb) || G.big : G.small, few = lieu === "corps" && r < 12 ? 12 : r;   // sans charge, 5 répétitions seraient trop faciles
+      items.push({ k, s, r: isHold(k) ? 30 : few, p });
+    }
+    for (const k of G.cardio || []) if (!seen.has(k)) items.push({ k, s: 3, r: 25, p: 30 });
+    return cleanCPlan({ id: "c" + i, nom: DAY[d][0], items }, i);
+  });
+  return cleanProg({ id: uuid(), nom: G.nom, goal, weeks: weeks || G.weeks, inc: inc ?? G.inc ?? 0, at: 0, plans });
+}
+
+// ----- Alertes : calculées sur l'appareil du coach. r[0] = la séance la plus récente. -----
+const exAvg = (x) => { let n = 0, t = 0; for (const s of x.s) if (s.sc != null) { const w = s.m || s.n; n += w; t += s.sc * w; } return n ? { n, sc: Math.round(t / n) } : null; };
+const exMissed = (x) => !!x.p && x.p[0] > 0 && (x.s.length < x.p[0] || x.s.some(s => s.n < x.p[1])), exDone = (x) => !!x.p && x.p[0] > 0 && !exMissed(x);
+const PRIO = { pain: 0, tech: 1, fault: 2, hard: 3, absent: 4, easy: 5 };
+function alertsOf(c, r, now = Date.now()) {
+  const out = [], add = (type, id, o) => out.push({ type, key: [type, id].join("|"), ...o }), by = {};
+  for (const x of r) for (const e of x.ex) (by[e.k] ??= []).push({ ...e, res: x });
+  for (const x of r) if (x.pain && now - x.t0 < 30 * 864e5) add("pain", x.id, { at: x.t0, z: x.pain.z, n: x.pain.n, nom: x.nom });
+  const inProg = new Set((c.shared.prog?.plans || []).flatMap(p => p.items.map(i => i.k)));
+  for (const [k, L] of Object.entries(by)) {
+    if (inProg.size && !inProg.has(k)) continue;               // exercice retiré du programme : plus rien à signaler
+    const [a, b] = L, m = exAvg(a), id = k + "|" + a.res.id, hold = isHold(k);
+    if (m && m.sc < a.min && (hold || m.n >= 5)) add("tech", id, { k, at: a.res.t0, sc: m.sc, min: a.min, n: m.n, hold });
+    if (!b) continue;
+    let worst = null; for (const [rid, f] of Object.entries(a.f)) { const g = b.f[rid]; if (g && f[1] >= 5 && g[1] >= 5 && f[0] / f[1] >= 0.3 && g[0] / g[1] >= 0.3 && (!worst || f[0] / f[1] > worst.q)) worst = { rid, q: f[0] / f[1], f, g }; }
+    if (worst) add("fault", k + "|" + worst.rid + "|" + a.res.id, { k, at: a.res.t0, rid: worst.rid, f: worst.f, g: worst.g });
+    const hard = (e) => e.rpe >= 9 || exMissed(e), easy = (e) => e.rpe != null && e.rpe <= 5 && exDone(e);
+    if (hard(a) && hard(b)) add("hard", id, { k, at: a.res.t0, a, b }); else if (easy(a) && easy(b)) add("easy", id, { k, at: a.res.t0, a, b });
+  }
+  if (c.linked && c.shared.prog && !c.priv.arch) { const last = Math.max(r[0]?.t0 || 0, c.joined || 0, c.shared.prog.at || 0); if (last && now - last > 7 * 864e5) add("absent", String(r[0]?.id || c.shared.prog.id), { at: last, d: Math.floor((now - last) / 864e5) }); }
+  return out.filter(a => !(a.key in c.priv.seen)).sort((a, b) => PRIO[a.type] - PRIO[b.type] || b.at - a.at);
+}
+function alertTxt(a) {
+  const n = a.k && shortName(EXERCISES[a.k]), set = (e) => `${e.s.map(s => s.n).join(", ")} sur ${e.p ? `${e.p[0]} × ${e.p[1]}` : "?"}${e.rpe ? `, effort ${e.rpe}/10` : ""}`;
+  return { pain: () => ["Douleur signalée", `${a.z}, ${a.n} sur 10, pendant «\u00a0${a.nom}\u00a0».`], tech: () => [`${n} : technique trop basse`, `${a.sc} sur 100, ton minimum est ${a.min}${a.hold ? "" : ` (${plural(a.n, "répétition")} mesurée${a.n > 1 ? "s" : ""})`}.`],
+    fault: () => [`${n} : même défaut deux fois`, `${ruleOf(a.k, a.rid).nom} : ${a.g[0]} répétitions sur ${a.g[1]}, puis ${a.f[0]} sur ${a.f[1]}.`], hard: () => [`${n} : trop dur`, `Avant : ${set(a.b)}. Dernière fois : ${set(a.a)}.`],
+    easy: () => [`${n} : trop facile`, `Tout est fait, effort ${a.b.rpe}/10 puis ${a.a.rpe}/10.`], absent: () => ["Aucune séance reçue", `Depuis ${a.d} jours. Le client est absent, ou son téléphone n'a pas eu Internet.`] }[a.type]();
+}
+// ----- Données du coach : gardées sur l'appareil, donc utilisables sans réseau, puis envoyées -----
+function cdb(mode, stores, fn) {
+  return new Promise((res, rej) => { const o = indexedDB.open("formcoach-coach", 1); o.onupgradeneeded = () => { o.result.createObjectStore("clients", { keyPath: "id" }); o.result.createObjectStore("results", { keyPath: "key" }).createIndex("c", "c"); }; o.onerror = () => rej(o.error);
+    o.onsuccess = () => { const db = o.result, tx = db.transaction(stores, mode); let r; try { r = fn(tx); } catch (e) { db.close(); return rej(e); } tx.oncomplete = () => { db.close(); res(r?.result); }; tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); }; }; });
+}
+const CO = { on: false, uid: null, nom: "", tpl: [], pdirty: false, cursor: 0, del: [], bk: 0, clients: new Map(), res: new Map(), ready: null, state: "", busy: null, ...(isObj(store.get("fcCoach", null)) ? store.get("fcCoach", null) : {}) };
+const saveCo = () => store.set("fcCoach", { on: CO.on, uid: CO.uid, nom: CO.nom, tpl: CO.tpl, pdirty: CO.pdirty, cursor: CO.cursor, del: CO.del, bk: CO.bk });
+const cleanPriv = (p) => ({ goal: Object.hasOwn(CGOAL, p?.goal) ? p.goal : "forme", niv: p?.niv === "hab" ? "hab" : "deb", lieu: ["salle", "halt", "corps"].includes(p?.lieu) ? p.lieu : "salle", limits: cTxt(p?.limits, 600), notes: cTxt(p?.notes, 4000), arch: !!p?.arch, made: cNum(p?.made, 0, 4e12, 0),
+  seen: Object.fromEntries(Object.entries(isObj(p?.seen) ? p.seen : {}).slice(-400).map(([k, v]) => [cTxt(k, 160), cNum(v, 0, 4e12, 0)])), draft: cleanProg(p?.draft), old: arr(p?.old, 12).map(cleanProg).filter(Boolean) });
+const cleanClient = (c) => ({ id: c.id, shared: cleanShared(c.shared), priv: cleanPriv(c.priv), linked: !!c.linked, joined: c.joined ? +new Date(c.joined) || 0 : 0, gone: ["left", "erased"].includes(c.gone) ? c.gone : "", wiped: cNum(c.wiped, 0, 1e15, 0) });
+const resOf = (id) => CO.res.get(id) || [];
+const alCache = new WeakMap(), alerts = (c) => { const r = resOf(c.id), h = alCache.get(c); if (h && h.r === r && h.n === r.length && Date.now() - h.t < 6e4) return h.v; const v = c.priv.arch ? [] : alertsOf(c, r); alCache.set(c, { r, n: r.length, t: Date.now(), v }); return v; };
+const liveClients = () => [...CO.clients.values()].filter(c => !c.priv.arch), allAlerts = () => liveClients().flatMap(c => alerts(c).map(a => ({ c, a })));
+function addRes(list) { const touched = new Set(); for (const r of list) { let L = CO.res.get(r.c); if (!L) CO.res.set(r.c, L = []); if (L.some(x => x.id === r.id)) continue; L.push(r); touched.add(r.c); } for (const id of touched) { CO.res.get(id).sort((a, b) => b.t0 - a.t0); const c = CO.clients.get(id); if (c) alCache.delete(c); } }
+const loadCo = () => CO.ready ??= (async () => {
+  const [cs, rs] = await Promise.all([cdb("readonly", ["clients"], t => t.objectStore("clients").getAll()), cdb("readonly", ["results"], t => t.objectStore("results").getAll())]);
+  for (const c of cs) CO.clients.set(c.id, c); const by = new Map(); for (const r of rs) { if (!by.has(r.c)) by.set(r.c, []); by.get(r.c).push(r); } for (const [k, L] of by) CO.res.set(k, L.sort((a, b) => b.t0 - a.t0));
+})().catch(e => { CO.ready = null; throw e; });
+async function putClient(c, dirty = true) { if (dirty) { c.dirty = true; c.rev = (c.rev || 0) + 1; } alCache.delete(c); CO.clients.set(c.id, c); await cdb("readwrite", ["clients"], t => t.objectStore("clients").put(c)); if (dirty) coachSync(); paintNav(); }
+async function dropClient(id, tell = true) {
+  CO.clients.delete(id); CO.res.delete(id); if (tell) { CO.del.push(id); saveCo(); }
+  await cdb("readwrite", ["clients", "results"], t => { t.objectStore("clients").delete(id); const q = t.objectStore("results").index("c").openKeyCursor(IDBKeyRange.only(id)); q.onsuccess = () => { const k = q.result; if (k) { t.objectStore("results").delete(k.primaryKey); k.continue(); } }; });
+  if (tell) coachSync(); paintNav();
+}
+async function wipeCo() { CO.clients.clear(); CO.res.clear(); Object.assign(CO, { uid: null, nom: "", tpl: [], pdirty: false, cursor: 0, del: [] }); saveCo(); await cdb("readwrite", ["clients", "results"], t => { t.objectStore("clients").clear(); t.objectStore("results").clear(); }); }
+// Un échange : j'envoie mes changements, je reçois tout le reste. Un changement fait pendant l'échange repart au tour suivant.
+function coachSync() {
+  if (!CO.on || !syncOn() || !coachAuth.on) return Promise.resolve(); if (CO.busy) { CO.again = true; return CO.busy; }
+  return CO.busy = (async () => {
+    try {
+      await loadCo(); let more = true, was = new Set(allAlerts().map(x => x.c.id + x.a.key)), first = !CO.uid;
+      while (more) {
+        const out = [...CO.clients.values()].filter(c => c.dirty).slice(0, 25), revs = out.map(c => c.rev), del = CO.del.slice(), pd = CO.pdirty;
+        const j = await coachAuth.rpc("coach_sync", { p_clients: out.map(c => ({ id: c.id, shared: c.shared, priv: c.priv })), p_del: del, p_cursor: CO.cursor, p_profile: pd ? { nom: CO.nom, tpl: CO.tpl } : null });
+        if (!isObj(j) || !Array.isArray(j.clients) || !Array.isArray(j.results)) throw new SyncError("srv", "réponse inattendue");
+        const puts = []; out.forEach((c, i) => { if (c.rev === revs[i]) { c.dirty = false; puts.push(c); } });
+        CO.del = CO.del.filter(x => !del.includes(x)); if (pd) CO.pdirty = false; if (!CO.pdirty) { CO.nom = cTxt(j.nom, 60); CO.tpl = arr(j.tpl, 40).map(cleanProg).filter(Boolean); } CO.uid = coachAuth.uid;
+        const have = new Set(); for (const x of j.clients) { if (!isId(x?.id) || CO.del.includes(x.id)) continue; have.add(x.id); const c = CO.clients.get(x.id), n = cleanClient(x); if (c?.dirty) { Object.assign(c, { linked: n.linked, joined: n.joined, gone: n.gone, wiped: n.wiped }); puts.push(c); } else if (!c || JSON.stringify([c.shared, c.priv, c.linked, c.joined, c.gone, c.wiped]) !== JSON.stringify([n.shared, n.priv, n.linked, n.joined, n.gone, n.wiped])) { const k = c ? Object.assign(c, { shared: n.shared, priv: n.priv, linked: n.linked, joined: n.joined, gone: n.gone, wiped: n.wiped }) : n; k.rev ||= 0; alCache.delete(k); CO.clients.set(k.id, k); puts.push(k); } }
+        for (const c of [...CO.clients.values()]) if (!have.has(c.id) && !c.dirty) await dropClient(c.id, false);
+        const rs = j.results.filter(x => CO.clients.has(x.c)).map(x => { const d = cleanResult(x.data); return d && { ...d, id: cTxt(x.id, 40), c: x.c, seq: +x.seq || 0, key: x.c + "|" + cTxt(x.id, 40) }; }).filter(Boolean); addRes(rs);
+        const wipe = []; for (const c of CO.clients.values()) if (c.wiped) { const L = resOf(c.id), keep = L.filter(r => (r.seq || 0) > c.wiped); if (keep.length < L.length) { wipe.push(...L.filter(r => (r.seq || 0) <= c.wiped).map(r => r.key)); CO.res.set(c.id, keep); alCache.delete(c); } }
+        if (puts.length || rs.length || wipe.length) await cdb("readwrite", ["clients", "results"], t => { for (const c of puts) if (CO.clients.has(c.id)) t.objectStore("clients").put(CO.clients.get(c.id)); for (const r of rs) t.objectStore("results").put(r); for (const k of wipe) t.objectStore("results").delete(k); });
+        if (j.results.length) CO.cursor = Math.max(CO.cursor, ...j.results.map(x => +x.seq || 0)); saveCo();
+        more = !!j.more || [...CO.clients.values()].some(c => c.dirty) || CO.del.length > 0 || CO.pdirty;
+      }
+      CO.state = "ok"; CO.at = Date.now(); const neu = first ? [] : allAlerts().filter(x => !was.has(x.c.id + x.a.key));
+      if (neu.length) { const x = neu[0]; toast(neu.length > 1 ? `${neu.length} nouvelles alertes clients` : `${x.c.shared.nom} : ${alertTxt(x.a)[0]}`); navigator.vibrate?.(120); }
+    } catch (e) { CO.state = e.kind || "srv"; CO.err = e; if (!e.kind) console.warn(e); }
+    finally { CO.busy = null; paintNav(); if ($("clients").classList.contains("active")) refreshClients(); if (CO.again) { CO.again = false; if (CO.state === "ok") coachSync(); } }
+  })();
+}
+
+// ----- Écran « Clients » -----
+let cv = { id: null, tab: "suivi", q: "", k: null, m: "sc" };
+const ago = (t) => { const d = Math.round((new Date(t).setHours(12, 0, 0, 0) - new Date().setHours(12, 0, 0, 0)) / -864e5); return d <= 0 ? "aujourd'hui" : d === 1 ? "hier" : d < 30 ? `il y a ${d} jours` : new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); };
+const initials = (n) => n.trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || "").join("").toUpperCase() || "?";
+const weekN = (c) => { const m = +monday(Date.now()).setHours(0, 0, 0, 0); return resOf(c.id).filter(r => r.t0 >= m).length; };
+const AV = { perte: "#ffd88a", muscle: "#ffb7a0", endurance: "#bfe6b0", force: "#a9caff", forme: "#bfe6d5", reprise: "#cfbaff" };
+const avatar = (c) => `<i class="av" style="background:${AV[c.priv.goal]}">${esc(initials(c.shared.nom))}</i>`;
+function paintNav() {
+  const n = $("nav"), b = n.querySelector('[data-go="clients"]'), f = n.querySelector('[data-go="food"]'); b.hidden = !CO.on; f.hidden = CO.on;      // Repas reste accessible depuis l'accueil
+  const k = CO.on && CO.clients.size ? new Set(allAlerts().map(x => x.c.id)).size : 0; b.querySelector("em").textContent = k || ""; b.querySelector("em").hidden = !k; b.setAttribute("aria-label", k ? `Clients, ${k} à regarder` : "Clients");
+  try { if (CO.on) k ? navigator.setAppBadge?.(k)?.catch?.(() => {}) : navigator.clearAppBadge?.()?.catch?.(() => {}); } catch {}
+}
+function syncLine() {
+  const wait = [...CO.clients.values()].filter(c => c.dirty).length + CO.del.length;
+  if (!syncOn()) return `<p class="tipBox">La synchro n'est pas encore branchée. Tu peux déjà préparer tes clients et leurs programmes sur cet appareil : ils partiront quand elle le sera.</p>`;
+  if (!coachAuth.on) return `<div class="card"><h2>Connecte-toi</h2><p>Pour envoyer les programmes et recevoir les séances de tes clients.</p><button class="btn sun wide" type="button" id="coIn">Me connecter</button></div>`;
+  if (CO.state === "net") return `<p class="tipBox" role="status">Hors ligne. ${wait ? `${plural(wait, "changement")} en attente, ` : ""}je réessaie tout seul.</p>`;
+  if (CO.state === "auth") return `<p class="tipBox">Ta session est terminée. <button class="link" type="button" id="coIn">Me reconnecter</button></p>`;
+  if (CO.state === "srv") return `<p class="tipBox" role="alert">${esc(/not_coach/.test(CO.err?.message) || CO.err?.message === "42501" ? "Ce compte n'est pas enregistré comme coach dans la base." : syncMsg(CO.err))}</p>`;
+  return "";
+}
+async function renderClients() {
+  const h = $("clientsBody"); try { await loadCo(); } catch (e) { h.innerHTML = `<p>Impossible de lire tes clients : ${esc(e.message)}</p>`; return; }
+  if (cv.id && !CO.clients.has(cv.id)) cv.id = null; if (cv.id) return renderClient(CO.clients.get(cv.id));
+  const L = liveClients(), al = allAlerts(), arch = [...CO.clients.values()].filter(c => c.priv.arch), hurt = new Set(al.map(x => x.c.id)).size, bk = L.length && Date.now() - (CO.bk || 0) > 7 * 864e5;
+  h.innerHTML = `<div class="topbar"><h1>Clients</h1><button class="btn sun small" type="button" id="coAdd">${icon("plus")} Ajouter</button></div>${syncLine()}
+    ${L.length ? `<div class="coSum"><div><b>${L.length}</b><span>client${L.length > 1 ? "s" : ""}</span></div><div><b>${L.reduce((a, c) => a + weekN(c), 0)}</b><span>séances cette semaine</span></div><div class="${hurt ? "hot" : ""}"><b>${hurt}</b><span>à regarder</span></div></div>
+      ${L.length > 6 ? `<input class="srch" id="coQ" type="search" placeholder="Chercher un client" aria-label="Chercher un client" autocomplete="off" value="${esc(cv.q)}">` : ""}<div class="coList" id="coList"></div>`
+      : `<div class="hero foodHero coHero"><div class="avs">${Object.keys(AV).slice(0, 4).map((g, i) => `<i class="av" style="background:${AV[g]}">${"SAML"[i]}</i>`).join("")}</div><b>Ajoute ton premier client</b><p>Donne-lui un objectif, prépare son programme, puis suis chaque séance.</p><button class="btn sun wide" type="button" id="coAdd2">Ajouter un client</button></div>`}
+    ${bk ? `<div class="card"><h2>Sauvegarde de la semaine</h2><p>Si tu perds l'accès à la base, ce fichier garde tes clients.</p><button class="btn ghost wide" type="button" id="coBk">${icon("down")} Sauvegarder</button></div>` : ""}
+    ${arch.length ? `<details class="tbl"><summary>${plural(arch.length, "client")} archivé${arch.length > 1 ? "s" : ""}</summary><div class="coList">${arch.map(cRow).join("")}</div></details>` : ""}`;
+  const on = (id, f) => { if ($(id)) $(id).onclick = f; }; on("coAdd", () => openClient()); on("coAdd2", () => openClient()); on("coIn", openLogin); on("coBk", async () => { if (await exportAll()) { CO.bk = Date.now(); saveCo(); renderClients(); } });
+  if ($("coQ")) $("coQ").oninput = (e) => { cv.q = e.target.value; drawRows(); }; if ($("coList")) drawRows(); h.querySelectorAll("details [data-c]").forEach(b => b.onclick = () => openC(b.dataset.c));
+}
+function cRow(c) {
+  const a = alerts(c), l = resOf(c.id)[0], w = weekN(c), d = c.shared.days;
+  return `<button type="button" class="coRow" data-c="${c.id}">${avatar(c)}<span><b>${esc(c.shared.nom)}</b><small>${CGOAL[c.priv.goal].nom} · ${l ? ago(l.t0) : c.linked ? "aucune séance" : c.gone ? "a quitté le suivi" : "pas encore invité"}</small>${a.length ? `<small class="al ${a[0].type === "pain" ? "pain" : ""}">${esc(alertTxt(a[0])[0])}${a.length > 1 ? ` et ${a.length - 1} autre${a.length > 2 ? "s" : ""}` : ""}</small>` : ""}</span><span class="wk7" aria-label="${w} séances sur ${d} cette semaine"><b>${w}</b>/${d}</span></button>`;
+}
+const cRank = (c) => { const a = alerts(c); return a.length ? (a[0].type === "pain" ? 0 : a[0].type === "absent" ? 2 : 1) : 3; };
+function drawRows() {
+  const q = norm(cv.q), L = liveClients().filter(c => !q || norm(c.shared.nom).includes(q)).map(c => [cRank(c), resOf(c.id)[0]?.t0 || 0, c]).sort((a, b) => a[0] - b[0] || b[1] - a[1] || a[2].shared.nom.localeCompare(b[2].shared.nom, "fr"));
+  $("coList").innerHTML = L.map(x => cRow(x[2])).join("") || "<p>Aucun client à ce nom.</p>"; $("coList").querySelectorAll("[data-c]").forEach(b => b.onclick = () => openC(b.dataset.c));
+}
+const openC = (id) => { cv = { ...cv, id, tab: "suivi", k: null }; renderClients(); scrollTo(0, 0); };
+function refreshClients() { if (document.activeElement?.matches?.("#clients input, #clients textarea") || document.querySelector("dialog[open]")) return; const y = scrollY, op = [...$("clientsBody").querySelectorAll("details[open][data-r]")].map(d => d.dataset.r); renderClients().then(() => { op.forEach(r => { const d = $("clientsBody").querySelector(`details[data-r="${CSS.escape(r)}"]`); if (d) d.open = true; }); scrollTo(0, y); }); }
+
+// ----- Fiche d'un client -----
+function renderClient(c) {
+  const h = $("clientsBody"), P = c.shared.prog, wk = P?.at ? Math.floor((Date.now() - P.at) / 6048e5) + 1 : 0;
+  h.innerHTML = `<div class="coHead"><button class="x" type="button" id="cBack" aria-label="Tous les clients">${icon("left")}</button>${avatar(c)}<div><h1>${esc(c.shared.nom)}</h1><small>${CGOAL[c.priv.goal].nom}${P ? ` · ${wk > P.weeks ? "programme terminé" : `semaine ${wk} sur ${P.weeks}`}` : ""}</small></div></div>${syncOn() ? syncLine() : ""}
+    <div class="opts" role="group" aria-label="Partie">${[["suivi", "Suivi"], ["prog", "Programme"], ["fiche", "Fiche"]].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${cv.tab === k}">${l}</button>`).join("")}</div><div id="cTab" class="stack"></div>`;
+  $("cBack").onclick = () => { cv.id = null; renderClients(); scrollTo(0, 0); }; if ($("coIn")) $("coIn").onclick = openLogin; h.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { cv.tab = b.dataset.t; renderClient(c); });
+  ({ suivi: tabSuivi, prog: tabProg, fiche: tabFiche })[cv.tab](c, $("cTab"));
+}
+const setsTxt = (e) => e.s.map(s => (isHold(e.k) ? s.n + " s" : s.n) + (s.kg ? ` × ${numFr(s.kg)} kg` : "")).join(", ") || "rien";
+function tabSuivi(c, h) {
+  const R = resOf(c.id), A = alerts(c), wks8 = [...Array(8)].map((_, i) => { const a = monday(Date.now()); a.setHours(0, 0, 0, 0); a.setDate(a.getDate() - 7 * (7 - i)); const b = new Date(a); b.setDate(b.getDate() + 7); return { a, n: R.filter(r => r.t0 >= +a && r.t0 < +b).length }; }), top = Math.max(c.shared.days, ...wks8.map(w => w.n));
+  const keys = [...new Set(R.flatMap(r => r.ex.map(e => e.k)))]; if (!keys.includes(cv.k)) cv.k = keys[0] || null;
+  h.innerHTML = `${A.map((a, i) => { const [t, d] = alertTxt(a); return `<div class="card alrt ${a.type}"><div><b>${esc(t)}</b><p>${esc(d)}</p><small>${a.type === "absent" ? "" : ago(a.at)}</small></div><div class="row">${alertActs(a).map(([l], j) => `<button type="button" class="btn small ${j ? "ghost" : "primary"}" data-a="${i}.${j}">${l}</button>`).join("")}<button type="button" class="btn small ghost" data-ok="${i}">C'est traité</button></div></div>`; }).join("")}
+    ${!c.linked ? `<div class="card"><h2>${c.gone ? "A quitté ton suivi" : "Invite ton client"}</h2><p>${c.gone === "erased" ? "Il a aussi effacé les séances envoyées." : "Donne-lui un code : son téléphone recevra le programme et enverra ses séances."}</p><button class="btn sun wide" type="button" id="cInv">Créer un code</button></div>` : ""}
+    ${R.length ? `<div class="card"><h2>Assiduité</h2><div class="att" role="img" aria-label="Séances par semaine, de la plus ancienne à celle-ci : ${wks8.map(w => w.n).join(", ")}. Objectif ${c.shared.days}.">${wks8.map((w, i) => `<div><b>${w.n || ""}</b><i class="${w.n >= c.shared.days ? "ok" : ""}" style="height:${Math.max(3, 84 * w.n / top)}px"></i><small>${i === 7 ? "Cette sem." : w.a.toLocaleDateString("fr-FR", { day: "numeric", month: "numeric" })}</small></div>`).join("")}</div><p class="note">Séances par semaine. En vert : objectif de ${c.shared.days} atteint.</p></div>
+    <div class="card"><h2>Progression</h2><div class="field"><select id="cK" aria-label="Exercice">${keys.map(k => `<option value="${k}" ${k === cv.k ? "selected" : ""}>${esc(shortName(EXERCISES[k]))}</option>`).join("")}</select></div><div class="opts" role="group" aria-label="Mesure">${[["sc", "Technique"], ["kg", "Charge"], ["n", isHold(cv.k) ? "Secondes" : "Répétitions"]].map(([v, l]) => `<button type="button" data-m="${v}" aria-pressed="${cv.m === v}">${l}</button>`).join("")}</div><div id="cCh"></div></div>
+    ${R.some(r => r.bw) ? `<div class="card"><h2>Poids</h2><div id="cBw"></div></div>` : ""}
+    <div class="card"><h2>Séances reçues</h2>${R.slice(0, 40).map(r => `<details class="resD" data-r="${esc(r.id)}"><summary><b>${esc(r.nom)}</b><small>${ago(r.t0)} · ${Math.max(1, Math.round(r.dur / 6e4))} min${r.pain ? ` · douleur ${esc(r.pain.z.toLowerCase())}` : ""}</small></summary>${r.txt ? `<p class="tipBox">« ${esc(r.txt)} »</p>` : ""}${r.ex.map(e => { const m = exAvg(e); return `<div class="exR"><b>${esc(shortName(EXERCISES[e.k]))}</b><span>${m ? `<em class="${m.sc < e.min ? "low" : ""}">${m.sc}/100</em>` : e.s.length && !activeRules(EXERCISES[e.k]).length ? "<small>non noté par l'app</small>" : e.s.length ? "<small>sans caméra</small>" : ""}</span><small>Prévu : ${e.p && e.p[0] ? `${e.p[0]} × ${e.p[1]}${isHold(e.k) ? " s" : ""}${e.p[2] ? ` à ${numFr(e.p[2])} kg` : ""}` : "ajouté par le client"}</small><small>Fait : ${setsTxt(e)}${e.rpe ? ` · effort ${e.rpe}/10` : ""}</small></div>`; }).join("")}</details>`).join("")}${R.length > 40 ? `<p class="note">Les 40 dernières sur ${R.length}.</p>` : ""}</div>` : c.linked ? `<div class="card"><h2>En attente de la première séance</h2><p>Elle arrivera ici dès que ${esc(c.shared.nom)} aura terminé.</p></div>` : ""}
+    <div class="card"><h2>Messages</h2>${c.shared.msgs.slice(-5).reverse().map(m => `<div class="msg"><p>${esc(m.txt)}</p><small>${ago(m.at)}${m.k ? ` · fiche ${esc(shortName(EXERCISES[m.k]))}` : ""}</small></div>`).join("") || "<p>Tu n'as encore rien écrit.</p>"}<button class="btn ghost wide" type="button" id="cMsg">${icon("chat")} Écrire</button></div>`;
+  h.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const [i, j] = b.dataset.a.split("."); alertActs(A[i])[j][1](c, A[i]); }); h.querySelectorAll("[data-ok]").forEach(b => b.onclick = async () => { await seen(c, A[b.dataset.ok]); renderClient(c); });
+  if ($("cInv")) $("cInv").onclick = () => invite(c); $("cMsg").onclick = () => openMsg(c);
+  if (cv.k) { $("cK").onchange = (e) => { cv.k = e.target.value; renderClient(c); }; h.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { cv.m = b.dataset.m; renderClient(c); }); cChart(c); }
+  if ($("cBw")) { const d = R.filter(r => r.bw).slice(0, 40).reverse(); trend($("cBw"), d.map(r => [r.t0, r.bw]), "kg"); }
+}
+function trend(host, pts, unit, fixed) {                        // axe lisible, une seule série ; tableau pour lire les valeurs
+  if (!pts.length) { host.innerHTML = `<p>Pas encore de mesure.</p>`; return; }
+  const v = pts.map(p => p[1]); let lo = Math.min(...v), hi = Math.max(...v); if (fixed) [lo, hi] = fixed; else { const st = Math.max(1, Math.ceil((hi - lo) / 4)); lo = Math.max(0, Math.floor(lo / st - 1) * st); hi = Math.ceil(hi / st + 1) * st; }
+  const box = document.createElement("div"); host.replaceChildren(box); lineChart(box, pts.map(([t, y]) => ({ y, x: new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }), color: "#57d3a5", tip: `${new Date(t).toLocaleDateString("fr-FR")} : ${numFr(y)} ${unit}` })), { min: lo, max: hi, ticks: [lo, Math.round((lo + hi) / 2), hi], label: unit });
+  host.insertAdjacentHTML("beforeend", `<details class="tbl"><summary>Voir les chiffres</summary><table class="calc">${pts.slice(-20).reverse().map(([t, y]) => `<tr><td>${new Date(t).toLocaleDateString("fr-FR")}</td><td>${numFr(y)} ${unit}</td></tr>`).join("")}</table></details>`);
+}
+function cChart(c) {
+  const pts = resOf(c.id).slice(0, 60).reverse().map(r => { const e = r.ex.find(x => x.k === cv.k); if (!e || !e.s.length) return null; const y = cv.m === "sc" ? exAvg(e)?.sc : cv.m === "kg" ? Math.max(...e.s.map(s => s.kg)) || null : e.s.reduce((a, s) => a + s.n, 0); return y == null ? null : [r.t0, y]; }).filter(Boolean);
+  if (cv.m === "sc" && !activeRules(EXERCISES[cv.k]).length) { $("cCh").innerHTML = "<p>L'app compte cet exercice mais ne juge pas sa technique. Fie-toi à l'effort et aux répétitions.</p>"; return; }
+  trend($("cCh"), pts, cv.m === "sc" ? "sur 100" : cv.m === "kg" ? "kg" : isHold(cv.k) ? "s au total" : "répétitions au total", cv.m === "sc" ? [0, 100] : null);
+}
+const seen = (c, a) => { c.priv.seen[a.key] = Date.now(); return putClient(c); };
+// Une action proposée par alerte. Rien ne part chez le client sans un « Envoyer » du coach.
+function alertActs(a) {
+  const write = ["Écrire", (c) => openMsg(c, a.type === "pain" ? `J'ai vu ta douleur (${a.z.toLowerCase()}). Arrête les exercices qui la réveillent et dis-moi comment ça va. Si elle dure ou s'aggrave, consulte un médecin ou un kiné.` : a.type === "absent" ? "Je n'ai pas reçu de séance cette semaine. Tout va bien ? On peut adapter." : "", null, a)];
+  const sheet = ["Envoyer la fiche", (c) => { const f = a.rid || worstRule(c, a.k); openMsg(c, `Sur ${shortName(EXERCISES[a.k]).toLowerCase()}${f ? ` : ${ruleOf(a.k, f).conseil || ruleOf(a.k, f).consigne}` : ", regarde la fiche avant ta prochaine séance."}`, a.k, a); }];
+  const swap = ["Remplacer", (c) => pickEx(TAGS[a.k][0], (k) => draftEdit(c, a, x => ({ ...x, k, r: isHold(k) ? 30 : isHold(x.k) ? 10 : x.r, kg: 0, note: "" }), `${shortName(EXERCISES[a.k])} remplacé par ${shortName(EXERCISES[k])}`))];
+  const lastKg = (c) => Math.max(0, ...(resOf(c.id).flatMap(r => r.ex).find(e => e.k === a.k && e.s.length)?.s || []).map(s => s.kg));
+  const load = (up) => [up ? "Rendre plus dur" : "Rendre plus facile", (c) => { const kg = lastKg(c), st = kgStep(a.k); draftEdit(c, a, x => usesKg(a.k) && kg ? { ...x, kg: up ? Math.max(kg + st, Math.round(kg * 1.05 / st) * st) : Math.max(0, Math.min(kg - st, Math.round(kg * 0.9 / st) * st)) } : { ...x, r: Math.max(1, Math.round(x.r * (up ? 1.2 : 0.8))) }, `${shortName(EXERCISES[a.k])} rendu plus ${up ? "dur" : "facile"}`); }];
+  return { pain: [write], absent: [write], tech: [sheet, load(false), swap], fault: [sheet, load(false), swap], hard: [load(false), swap, write], easy: [load(true), write] }[a.type];
+}
+const worstRule = (c, k) => Object.entries(resOf(c.id).flatMap(r => r.ex).find(e => e.k === k)?.f || {}).filter(([, v]) => v[1]).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1])[0]?.[0];
+async function draftEdit(c, a, fn, txt) {
+  const base = c.priv.draft || c.shared.prog; if (!base) return toast("Ce client n'a pas encore de programme."); const d = structuredClone(base); let n = 0; for (const p of d.plans) p.items = p.items.map(x => x.k === a.k ? (n++, fn(x)) : x);
+  if (!n) return toast("Cet exercice n'est plus dans son programme."); c.priv.draft = cleanProg(d); await seen(c, a); cv.tab = "prog"; renderClient(c); scrollTo(0, 0); toast(`${txt}. Vérifie, puis envoie.`);
+}
+
+// ----- Programme d'un client -----
+function progSame(a, b) { const f = (p) => p && JSON.stringify([p.nom, p.goal, p.weeks, p.inc, p.plans]); return f(a) === f(b); }
+function tabProg(c, h) {
+  if (c.priv.draft && progSame(c.priv.draft, c.shared.prog)) c.priv.draft = null; const D = c.priv.draft, P = D || c.shared.prog;
+  if (!P) { h.innerHTML = `<div class="card"><h2>Pas encore de programme</h2><p>Pars d'un modèle selon son objectif, puis change ce que tu veux.</p><button class="btn sun wide" type="button" id="cNew">Choisir un modèle</button></div>`; $("cNew").onclick = () => openTpl(c); return; }
+  const G = CGOAL[P.goal];
+  h.innerHTML = `${D ? `<div class="card draft"><h2>Brouillon</h2><p>${c.linked ? `${esc(c.shared.nom)} ne le voit pas encore.` : "Il partira quand ton client aura entré son code."}</p><button class="btn sun wide" type="button" id="cSend">${c.shared.prog ? "Envoyer les changements" : "Valider ce programme"}</button><button class="btn ghost wide" type="button" id="cUndo">Jeter le brouillon</button></div>` : ""}
+    <div class="card"><div class="sheetTop"><h2>${esc(P.nom)}</h2></div><p class="note" style="text-align:left">${plural(P.weeks, "semaine")} · ${plural(P.plans.length, "séance")} par semaine${P.inc ? ` · +${numFr(P.inc)} kg quand tout est réussi` : ""}</p><div>${P.plans.map(p => planRow(p)).join("")}</div><div class="row"><button class="btn ghost small" type="button" id="cSet">Durée et progression</button><button class="btn ghost small" type="button" id="cWhy">D'où viennent ces chiffres ?</button></div></div>
+    <div class="card"><button class="btn ghost wide" type="button" id="cNew">Changer de programme</button><button class="btn ghost wide" type="button" id="cTpl">Garder comme modèle</button></div>
+    ${c.priv.old.length ? `<div class="card"><h2>Anciens programmes</h2>${c.priv.old.slice().reverse().map((p, i) => `<button type="button" class="planRow" data-old="${c.priv.old.length - 1 - i}"><span class="figs"><i data-fig="${p.plans[0].items[0].k}"></i></span><span><b>${esc(p.nom)}</b><small>Commencé ${ago(p.at)} · toucher pour le reprendre</small></span></button>`).join("")}</div>` : ""}`;
+  putFigs(h); const on = (id, f) => { if ($(id)) $(id).onclick = f; }, setD = async (d) => { c.priv.draft = cleanProg(d); await putClient(c); renderClient(c); };
+  h.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => openCPlan(P, b.dataset.plan, setD)); h.querySelectorAll("[data-old]").forEach(b => b.onclick = () => setD({ ...c.priv.old[b.dataset.old], id: uuid(), at: 0 }));
+  on("cSend", async () => { if (c.shared.prog) c.priv.old = [...c.priv.old, c.shared.prog].slice(-12); c.shared.prog = { ...D, id: uuid(), at: c.shared.prog && c.shared.prog.goal === D.goal && c.shared.prog.plans.length === D.plans.length && c.shared.prog.at ? c.shared.prog.at : Date.now() }; c.shared.days = D.plans.length; c.priv.goal = D.goal; c.priv.draft = null; await putClient(c); renderClient(c); scrollTo(0, 0); toast(!c.linked ? "Programme prêt." : navigator.onLine ? "Programme envoyé." : "Il partira dès que tu auras du réseau."); });
+  on("cUndo", () => { if (confirm("Jeter ce brouillon ?")) { c.priv.draft = null; putClient(c).then(() => renderClient(c)); } }); on("cNew", () => openTpl(c));
+  on("cTpl", () => { if (CO.tpl.length >= 40) return toast("40 modèles au plus."); const n = prompt("Nom du modèle", P.nom); if (n === null) return; CO.tpl.push(cleanProg({ ...P, id: uuid(), at: 0, nom: n.trim() || P.nom })); CO.pdirty = true; saveCo(); coachSync(); toast("Modèle gardé."); });
+  on("cWhy", () => goalWhy(P.goal));
+  on("cSet", () => { let w = P.weeks, inc = P.inc, nom = P.nom; $("routCard").innerHTML = `<div class="sheetTop"><h2>Durée et progression</h2><button class="x" id="routX" type="button" aria-label="Fermer">${icon("x")}</button></div><div class="field"><label for="psN">Nom</label><input id="psN" maxlength="60" value="${esc(nom)}"></div><div class="stps" id="psS"></div><p>La charge monte toute seule quand toutes les répétitions sont faites, avec ta note minimale et un effort de 8 sur 10 au plus. Mets 0 pour décider toi-même.</p><button class="btn sun wide" id="psOk" type="button">Enregistrer</button>`;
+    $("psS").append(stepper(w, { min: 1, max: 52, lab: "semaines", on: v => w = v }), stepper(inc, { step: 0.5, min: 0, max: 20, dec: true, lab: "kg en plus", on: v => inc = v })); $("routX").onclick = () => $("routDlg").close(); $("psOk").onclick = () => { $("routDlg").close(); setD({ ...P, nom: $("psN").value.trim() || P.nom, weeks: w, inc }); }; $("routDlg").showModal(); });
+}
+const goalWhy = (g) => { const G = CGOAL[g]; infoSheet(G.nom, `<p>${G.why}</p><p><b>Mon choix, pas celui des études :</b> ${G.choix}. À toi d'adapter à la personne.</p>`, G.src); };
+function openTpl(c) {
+  const f = { goal: c.priv.goal, niv: c.priv.niv, lieu: c.priv.lieu, days: clamp(c.shared.days, 2, 5) }, others = liveClients().filter(x => x.id !== c.id && x.shared.prog);
+  const set = async (d) => { c.priv.draft = cleanProg({ ...d, id: uuid(), at: 0 }); await putClient(c); $("routDlg").close(); cv.tab = "prog"; renderClient(c); scrollTo(0, 0); };
+  const draw = () => { const G = CGOAL[f.goal];
+    $("routCard").innerHTML = `<div class="sheetTop"><h2>Choisis un modèle</h2><button class="x" id="routX" type="button" aria-label="Fermer">${icon("x")}</button></div>${c.priv.limits ? `<p class="tipBox">À respecter : ${esc(c.priv.limits)}. Le modèle n'en tient pas compte, vérifie chaque exercice.</p>` : ""}
+      <div class="goals" role="group" aria-label="Objectif">${Object.entries(CGOAL).map(([k, g]) => `<button type="button" data-g="${k}" aria-pressed="${f.goal === k}" style="--c:${AV[k]}">${g.nom}</button>`).join("")}</div><p>${G.why}</p>
+      ${FORM.slice(1).map(([k, t, o]) => `<div class="field"><b>${t.replace("Ton", "Son").replace("Jours", "Jours")}</b><div class="opts" role="group" aria-label="${t}">${o.map(([v, l]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${f[k] == v}">${l.replace("Je débute", "Débutant").replace("J'ai l'habitude", "Habitué")}</button>`).join("")}</div></div>`).join("")}${G.easy && f.days > 3 ? `<p class="tipBox">Pour une reprise, 2 à 3 jours suffisent.</p>` : ""}<button class="btn sun wide" id="tpOk" type="button">Préparer le programme</button>
+      ${CO.tpl.length ? `<h3>Mes modèles</h3>${CO.tpl.map((t, i) => `<div class="tplR"><button type="button" class="btn ghost" data-tpl="${i}">${esc(t.nom)}</button><button class="x" type="button" data-td="${i}" aria-label="Supprimer le modèle ${esc(t.nom)}">${icon("trash")}</button></div>`).join("")}` : ""}
+      ${others.length ? `<div class="field"><label for="tpC">Copier le programme d'un autre client</label><select id="tpC"><option value="">Choisir…</option>${others.map(x => `<option value="${x.id}">${esc(x.shared.nom)} : ${esc(x.shared.prog.nom)}</option>`).join("")}</select></div>` : ""}`;
+    $("routX").onclick = () => $("routDlg").close(); const q = (s, fn) => $("routCard").querySelectorAll(s).forEach(b => b.onclick = () => fn(b)); q("[data-g]", b => { f.goal = b.dataset.g; draw(); }); q("[data-k]", b => { f[b.dataset.k] = b.dataset.k === "days" ? +b.dataset.v : b.dataset.v; draw(); });
+    $("tpOk").onclick = () => set(makeCoachProg(f)); q("[data-tpl]", b => set(CO.tpl[b.dataset.tpl])); q("[data-td]", b => { if (confirm("Supprimer ce modèle ?")) { CO.tpl.splice(b.dataset.td, 1); CO.pdirty = true; saveCo(); coachSync(); draw(); } }); if ($("tpC")) $("tpC").onchange = (e) => { const x = CO.clients.get(e.target.value); if (x) set(x.shared.prog); }; };
+  draw(); if (!$("routDlg").open) $("routDlg").showModal(); $("routDlg").scrollTop = 0;
+}
+function openCPlan(P, id, save) {                               // modifier une séance : exercices, ordre, séries, charge, note minimale, consigne
+  const D = structuredClone(P), p = D.plans.find(x => x.id === id); let dirty = false; edit = { items: [], dirty: true };
+  const draw = () => {
+    const h = $("planCard"), y = $("planDlg").scrollTop; h.innerHTML = `<div class="sheetTop"><input class="nomIn" id="cpN" maxlength="60" value="${esc(p.nom)}" aria-label="Nom de la séance"><button class="x" id="planX" type="button" aria-label="Fermer">${icon("x")}</button></div><p class="note" style="text-align:left">${planSub(p)}</p><div id="planItems"></div><button id="cpAdd" class="btn ghost wide" type="button">${icon("plus")} Ajouter un exercice</button><button id="cpOk" class="btn sun wide" type="button" ${p.items.length ? "" : "disabled"}>Enregistrer</button>`;
+    p.items.forEach((x, i) => { const d = document.createElement("div"), judged = activeRules(EXERCISES[x.k]).length > 0; d.className = "itRow"; d.innerHTML = `<div class="itTop"><i data-fig="${x.k}"></i><b>${esc(shortName(EXERCISES[x.k]))}</b><button class="x" type="button" aria-label="Monter" ${i ? "" : "disabled"}>${icon("up")}</button><button class="x" type="button" aria-label="Retirer">${icon("trash")}</button></div><div class="stps"></div><details class="tbl" ${x.note || x.kg ? "open" : ""}><summary>Charge, note minimale, consigne</summary><div class="stack" style="padding-top:12px"><div class="stps"></div>${judged ? "" : "<small>L'app ne note pas la technique de cet exercice : les alertes viennent de l'effort, de la douleur et des répétitions.</small>"}<input class="srch" maxlength="200" placeholder="Consigne pour le client" aria-label="Consigne" value="${esc(x.note)}"></div></details>`;
+      const [up, del] = d.querySelectorAll(".itTop button"), [a, b] = d.querySelectorAll(".stps"), ch = (k) => (v) => { x[k] = v; dirty = true; }; up.onclick = () => { p.items.splice(i - 1, 0, p.items.splice(i, 1)[0]); dirty = true; draw(); }; del.onclick = () => { p.items.splice(i, 1); dirty = true; draw(); };
+      a.append(stepper(x.s, { min: 1, max: 12, lab: "séries", on: ch("s") }), stepper(x.r, { step: isHold(x.k) ? 5 : 1, min: 1, max: 300, lab: isHold(x.k) ? "secondes" : "répétitions", on: ch("r") }), stepper(x.p, { step: 15, max: 600, lab: "s de repos", on: ch("p") }));
+      if (usesKg(x.k)) b.append(stepper(x.kg, { step: kgStep(x.k), max: 500, dec: true, lab: x.kg ? kgLab(x.k) : "kg (0 : au choix)", on: ch("kg") })); if (judged) b.append(stepper(x.min, { step: 5, min: 0, max: 100, lab: "note minimale", on: ch("min") })); d.querySelector("input.srch").onchange = (e) => { x.note = e.target.value.trim(); dirty = true; }; $("planItems").appendChild(d); });
+    putFigs(h); $("planDlg").scrollTop = y; $("cpN").onchange = (e) => { p.nom = e.target.value.trim() || p.nom; dirty = true; }; $("planX").onclick = () => { if (!dirty || confirm("Fermer sans enregistrer ?")) $("planDlg").close(); };
+    $("cpAdd").onclick = () => pickEx("", k => { const s = p.items.at(-1); p.items.push(cleanCPlan({ items: [{ k, s: 3, r: isHold(k) ? 30 : 10, p: s?.p ?? 90 }] }).items[0]); dirty = true; draw(); }); $("cpOk").onclick = () => { $("planDlg").close(); save(D); };
+  };
+  draw(); $("planDlg").showModal(); $("planDlg").scrollTop = 0;
+}
+
+// ----- Fiche : profil, notes, accès -----
+function openClient() {
+  const f = { goal: "muscle", niv: "deb", lieu: "salle", days: 3 };
+  $("routCard").innerHTML = `<div class="sheetTop"><h2>Nouveau client</h2><button class="x" id="routX" type="button" aria-label="Fermer">${icon("x")}</button></div><div class="field"><label for="ncN">Prénom ou surnom</label><input id="ncN" maxlength="60" autocomplete="off"></div><div class="field"><b>Son objectif</b><div class="goals" role="group" aria-label="Objectif">${Object.entries(CGOAL).map(([k, g]) => `<button type="button" data-g="${k}" aria-pressed="${f.goal === k}" style="--c:${AV[k]}">${g.nom}</button>`).join("")}</div></div><button class="btn sun wide" id="ncOk" type="button">Ajouter</button>`;
+  $("routX").onclick = () => $("routDlg").close(); $("routCard").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { f.goal = b.dataset.g; $("routCard").querySelectorAll("[data-g]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  $("ncOk").onclick = async () => { const nom = $("ncN").value.trim(); if (!nom) { toast("Il manque son prénom."); $("ncN").focus(); return; } if (CO.clients.size >= 1000) return toast("1 000 clients au plus."); const c = cleanClient({ id: uuid(), shared: { nom, days: 3 }, priv: { goal: f.goal, made: Date.now() } }); await putClient(c); $("routDlg").close(); cv = { ...cv, id: c.id, tab: "prog", k: null }; renderClients(); scrollTo(0, 0); openTpl(c); };
+  $("routDlg").showModal(); $("ncN").focus();
+}
+function tabFiche(c, h) {
+  h.innerHTML = `<div class="card"><h2>Profil</h2><div class="field"><label for="fiN">Prénom ou surnom</label><input id="fiN" maxlength="60" value="${esc(c.shared.nom)}"></div>${FORM.slice(1, 3).map(([k, t, o]) => `<div class="field"><b>${t.replace("Ton", "Son")}</b><div class="opts" role="group" aria-label="${t}">${o.map(([v, l]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${c.priv[k] === v}">${l.replace("Je débute", "Débutant").replace("J'ai l'habitude", "Habitué")}</button>`).join("")}</div></div>`).join("")}</div>
+    <div class="card"><h2>Rien que pour toi</h2><p>Ton client ne voit jamais cette partie.</p><div class="field"><label for="fiL">Blessures, limites</label><textarea id="fiL" rows="2" maxlength="600">${esc(c.priv.limits)}</textarea></div><div class="field"><label for="fiT">Notes</label><textarea id="fiT" rows="5" maxlength="4000">${esc(c.priv.notes)}</textarea></div></div>
+    <div class="card"><h2>Son téléphone</h2><p>${c.linked ? `Relié ${ago(c.joined)}.` : "Pas relié."}</p><button class="btn ghost wide" type="button" id="fiI">${c.linked ? "Nouveau téléphone : créer un code" : "Créer un code"}</button>${c.linked ? `<button class="btn ghost wide danger" type="button" id="fiU">Couper son accès</button>` : ""}</div>
+    <div class="card"><button class="btn ghost wide" type="button" id="fiA">${c.priv.arch ? "Remettre dans la liste" : "Archiver"}</button><button class="btn ghost wide danger" type="button" id="fiD">${icon("trash")} Supprimer définitivement</button></div>`;
+  $("fiN").onchange = (e) => { c.shared.nom = cTxt(e.target.value.trim(), 60) || c.shared.nom; putClient(c); }; $("fiL").onchange = (e) => { c.priv.limits = cTxt(e.target.value, 600); putClient(c); }; $("fiT").onchange = (e) => { c.priv.notes = cTxt(e.target.value, 4000); putClient(c); };
+  h.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => { c.priv[b.dataset.k] = b.dataset.v; await putClient(c); renderClient(c); }); $("fiI").onclick = () => invite(c);
+  if ($("fiU")) $("fiU").onclick = async () => { if (!confirm(`Couper l'accès de ${c.shared.nom} ? Ses séances déjà reçues restent ici.`)) return; try { await coachAuth.rpc("coach_unlink", { p_client: c.id }); await coachSync(); renderClients(); } catch (e) { toast(syncMsg(e)); } };
+  $("fiA").onclick = async () => { c.priv.arch = !c.priv.arch; await putClient(c); cv.id = null; renderClients(); }; $("fiD").onclick = async () => { if (!confirm(`Supprimer ${c.shared.nom}, son programme et toutes ses séances ? C'est définitif.`)) return; await dropClient(c.id); cv.id = null; renderClients(); toast(navigator.onLine || !syncOn() ? "Client supprimé." : "Supprimé ici. La base le sera dès que tu auras du réseau."); };
+}
+function openMsg(c, txt = "", k = null, al = null) {
+  $("routCard").innerHTML = `<div class="sheetTop"><h2>Message pour ${esc(c.shared.nom)}</h2><button class="x" id="routX" type="button" aria-label="Fermer">${icon("x")}</button></div><div class="field"><textarea id="msT" rows="5" maxlength="600" aria-label="Message">${esc(txt)}</textarea></div>${k ? `<p class="note" style="text-align:left">Avec la fiche « ${esc(shortName(EXERCISES[k]))} ».</p>` : ""}<p class="note" style="text-align:left">Il le verra à l'accueil de l'app. Il ne peut pas répondre ici, seulement commenter ses séances.</p><button class="btn sun wide" id="msOk" type="button">Envoyer</button>`;
+  $("routX").onclick = () => $("routDlg").close(); $("msOk").onclick = async () => { const t = $("msT").value.trim(); if (!t) return; c.shared.msgs = [...c.shared.msgs, { id: uuid(), at: Date.now(), txt: t, k }].slice(-20); if (al) c.priv.seen[al.key] = Date.now(); await putClient(c); $("routDlg").close(); renderClient(c); toast(navigator.onLine ? "Message envoyé." : "Il partira dès que tu auras du réseau."); }; $("routDlg").showModal();
+}
+async function invite(c) {
+  if (!syncOn()) return infoSheet("Pas encore possible", "<p>La synchro n'est pas encore branchée. Prépare tes clients, tu pourras les inviter ensuite.</p>"); if (!coachAuth.on) return openLogin();
+  if (c.linked && !confirm("Un nouveau code coupera son téléphone actuel dès qu'il sera utilisé. Continuer ?")) return;
+  try { await coachSync(); if (c.dirty) await coachSync(); if (c.dirty || CO.clients.get(c.id)?.dirty) throw CO.err || new SyncError("net"); const code = await coachAuth.rpc("coach_invite", { p_client: c.id }), app = location.origin + location.pathname, t = `Salut ${c.shared.nom} ! Pour ton suivi :\n1. Ouvre ${app} et installe l'app sur ton écran d'accueil.\n2. Ouvre l'app installée, puis Réglages, « J'ai un coach ».\n3. Entre ce code : ${code}\nIl marche une fois, pendant 7 jours.`;
+    infoSheet("Code pour " + c.shared.nom, `<p class="code" id="ivC">${esc(code)}</p><p>Valable 7 jours, une seule fois. Envoie-le seulement à ${esc(c.shared.nom)} : il donne accès à son programme.</p><button class="btn sun wide" type="button" id="ivS">${icon("share")} Envoyer l'invitation</button>`);
+    $("ivS").onclick = async () => { try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast("Invitation copiée."); } } catch (e) { if (e?.name !== "AbortError") toast("Envoi impossible. Donne-lui le code."); } }; }
+  catch (e) { toast(syncMsg(e.kind ? e : new SyncError("srv", e.message))); }
+}
+function openLogin() {
+  $("routCard").innerHTML = `<div class="sheetTop"><h2>Compte coach</h2><button class="x" id="routX" type="button" aria-label="Fermer">${icon("x")}</button></div><form id="lgF" class="stack"><div class="field"><label for="lgE">E-mail</label><input id="lgE" type="email" autocomplete="username" required></div><div class="field"><label for="lgP">Mot de passe</label><input id="lgP" type="password" autocomplete="current-password" required></div><p id="lgM" role="alert" class="note" style="text-align:left"></p><button class="btn sun wide" id="lgOk">Me connecter</button></form>`;
+  $("routX").onclick = () => $("routDlg").close(); $("lgF").onsubmit = async (e) => { e.preventDefault(); $("lgOk").disabled = true; $("lgM").textContent = "Connexion…";
+    try { await loadCo(); const s = await coachAuth.password($("lgE").value.trim(), $("lgP").value); if (CO.uid && CO.uid !== s.u) await wipeCo(); CO.state = ""; await coachSync(); if (CO.state !== "ok") { const m = syncLine().replace(/<[^>]+>/g, ""); if (CO.state === "srv") await coachAuth.out(); throw new SyncError("own", m); } if (!CO.bk) { CO.bk = Date.now(); saveCo(); } $("routDlg").close(); paintSetCoach(); go("clients"); }
+    catch (x) { if ($("lgM")) { $("lgM").textContent = x.kind === "own" ? x.message : x.message === "invalid_credentials" ? "E-mail ou mot de passe incorrect." : x.message === "email_not_confirmed" ? "Ce compte n'est pas confirmé dans Supabase." : syncMsg(x); $("lgOk").disabled = false; } } };
+  $("routDlg").showModal();
+}
+async function logoutCoach() {
+  await coachSync(); const n = [...CO.clients.values()].filter(c => c.dirty).length + CO.del.length; if (!confirm(n ? `${plural(n, "changement")} pas encore envoyé${n > 1 ? "s" : ""} : les perdre et se déconnecter ?` : "Se déconnecter ? Les clients seront retirés de cet appareil, ils restent dans la base.")) return; await coachAuth.out(); await wipeCo(); cv.id = null; paintSetCoach(); paintNav(); toast("Déconnecté.");
+}
+// ----- Côté client : « Mon coach » -----
+const cleanMy = (m) => isObj(m) && isId(m.id) ? { id: m.id, coach: cTxt(m.coach, 60), shared: cleanShared(m.shared), opt: { bw: !!m.opt?.bw, pain: m.opt?.pain !== false, txt: m.opt?.txt !== false }, q: arr(m.q, 400).filter(x => isObj(x) && x.id && isObj(x.data)), read: arr(m.read, 60).map(x => cTxt(x, 40)), done: isObj(m.done) ? m.done : {}, last: cTxt(m.last, 30), sent: cNum(m.sent, 0, 4e12, 0), cut: !!m.cut } : null;
+let my = cleanMy(store.get("fcMy", null)), myBusy = null, mySt = ""; const saveMy = () => store.set("fcMy", my);
+const coachNom = () => my.coach || "Ton coach";
+function mySync() {
+  if (!my || my.cut || !syncOn()) return Promise.resolve(); if (myBusy) return myBusy;
+  return myBusy = (async () => {
+    try {
+      let more = true;
+      while (more && my) {
+        const out = my.q.filter(x => !x.hold).slice(0, 20), was = JSON.stringify(my.shared), j = await myAuth.rpc("client_sync", { p_results: out.map(x => ({ id: x.id, data: x.data })) }); if (!my) return;
+        if (!j?.linked) { my.cut = true; saveMy(); mySt = "cut"; break; }
+        const ids = new Set(out.map(x => x.id)); my.q = my.q.filter(x => !ids.has(x.id)); if (out.length) my.sent = Date.now(); my.coach = cTxt(j.coach, 60); my.shared = cleanShared(j.shared); saveMy(); mySt = "ok"; more = my.q.some(x => !x.hold) && out.length > 0;
+        if (was !== JSON.stringify(my.shared) && $("today").classList.contains("active") && !document.querySelector("dialog[open]")) renderToday();
+      }
+    } catch (e) { mySt = e.kind || "srv"; if (e.kind === "auth" && my) { my.cut = true; saveMy(); } if (!e.kind) console.warn(e); } finally { myBusy = null; paintSetCoach(); }
+  })();
+}
+const myPlans = () => my?.shared.prog?.plans || [];
+function myNext() { const P = myPlans(), i = P.findIndex(p => p.id === my.last); return P[(i + 1) % P.length]; }
+const myWeek = () => { const m = +monday(Date.now()).setHours(0, 0, 0, 0); return new Set(Object.entries(my.done).filter(([, t]) => t >= m).map(([k]) => k)); };
+function myCard() {                                             // tout en haut de l'accueil
+  if (!my) return ""; const P = my.shared.prog, msgs = my.shared.msgs.filter(m => !my.read.includes(m.id)), wait = my.q.length;
+  const mh = msgs.map(m => `<div class="card coMsg"><small>${esc(coachNom())} t'écrit</small><p>${esc(m.txt)}</p><div class="row">${m.k ? `<button class="btn primary small" type="button" data-mk="${m.k}">Voir la fiche</button>` : ""}<button class="btn ghost small" type="button" data-mr="${esc(m.id)}">J'ai lu</button></div></div>`).join(""), cut = my.cut ? `<p class="tipBox">Le lien avec ton coach est coupé. Demande-lui un nouveau code, puis entre-le dans Réglages.</p>` : wait ? `<p class="tipBox" role="status">${plural(wait, "séance")} à envoyer dès que tu as du réseau.</p>` : "";
+  if (!P) return mh + cut + (workout ? "" : `<div class="hero next"><small>Suivi par ${esc(coachNom())}</small><b>Ton programme arrive</b><small>Il s'affichera ici dès que ton coach l'aura envoyé.</small></div>`);
+  const n = myNext(), W = myWeek(), wk = Math.floor((Date.now() - P.at) / 6048e5) + 1;
+  return mh + cut + (workout ? "" : `<div class="hero next"><small>${esc(P.nom)}, avec ${esc(coachNom())} · ${wk > P.weeks ? "programme terminé" : `semaine ${Math.max(1, wk)} sur ${P.weeks}`}</small><b>${esc(n.nom)}</b><div class="figs big">${n.items.slice(0, 5).map(x => `<i data-fig="${x.k}"></i>`).join("")}</div><small>${planSub(n)}</small><button class="btn sun wide" type="button" data-my="${n.id}">${icon("play")} Voir et lancer</button></div>`)
+    + `<div class="card"><h2>Choisis ta séance</h2><div>${P.plans.map(p => planRow(p, W.has(p.id) ? "Faite cette semaine" : "").replace("data-plan", "data-my")).join("")}</div></div>`;
+}
+function bindMy(h) {
+  h.querySelectorAll("[data-my]").forEach(b => b.onclick = () => openMyPlan(myPlans().find(p => p.id === b.dataset.my)));
+  h.querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { my.read = [...my.read, b.dataset.mr].slice(-60); saveMy(); renderToday(); }); h.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { openEx(b.dataset.mk); $("howBtn").onclick(); });
+}
+function openMyPlan(p) {
+  edit = null;
+  $("planCard").innerHTML = `<div class="sheetTop"><h2>${esc(p.nom)}</h2><button class="x" id="planX" type="button" aria-label="Fermer">${icon("x")}</button></div><p class="note" style="text-align:left">${planSub(p)}</p><div>${p.items.map(x => `<div class="doneRow"><i data-fig="${x.k}"></i><div><b>${esc(shortName(EXERCISES[x.k]))}</b><small>${x.s} × ${x.r}${isHold(x.k) ? " s" : ""}${x.kg ? ` à ${numFr(x.kg)} kg` : ""}, repos ${x.p} s</small>${x.note ? `<small class="cNote">${esc(x.note)}</small>` : ""}</div></div>`).join("")}</div><button id="planGo" class="btn sun wide" type="button">${icon("play")} Lancer la séance</button>`;
+  putFigs($("planCard")); $("planX").onclick = () => $("planDlg").close(); $("planGo").onclick = () => { $("planDlg").close(); startWorkout({ ...p, coach: { prog: my.shared.prog.id, plan: p.id, inc: my.shared.prog.inc, at: my.shared.prog.at } }); }; $("planDlg").showModal(); $("planDlg").scrollTop = 0;
+}
+// Charge d'une séance de coach : celle du coach, puis sa règle de progression
+function coachLoad(x, m, L) {
+  if (!usesKg(x.k) || isHold(x.k)) return { kg: 0, txt: "" };
+  const last = L.filter(r => r.exKey === x.k && r.kg > 0 && r.reps > 0), M = myRpe[x.k], plan = { kg: x.kg, txt: `Ton coach a prévu ${numFr(x.kg)} kg.` };
+  if (x.kg && (!M || M.g !== x.kg || !last.length)) return plan;    // première fois, ou charge changée par le coach
+  if (!last.length || !m.inc) return x.kg ? plan : advice(x.k, x.r, L);
+  const day = last.filter(r => dayKey(r.date) === dayKey(last[0].date)), kg = Math.max(...day.map(r => r.kg)), sc = day.filter(r => r.score != null);
+  const top = M && !(M.e > 8) && day.length >= x.s && day.every(r => r.reps >= x.r && r.kg === kg) && !day.some(r => r.eff === "dur") && (!sc.length || avg(sc.map(r => r.score)) >= x.min);
+  return top ? { kg: kg + m.inc, up: true, txt: `Tout était réussi à ${numFr(kg)} kg : ajoute ${numFr(m.inc)} kg, comme prévu par ton coach.` } : { kg, txt: `Garde ${numFr(kg)} kg et vise toutes les répétitions.` };
+}
+let myRpe = store.get("fcRpe", {}); if (!isObj(myRpe)) myRpe = {};   // par exercice : e = dernier effort, g = charge que le coach avait prévue
+
+// ----- Fin de séance : bilan pour le coach -----
+async function buildResult(w, durMs) {
+  const ks = [], ex = []; for (const x of w.plan0) if (!ks.includes(x.k)) ks.push(x.k); for (const e of w.log) if (!ks.includes(e.k)) ks.push(e.k);
+  await Promise.all(w.log.map(e => e.pending));
+  for (const k of ks) {
+    const p = w.plan0.filter(x => x.k === k), f = {}, s = [];
+    for (const e of w.log.filter(y => y.k === k)) { const r = e.id ? await dbGet(e.id).catch(() => null) : null; for (const [id, v] of Object.entries(r?.faults || {})) { const c = f[id] ??= [0, 0]; c[0] += v[0]; c[1] += v[1]; } s.push([e.heldMs != null ? Math.round(e.heldMs / 1000) : e.reps, e.kg || 0, e.score ?? null, e.score != null ? r?.repScores?.length || 0 : 0]); }
+    ex.push({ k, p: p.length ? [p.reduce((a, x) => a + x.s, 0), p[0].r, p[0].kg || 0] : null, min: p[0]?.min ?? MIN_DEF, rpe: null, s, f });
+  }
+  return { v: 1, t0: w.t0, dur: durMs, prog: w.coach.prog, plan: w.coach.plan, nom: w.nom, ex };
+}
+async function coachReport(w, durMs) {
+  if (!my || !w.coach) return; const slot = document.createElement("div"); slot.className = "card coRep"; $("wkBody").firstElementChild.after(slot);
+  my.last = w.coach.plan; my.done[w.coach.plan] = w.t0; const item = { id: w.id, hold: true, data: await buildResult(w, durMs) }; if (!my) return; my.q.push(item); saveMy(); for (const e of item.data.ex) if (e.s.length) myRpe[e.k] = { e: null, g: e.p?.[2] || 0 }; store.set("fcRpe", myRpe);
+  const d = item.data, ks = d.ex.filter(e => e.s.length), rng = (id, l) => `<label class="rng"><span>${l}</span><output id="${id}O">?</output><input type="range" id="${id}" min="1" max="10" value="5" class="un"></label>`; let pain = false;
+  slot.innerHTML = `<h2>Bilan pour ${esc(coachNom())}</h2><p>C'était dur à quel point ? 1 : très facile, 10 : impossible d'en faire une de plus.</p>${ks.map((e, i) => rng("rp" + i, esc(shortName(EXERCISES[e.k])))).join("")}
+    ${my.opt.pain ? `<div class="field"><b>Une douleur ?</b><div class="opts" role="group" aria-label="Douleur"><button type="button" data-pn="0" aria-pressed="true">Non</button><button type="button" data-pn="1" aria-pressed="false">Oui</button></div></div><div id="pnB" class="stack" hidden><div class="field"><label for="pnZ">Où ?</label><select id="pnZ">${ZONES.map(z => `<option>${z}</option>`).join("")}</select></div>${rng("pnN", "Force de la douleur")}<p class="tipBox">Arrête l'exercice qui fait mal. Si la douleur dure, est forte ou s'accompagne d'un malaise, vois un médecin : ton coach ne peut pas faire de diagnostic.</p></div>` : ""}
+    ${my.opt.txt ? `<div class="field"><label for="rpT">Un mot pour ton coach (facultatif)</label><textarea id="rpT" rows="2" maxlength="500"></textarea></div>` : ""}<details class="tbl"><summary>Ce qui part</summary><p>Séance, exercices, séries, charges, notes de technique, défauts mesurés, tes réponses ci-dessus${my.opt.bw ? " et ton dernier poids" : ""}. Jamais de vidéo ni d'image.</p></details><button class="btn sun wide" type="button" id="rpOk">Envoyer à ${esc(coachNom())}</button>`;
+  slot.querySelectorAll("input.un").forEach(r => { const f = () => { r.classList.remove("un"); $(r.id + "O").textContent = r.value; }; r.oninput = f; r.onclick = f; r.onkeyup = f; });
+  slot.querySelectorAll("[data-pn]").forEach(b => b.onclick = () => { pain = b.dataset.pn === "1"; $("pnB").hidden = !pain; slot.querySelectorAll("[data-pn]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const val = (id) => $(id) && !$(id).classList.contains("un") ? +$(id).value : null;
+  $("rpOk").onclick = () => {
+    if (!my) return; if (pain && val("pnN") == null) { toast("Indique la force de la douleur."); return; }
+    ks.forEach((e, i) => { e.rpe = val("rp" + i); if (myRpe[e.k]) myRpe[e.k].e = e.rpe; }); store.set("fcRpe", myRpe); if (pain) d.pain = { z: $("pnZ").value, n: val("pnN") }; const t = $("rpT")?.value.trim(); if (t) d.txt = t; if (my.opt.bw && body.at(-1)) d.bw = body.at(-1).kg;
+    const q = my.q.find(x => x.id === w.id); if (q) { q.data = d; delete q.hold; } saveMy(); slot.innerHTML = `<h2>C'est noté</h2><p id="rpS">Envoi…</p>`;
+    mySync().then(() => { if (!$("rpS")) return; const left = my?.q.some(x => x.id === w.id); $("rpS").textContent = !left ? `${coachNom()} a reçu ta séance.` : my.cut ? "Le lien avec ton coach est coupé : demande-lui un nouveau code." : "Pas de réseau. Elle partira toute seule dès que tu en auras."; });
+  };
+}
+// Bilan laissé sans réponse : la séance part quand même, sans effort ni douleur
+function releaseHeld() { if (!my?.q.some(x => x.hold)) return; for (const x of my.q) delete x.hold; saveMy(); mySync(); }
+
+// ----- Rejoindre, quitter -----
+function openJoin(code = "") {
+  if (!syncOn()) return infoSheet("Pas encore possible", "<p>La synchro avec un coach n'est pas encore branchée dans cette version.</p>");
+  const ios = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
+  $("routCard").innerHTML = `<div class="sheetTop"><h2>J'ai un coach</h2><button class="x" id="routX" type="button" aria-label="Fermer">${icon("x")}</button></div>${ios ? `<p class="tipBox up">Installe d'abord l'app : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre-la depuis cette icône et entre le code là-bas, sinon il faudra en demander un autre.</p>` : ""}<div class="field"><label for="jnC">Ton code</label><input id="jnC" class="codeIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="0000-0000-0000" value="${esc(code)}"></div>
+    <h3>Ton coach recevra</h3><p>Les séances de son programme : exercices, séries, charges, notes de technique et défauts mesurés, difficulté ressentie. Jamais de vidéo ni d'image.</p><p>C'est gardé dans une base en ligne, que gère le propriétaire de cette app. Tu peux partir et tout effacer quand tu veux, dans Réglages.</p>
+    <h3>Tu choisis d'ajouter</h3>${[["jnP", "Mes douleurs", true], ["jnT", "Mes commentaires", true], ["jnB", "Mon poids", false]].map(([i, l, v]) => `<label class="sw"><span>${l}</span><input id="${i}" type="checkbox" ${v ? "checked" : ""}></label>`).join("")}<p id="jnM" class="note" role="alert" style="text-align:left"></p><button class="btn sun wide" type="button" id="jnOk">J'accepte et je rejoins</button>`;
+  $("routX").onclick = () => $("routDlg").close();
+  $("jnOk").onclick = async () => { const v = $("jnC").value; if (v.replace(/[^0-9a-f]/gi, "").length !== 12) { $("jnM").textContent = "Le code a 12 caractères, chiffres et lettres de A à F."; return; } $("jnOk").disabled = true; $("jnM").textContent = "Connexion…"; const opt = { pain: $("jnP").checked, txt: $("jnT").checked, bw: $("jnB").checked };
+    try { try { await myAuth.anon(); var j = await myAuth.rpc("client_join", { p_code: v }); } catch (e) { if (e.kind !== "auth") throw e; await myAuth.anon(); j = await myAuth.rpc("client_join", { p_code: v }); } if (!j?.linked) throw new SyncError("own", "Code inconnu, déjà utilisé ou expiré. Demande-en un autre à ton coach.");
+      const same = my?.id === j.id; my = cleanMy({ ...(same ? my : {}), id: j.id, coach: j.coach, shared: j.shared, opt, cut: false }); saveMy(); $("routDlg").close(); paintSetCoach(); go("today"); toast(`Te voilà avec ${coachNom()}.`); mySync(); }
+    catch (e) { if ($("jnM")) { $("jnM").textContent = e.kind === "own" ? e.message : syncMsg(e); $("jnOk").disabled = false; } } };
+  if (!$("routDlg").open) $("routDlg").showModal();
+}
+async function leaveCoach() {
+  const er = $("lvE")?.checked; if (!confirm(er ? "Quitter ton coach et effacer tout ce que tu lui as envoyé ?" : "Quitter ton coach ? Il garde les séances déjà reçues.")) return;
+  try { if (!my.cut) await myAuth.rpc("client_leave", { p_erase: !!er }); } catch (e) { if (e.kind === "net") { toast("Il faut du réseau pour quitter ton coach."); return; } }
+  await myAuth.out(); my = null; store.set("fcMy", null); paintSetCoach(); toast(er ? "C'est effacé." : "Tu as quitté ton coach.");
+}
+function paintSetCoach() {
+  const h = $("setCoach"); if (!h || h.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName) && document.activeElement.type !== "checkbox") return;
+  h.innerHTML = `<h2>Entraîneur</h2>${my ? `<p>Tu es suivi par <b>${esc(coachNom())}</b>.${my.cut ? " Le lien est coupé." : my.sent ? ` Dernier envoi ${ago(my.sent)}.` : ""}</p>${[["pain", "Envoyer mes douleurs"], ["txt", "Envoyer mes commentaires"], ["bw", "Envoyer mon poids"]].map(([k, l]) => `<label class="sw"><span>${l}</span><input type="checkbox" data-o="${k}" ${my.opt[k] ? "checked" : ""}></label>`).join("")}${my.cut ? `<button class="btn sun wide" type="button" id="stJ">Entrer un nouveau code</button>` : `<label class="sw"><span>Effacer aussi ce que j'ai envoyé<small>En quittant</small></span><input type="checkbox" id="lvE"></label>`}<button class="btn ghost wide danger" type="button" id="stL">Quitter mon coach</button>` : `<button class="btn ghost wide" type="button" id="stJ">J'ai un coach</button>`}
+    <label class="sw"><span>Je suis coach<small>Ajoute l'onglet Clients. Repas reste à l'accueil.</small></span><input type="checkbox" id="stC" ${CO.on ? "checked" : ""}></label>${CO.on ? `<div class="field"><label for="stN">Ton nom, vu par tes clients</label><input id="stN" maxlength="60" value="${esc(CO.nom)}" autocomplete="name"></div>${coachAuth.on ? `<div class="row"><button class="btn ghost small" type="button" id="stP">Changer mon mot de passe</button><button class="btn ghost small" type="button" id="stO">Me déconnecter</button></div>` : syncOn() ? `<button class="btn primary wide" type="button" id="stI">Me connecter</button>` : `<p class="note" style="text-align:left">Synchro pas encore branchée : tes clients restent sur cet appareil.</p>`}` : ""}`;
+  const on = (id, f, ev = "onclick") => { if ($(id)) $(id)[ev] = f; }; on("stJ", () => openJoin()); on("stL", leaveCoach); on("stI", openLogin); on("stO", logoutCoach);
+  h.querySelectorAll("[data-o]").forEach(b => b.onchange = () => { my.opt[b.dataset.o] = b.checked; saveMy(); }); on("stC", (e) => { CO.on = e.target.checked; saveCo(); paintNav(); paintSetCoach(); if (CO.on) loadCo().then(() => { paintNav(); coachSync(); }); }, "onchange"); on("stN", (e) => { CO.nom = cTxt(e.target.value.trim(), 60); CO.pdirty = true; saveCo(); coachSync(); }, "onchange");
+  on("stP", () => { $("routCard").innerHTML = `<div class="sheetTop"><h2>Nouveau mot de passe</h2><button class="x" id="routX" type="button" aria-label="Fermer">${icon("x")}</button></div><form id="pwF" class="stack"><div class="field"><label for="pwN">12 caractères au moins</label><input id="pwN" type="password" minlength="12" autocomplete="new-password" required></div><button class="btn sun wide">Changer</button></form>`; $("routX").onclick = () => $("routDlg").close(); $("pwF").onsubmit = async (e) => { e.preventDefault(); try { await coachAuth.newPassword($("pwN").value); $("routDlg").close(); toast("Mot de passe changé."); } catch (x) { toast(syncMsg(x)); } }; $("routDlg").showModal(); });
+}
+
+// ----- Sauvegarde, démarrage, reprises -----
+const coachBackup = async () => { if (!CO.on) return null; await loadCo(); return { nom: CO.nom, tpl: CO.tpl, clients: [...CO.clients.values()].map(({ id, shared, priv }) => ({ id, shared, priv })), results: [...CO.res.values()].flat().map(({ key, ...r }) => r) }; };
+async function coachImport(b) {
+  if (!isObj(b)) return 0; await loadCo(); let n = 0; const rs = [];
+  for (const x of arr(b.clients, 1000)) if (isId(x?.id) && !CO.clients.has(x.id) && !CO.del.includes(x.id)) { const c = cleanClient({ ...x, linked: false }); c.dirty = true; c.rev = 1; CO.clients.set(c.id, c); await cdb("readwrite", ["clients"], t => t.objectStore("clients").put(c)); n++; }
+  for (const x of arr(b.results, 100000)) { const d = CO.clients.has(x?.c) && x.id && cleanResult({ ...x, ex: arr(x.ex, 40).map(e => ({ ...e, s: arr(e?.s, 40).map(s => [s?.n, s?.kg, s?.sc, s?.m]) })) }); if (d) rs.push({ ...d, id: cTxt(x.id, 40), c: x.c, key: x.c + "|" + cTxt(x.id, 40) }); }
+  addRes(rs); if (rs.length) await cdb("readwrite", ["results"], t => { for (const r of rs) t.objectStore("results").put(r); });
+  if (!CO.tpl.length) { CO.tpl = arr(b.tpl, 40).map(cleanProg).filter(Boolean); CO.pdirty = CO.tpl.length > 0; } if (n) { CO.on = true; if (!CO.nom) CO.nom = cTxt(b.nom, 60); } saveCo(); paintNav(); paintSetCoach(); coachSync(); return n;
+}
+const pulse = () => { if (document.visibilityState !== "visible") return; coachSync(); mySync(); };
+setInterval(pulse, 45000); addEventListener("online", pulse); document.addEventListener("visibilitychange", pulse);
+paintSetCoach(); paintNav(); if (CO.on) loadCo().then(() => { paintNav(); if (!workout) renderToday(); }).catch(e => toast("Clients illisibles : " + e.message)); if (my) for (const x of my.q) delete x.hold; pulse();
 renderToday();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("today").classList.contains("active")) renderToday(); });   // le jour a pu changer
 
@@ -4775,6 +5269,32 @@ async function runTests() {
   }
   head("Lot 11 : caméra avant / arrière");
   { const was = $("source").value, st0 = store.get("fcCam", null); document.querySelector('#home [data-cam="environment"]').click(); check("Caméra arrière : choisie et retenue", $("source").value === "environment" && store.get("fcCam", "") === "environment" && document.querySelector('#home [data-cam="environment"]').getAttribute("aria-pressed") === "true" && /Arrière/.test($("flipBtn").textContent)); $("source").value = was; $("source").dispatchEvent(new Event("change")); store.set("fcCam", st0 ?? was); }
+  head("Lot 13 : espace coach");
+  {
+    const N = Date.now(), J = 864e5, C = (o = {}) => cleanClient({ id: "11111111-1111-4111-8111-111111111111", shared: { nom: "T", days: 3, prog: { id: "g", at: N - 20 * J, plans: [{ id: "c0", items: [{ k: "squat", s: 3, r: 10 }, { k: "legpress", s: 3, r: 10 }, { k: "plank", s: 2, r: 30 }] }] } }, priv: {}, linked: true, joined: N - 20 * J, ...o });
+    const S = (d, ex, o = {}) => ({ ...cleanResult({ t0: N - d * J, dur: 6e5, nom: "A", ex, ...o }), id: "w" + d }), sq = (sc, m, o = {}) => ({ k: "squat", p: [3, 10, 0], min: 70, s: [[10, 0, sc, m], [10, 0, sc, m], [10, 0, sc, m]], ...o }), T = (r, c = C()) => alertsOf(c, r, N).map(a => a.type).join();
+    const rid = activeRules(EXERCISES.squat)[0].id, lp = (n, rpe, s = 3) => ({ k: "legpress", p: [3, 10, 50], s: Array(s).fill([n, 50, null, 0]), rpe });
+    check("Alerte technique : sous le minimum", T([S(1, [sq(60, 10)])]) === "tech"); check("Pas d'alerte à la note minimale pile", T([S(1, [sq(70, 10)])]) === ""); check("Pas d'alerte avec 3 répétitions mesurées", T([S(1, [{ ...sq(40, 3), s: [[3, 0, 40, 3], [10, 0, null, 0], [10, 0, null, 0]] }])]) === "");
+    check("La note minimale du coach est respectée", T([S(1, [sq(75, 10, { min: 80 })])]) === "tech" && T([S(1, [sq(50, 10, { min: 40 })])]) === ""); check("Seule la dernière séance compte pour la technique", T([S(1, [sq(90, 10)]), S(3, [sq(40, 10)])]) === "");
+    const F = (a, b) => [S(1, [sq(90, 10, { f: { [rid]: [a, 30] } })]), S(3, [sq(90, 10, { f: { [rid]: [b, 30] } })])]; check("Alerte défaut répété : 30 % sur 2 séances", T(F(9, 9)) === "fault"); check("Pas d'alerte : défaut sur une seule séance", T(F(9, 8)) === "" && T(F(20, 0)) === "" && T([F(20, 0)[0]]) === "");
+    check("Alerte douleur, toujours en premier", T([S(1, [sq(50, 10)], { pain: { z: "Genou", n: 4 } })]) === "pain,tech"); check("Pas d'alerte sans douleur, ni après 30 jours", T([S(1, [sq(90, 10)], { pain: null })]) === "" && !T([S(1, [sq(90, 10)]), S(31, [sq(90, 10)], { pain: { z: "Genou", n: 4 } })]).includes("pain"));
+    check("Alerte trop dur : effort 9 deux fois", T([S(1, [lp(10, 9)]), S(3, [lp(10, 9)])]) === "hard"); check("Alerte trop dur : répétitions ou séries manquées deux fois", T([S(1, [lp(8, 7)]), S(3, [lp(10, 7, 2)])]) === "hard"); check("Pas d'alerte : dur une seule fois", T([S(1, [lp(10, 9)]), S(3, [lp(10, 8)])]) === "");
+    check("Alerte trop facile", T([S(1, [lp(10, 5)]), S(3, [lp(12, 3)])]) === "easy"); check("Pas trop facile : non noté, à 6, ou incomplet", T([S(1, [lp(10, 5)]), S(3, [lp(10, null)])]) === "" && T([S(1, [lp(10, 6)]), S(3, [lp(10, 5)])]) === "" && T([S(1, [lp(9, 5)]), S(3, [lp(10, 5)])]) === "");
+    check("Alerte absent après 7 jours", T([S(8, [sq(90, 10)])]) === "absent" && T([]) === "absent"); check("Pas absent : 6 jours, pas relié, ou programme tout neuf", T([S(6, [sq(90, 10)])]) === "" && T([], C({ linked: false })) === "" && T([], (() => { const c = C(); c.shared.prog.at = N - J; return c; })()) === "");
+    { const c = C(), r = [S(1, [sq(60, 10)])]; c.priv.seen[alertsOf(c, r, N)[0].key] = N; check("Alerte traitée : disparaît", T(r, c) === ""); check("…et revient avec une nouvelle séance ratée", T([{ ...S(0, [sq(55, 10)]), id: "w0" }, ...r], c) === "tech"); }
+    check("Exercice retiré du programme : plus d'alerte", T([S(1, [{ ...sq(40, 10), k: "pushup" }])]) === "");
+    check("Gainage noté au temps", T([S(1, [{ k: "plank", p: [2, 30, 0], min: 70, s: [[30, 0, 40, 0], [30, 0, 50, 0]] }])]) === "tech");
+    let bad = []; for (const goal in CGOAL) for (const niv of ["deb", "hab"]) for (const lieu of ["salle", "halt", "corps"]) for (const days of [2, 3, 4, 5]) { const p = makeCoachProg({ goal, niv, lieu, days }), I = p?.plans.flatMap(x => x.items) || []; if (!p || p.plans.length !== days || p.plans.some(x => x.items.length < 4 || new Set(x.items.map(y => y.k)).size !== x.items.length) || I.some(x => !EXERCISES[x.k] || (lieu === "corps" && usesKg(x.k)))) bad.push([goal, niv, lieu, days]); if (goal === "endurance" && I.some(x => !isHold(x.k) && (x.r <= 15 || x.p >= 90))) bad.push("endurance"); if (goal === "force" && niv === "hab" && lieu === "salle" && !I.some(x => x.r === 5 && x.p >= 180)) bad.push("force"); }
+    check("144 programmes de coach valides, conformes aux règles citées", !bad.length, JSON.stringify(bad.slice(0, 4)));
+    { const p = makeCoachProg({ goal: "muscle", niv: "hab", lieu: "salle", days: 4 }), n = {}; for (const x of p.plans.flatMap(y => y.items)) n[TAGS[x.k][0]] = (n[TAGS[x.k][0]] || 0) + x.s; out.push(`Séries par muscle, « Prendre du muscle » habitué 4 jours : ${JSON.stringify(n)}`); }
+    check("Chaque objectif cite ses sources", Object.values(CGOAL).every(g => g.src.length && g.src.every(k => SOURCES[k]?.url) && g.choix));
+    { const e = cleanResult({ t0: N, nom: "<img src=x onerror=alert(1)>\u202e", ex: [{ k: "__proto__" }, { k: "squat", s: [[1e9, -5, 900, "x"], "x"], f: { nimporte: [1, 2], [rid]: ["a", 5] }, rpe: 99 }], pain: { z: "<b>", n: 3 } }); check("Résultat piégé : borné et nettoyé", e.ex.length === 1 && e.ex[0].s.length === 1 && e.ex[0].s[0].n === 3600 && e.ex[0].s[0].kg === 0 && e.ex[0].s[0].sc === 100 && e.ex[0].rpe === 10 && !("nimporte" in e.ex[0].f) && !e.pain && !e.nom.includes("\u202e")); }
+    check("Données absurdes refusées", [null, [], "x", 5, {}, { t0: "x" }].every(x => cleanResult(x) === null) && cleanProg({ plans: [{ items: [{ k: "nexistepas" }] }] }) === null && cleanShared(null).prog === null);
+    { const keep = myRpe, x = { k: "legpress", s: 2, r: 10, kg: 50, min: 70 }, L = (kg, reps, o = {}) => [0, 1].map(i => ({ exKey: "legpress", kg, reps, date: N - J + i, score: null, ...o })), m = { inc: 2.5 };
+      myRpe = {}; const a = coachLoad(x, m, L(40, 10)); myRpe = { legpress: { e: 7, g: 50 } }; const b = coachLoad(x, m, L(50, 10)), c = coachLoad(x, m, L(50, 9)), d = coachLoad(x, { inc: 0 }, L(60, 10)), e2 = coachLoad({ ...x, kg: 45 }, m, L(50, 10)); myRpe = { legpress: { e: 9, g: 50 } }; const f = coachLoad(x, m, L(50, 10)); myRpe = keep;
+      check("Charge : celle du coach, puis sa progression", a.kg === 50 && b.kg === 52.5 && c.kg === 50 && d.kg === 50 && e2.kg === 45 && f.kg === 50, [a, b, c, d, e2, f].map(z => z.kg).join()); }
+    { const w = [["sb_se", "cret_"], ["service", "_role"]].map(x => x.join("")), h = document.documentElement.innerHTML; check("Aucune clé secrète dans l'app", !w.some(x => h.includes(x)) && (!SYNC.key || SYNC.key.startsWith("sb_publishable_"))); }
+  }
   head("Fenêtres vraiment visibles");
   for (const d of document.querySelectorAll("dialog")) { const was = d.open; if (!was) d.showModal(); check(`Fenêtre ${d.id} affichée une fois ouverte`, getComputedStyle(d).display !== "none" && d.getBoundingClientRect().height > 20); if (!was) d.close(); }
   head("Lot 12 : comptage adaptatif, repas");
@@ -4794,7 +5314,7 @@ async function runTests() {
   }
   head("Lot 5 : téléphone, voix, arrêt sûr");
   const nap = (ms) => new Promise(r => setTimeout(r, ms));
-  check("Version affichée", APP_VERSION === "8.0" && /8\.0/.test($("ver").textContent), $("ver").textContent);
+  check("Version affichée", APP_VERSION === "9.0" && /9\.0/.test($("ver").textContent), $("ver").textContent);
   check("Texte du coach : court = très gros (≥ 36 px)", cueSize("Bien !") >= 36 && cueSize("Bien !") > cueSize("x".repeat(80)));
   check("Texte du coach : long reste lisible (≥ 22 px)", cueSize("x".repeat(160)) >= 22);
   check("Parole : première phrase seulement", shortSpeech("Descends plus bas. Pousse les talons dans le sol.") === "Descends plus bas.");
@@ -4875,7 +5395,7 @@ $("installBtn").addEventListener("click", async () => { if (!installEvt) return;
 addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; toast("FormCoach est installé sur ton appareil."); });
 
 window.FormCoach = { angleDeg, detectView, RepEngine, HoldEngine, EXERCISES, SOURCES, simulateMetrics, synthSquat, synthPlank, loadLandmarker, renderSummary, openWhy, go, startSession, processFrame, getSession: () => session,
-  parseCommand, placementReport, setPaused, restartSession, localAnswer, lineChart, smoothPath, renderHistory, saveSession, missingFiles, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice, voice, cueSize, shortSpeech, requestStop, noBodyTick, lead, APP_VERSION, SR_OK, FIG, allMetrics, fitLearn, learnedEx, exFor, canLearn, ESSAI, makeProgram, startWorkout, importAll, makeBackup, READY, renderWk, getWorkout: () => workout, NUT, nutPlan, renderFood, cleanNut, getFlow: () => flow, startRoutine, flowStep, recapImage, renderToday, stream: () => stream };
+  parseCommand, placementReport, setPaused, restartSession, localAnswer, lineChart, smoothPath, renderHistory, saveSession, missingFiles, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice, voice, cueSize, shortSpeech, requestStop, noBodyTick, lead, APP_VERSION, SR_OK, FIG, allMetrics, fitLearn, learnedEx, exFor, canLearn, ESSAI, makeProgram, startWorkout, importAll, makeBackup, READY, renderWk, getWorkout: () => workout, CO, coachSync, mySync, getMy: () => my, alertsOf, cleanResult, cleanProg, cleanShared, cleanClient, makeCoachProg, CGOAL, cdb, renderClients, loadCo, coachLoad, NUT, nutPlan, renderFood, cleanNut, getFlow: () => flow, startRoutine, flowStep, recapImage, renderToday, stream: () => stream };
 </script>
 </body>
 </html>
