@@ -1,4 +1,4 @@
-# FormCoach 9.0
+# FormCoach 9.1
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -56,3 +56,11 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 - Côté client (Réglages, « J'ai un coach ») : un code suffit, sans e-mail. Séances du coach, effort de 1 à 10, douleur, commentaire. Le client peut partir et tout effacer.
 - Synchro automatique par une base Supabase, déjà branchée (réglages expliqués dans ACTIVER_LA_SYNCHRO.md). Sans réseau, tout est gardé puis envoyé au retour. Jamais de vidéo ni d'image.
 - Limite : 66 exercices sur 156 ont une note de technique. Les alertes arrivent quand l'app du coach est ouverte.
+
+## Nouveau dans la version 9.1
+
+- Cadrage adaptatif : zoom automatique jusqu'à 2,5× quand tu es loin, 0,5× quand tu es trop près (seulement si le téléphone donne cet objectif au navigateur), choix manuel 1× / 2× pendant la série.
+- Angle : le trois quarts est accepté pour les exercices de profil, avec correction de l'angle. Du mauvais côté, l'app demande une fois de tourner, puis compte sans noter.
+- Progrès : courbe hebdomadaire (volume, séries, technique, jours), aussi pour chaque client du coach, et export vers un tableur (CSV).
+- Écran de la série : consigne plus petite, compteur et zoom séparés.
+- Limite : testé avec une caméra simulée, pas encore sur un vrai iPhone.

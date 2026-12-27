@@ -298,6 +298,14 @@
   .coMsg { background: #cfd8f7; color: var(--on); } .coMsg small { color: #33433d; font-weight: 700; } .coMsg p { font-size: 1.15rem; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; } .coMsg .btn.ghost { color: var(--on); box-shadow: inset 0 0 0 2px rgba(20,33,29,.4); } .coMsg .btn.primary { background: var(--on); color: #fff; } .cNote { color: #ffe2a6 !important; font-weight: 700; }
   .doneRow .cNote { display: block; }
   .rng { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; font-weight: 800; } .rng output { font-size: 1.5rem; font-weight: 1000; min-width: 34px; text-align: right; } .rng input { grid-column: 1 / -1; width: 100%; height: 40px; accent-color: var(--sun); } .rng input.un { accent-color: #6b7c75; }
+  /* ==== 9.1 ==== */
+  #stage { overflow: hidden; } #stage video, #stage canvas { transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+  #zoomBar { pointer-events: auto; display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(12,20,18,.72); width: max-content; margin-top: 62px; } #zoomBar button { min-width: 46px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 99px; background: none; color: #fff; font: inherit; font-weight: 800; font-size: .98rem; font-variant-numeric: tabular-nums; } #zoomBar button[aria-pressed="true"] { background: var(--sun); color: var(--on); }
+  .workC { gap: 14px; } .wkTop { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; } .wkTop h2 { margin-bottom: 8px; } .wkTop .wkN { display: block; font-size: 3.4rem; font-weight: 1000; letter-spacing: -.05em; line-height: .95; font-variant-numeric: tabular-nums; } .wkTop span { color: var(--soft); font-weight: 700; } .wkTop em { font-style: normal; font-weight: 1000; font-size: 1.25rem; text-align: right; color: #ffcf7a; } .wkTop em.up { color: var(--go); } .wkTop em small { display: block; max-width: 130px; font-size: .84rem; font-weight: 700; color: var(--soft); line-height: 1.2; } .workC .calc th { text-align: left; color: var(--soft); font-size: .9rem; }
+  .hud.top .chips { max-width: calc(100% - clamp(148px, 42vw, 210px) - 10px); } #counter { flex: none; } #zoomBar button { white-space: nowrap; }
+  #cue { position: relative; font-size: calc(var(--cs, 36px) * .8 * var(--tz)); padding: 12px 18px; } #cue:has(.why) { padding-right: 74px; text-align: left; min-height: 68px; align-content: center; } #cue .why { position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 48px; height: 48px; min-height: 48px; margin: 0; padding: 0; border-radius: 50%; font-size: 0; } #cue .why::after { content: "?"; font-size: 1.5rem; font-weight: 1000; } #wave { height: 48px; border-radius: 18px; }
+  .workC .opts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .workC .opts button { padding: 0 2px; font-size: .92rem; min-width: 0; }
+  @media (prefers-reduced-motion: reduce) { #stage video, #stage canvas { transition: none; } }
 </style>
 </head>
 <body>
@@ -372,6 +380,7 @@
     <div class="field"><label for="source">Source</label>
       <select id="source"><option value="user">Caméra avant (selfie)</option><option value="environment">Caméra arrière</option><option value="file">Une vidéo de mon appareil</option></select></div>
     <div class="field" id="fileField" style="display:none"><label for="file">Choisis une vidéo</label><input id="file" type="file" accept="video/*"></div>
+    <div class="tipBox"><h3>Cadrage automatique</h3><p>Loin, je zoome sur toi. Trop près, je passe en 0,5× si ton téléphone le permet. Pour choisir toi-même, touche 1× ou 2× pendant la série.</p></div>
     <div class="field"><label for="model">Suivi du corps</label>
       <select id="model"><option value="lite">Rapide (téléphone ancien)</option><option value="full" selected>Précis</option></select></div>
     <label class="sw"><span>Filmer ma séance<small>La vidéo reste sur cet appareil</small></span><input id="recOn" type="checkbox"></label>
@@ -401,7 +410,7 @@
 <section id="live" class="screen">
   <div id="stage"><video id="video" playsinline muted></video><canvas id="canvas"></canvas></div>
   <div class="hud top">
-    <div class="chips"><span class="chip" id="viewChip">Vue : —</span><span class="chip" id="recChip">● Filme</span><span class="chip" id="fps">— FPS</span><button id="flipBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg><span></span></button></div>
+    <div class="chips"><span class="chip" id="viewChip">Vue : —</span><span class="chip" id="recChip">● Filme</span><span class="chip" id="fps">— FPS</span><button id="flipBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg><span></span></button><div id="zoomBar" role="group" aria-label="Cadrage"></div></div>
     <div id="counter"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="ringArc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
       <div class="in"><div class="n" id="repN">0</div><div class="goal" id="repGoal">sur 10</div><div class="last" id="repLast"></div></div></div>
   </div>
@@ -435,7 +444,7 @@
 <section id="history" class="screen page">
   <h1>Tes progrès</h1>
   <div class="opts" id="histTabs" role="group" aria-label="Partie"><button type="button" data-t="vue">Résumé</button><button type="button" data-t="ex">Exercices</button><button type="button" data-t="corps">Poids</button><button type="button" data-t="liste">Journal</button></div>
-  <div class="stack" data-tab="vue"><div class="card" id="calCard"></div><div class="card" id="musCard"></div><div class="card" id="badgeCard"></div><div class="card" id="wksCard"></div></div>
+  <div class="stack" data-tab="vue"><div class="card" id="workCard"></div><div class="card" id="calCard"></div><div class="card" id="musCard"></div><div class="card" id="badgeCard"></div><div class="card" id="wksCard"></div></div>
   <div class="stack" data-tab="ex"><p id="progNone">Fais une première série : tes courbes apparaîtront ici.</p><div class="card" id="progCard"></div><div class="card" id="faultCard"></div></div>
   <div class="stack" data-tab="corps"><div class="card" id="bodyCard"></div></div>
   <div class="stack" data-tab="liste"><div class="card" id="histList"></div><p class="note" id="histInfo"></p><button class="btn ghost wide danger" id="histClear" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Tout supprimer</button></div>
@@ -1634,7 +1643,7 @@ function drawPose(lm, colors = {}) {
   }
 }
 function drawLabel(text, p, mirrored, row = 0) {
-  const W = canvas.width, H = canvas.height, fs = Math.max(16, W / 38);
+  const W = canvas.width, H = canvas.height, fs = Math.max(16, W / 38) / zm.d;
   let x = p.x * W + fs * 0.8; const y = p.y * H + row * fs * 1.5;
   ctx.save();
   if (mirrored) { ctx.translate(W, 0); ctx.scale(-1, 1); x = (1 - p.x) * W + fs * 0.8; }
@@ -1751,7 +1760,7 @@ function startSession(exKey, goal) {
 }
 const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 
-function processFrame(lm, aspect, now) {
+function processFrame(lm, aspect, now, world) {
   const s = session;
   s.lastLm = lm; s.lastAspect = aspect;
   const sideKey = bestSide(lm), S = SIDE[sideKey];
@@ -1763,14 +1772,20 @@ function processFrame(lm, aspect, now) {
   const ex = s.ex;
   if (s.learn) return learnFrame(s, lm, aspect, sideKey, now);
   if (s.phase === "placement") {                                 // le coach guide le placement à voix haute, avant la 1re répétition
-    const pr = placementReport(lm, aspect, ex, "placement");
+    const bad = !s.free && !vueOk(ex, detectView(lm, aspect)) && !needed(ex, lm).some(i => !(lm[i].visibility >= (ex.visMin ?? VISIBILITY_MIN)));
+    if (bad) { s.wrong ||= now; if (now - s.wrong > VIEW_WAIT && world && turnBody(world, ex.vue)) { freeView(s, now); return; } } else s.wrong = 0;      // une seule demande, puis on s'adapte
+    if (zm.cut && canWiden()) { drawPose(lm); return; }
+    const pr = placementReport(lm, aspect, ex, s.free ? "libre" : "placement");
     const lead = s.seen ? "" : "Je te vois. ";
     if (!pr.ok) { drawPose(lm); s.calib.since = 0; s.calib.samples = []; showCue(pr.cue, "warn"); if (voice.say(lead + pr.say)) s.seen = true; return; }
     if (!s.seen && voice.say("Je te vois. Mets-toi en position de départ.")) s.seen = true;
   }
   if (!visibleAll(lm, needed(ex, lm), ex.visMin)) { drawPose(lm); showCue("Recule ou recadre : je ne vois pas tout ce qu'il faut pour cet exercice.", "warn"); return; }
   const view = detectView(lm, aspect);
-  const raw = ex.metrics(lm, aspect, sideKey);
+  let mlm = lm, masp = aspect;
+  if (s.free) { mlm = world && turnBody(worldSm.smooth(world, now), ex.vue, s.turnMem); masp = 1; if (!mlm) { drawPose(lm); return; } }
+  else if (ex.vue === "profil" && !ex.essai) { if (s.phase === "placement") s.stretch = view === "3/4" ? sideStretch(lm, aspect) : 1; masp = aspect * (s.stretch || 1); }
+  const raw = ex.metrics(mlm, masp, sideKey);
 
   if (s.phase === "placement") {
     drawPose(lm);
@@ -1805,7 +1820,7 @@ function processFrame(lm, aspect, now) {
   }
   drawPose(lm, colors);
   ex.label(m).forEach(([joint, text], i) => drawLabel(text, lm[S[joint]] || lm[S.hip], mirrored, 0));
-  if (view !== ex.vue && view !== "3/4") showCue(`Reste en vue ${ex.vue} pour que je puisse juger.`, "warn");
+  if (!s.free && view !== ex.vue && view !== "3/4") showCue(`Reste en vue ${ex.vue} pour que je puisse juger.`, "warn");
   if (ev) handleEvent(ev);
 }
 
@@ -1858,14 +1873,15 @@ function loop() {
   if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
     const now = performance.now();
-    const res = landmarker.detectForVideo(video, now);
+    const res = detectPose(now);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const raw = res.landmarks?.[0];
-    if (!raw) { smoother.reset(); $("viewChip").textContent = "Vue : —"; if (session) { session.lastLm = null; if (!session.paused) { showCue("Je ne te vois pas", "bad"); voice.say("Je ne te vois pas. Recule un peu."); } } }
+    zoomTick(raw, now);
+    if (!raw) { smoother.reset(); worldSm.reset(); $("viewChip").textContent = "Vue : —"; if (session) { session.lastLm = null; if (!session.paused) { if (zm.lost && now - zm.lost < 1200) { /* le cadre vient de bouger */ } else if (zm.mode === "auto" && zm.scans < 11) showCue("Je te cherche", "info"); else { showCue("Je ne te vois pas", "bad"); voice.say("Je ne te vois pas. Mets-toi en entier dans l'image."); } } } }
     else {
       const lm = smoother.smooth(raw, now), aspect = canvas.width / canvas.height;
       $("viewChip").textContent = "Vue : " + detectView(lm, aspect);
-      if (session?.paused) { session.lastLm = lm; session.lastAspect = aspect; drawPose(lm); } else processFrame(lm, aspect, now);
+      if (session?.paused) { session.lastLm = lm; session.lastAspect = aspect; drawPose(lm); } else processFrame(lm, aspect, now, res.worldLandmarks?.[0]);
     }
     if (session && srcKind !== "file" && noBodyTick(session, !!raw, now)) { setPaused(true); coachReply("Je ne te vois plus, je mets en pause."); }
     if (recorder.on && recorder.canvas && !recorder.pausedAt) recFrame();
@@ -1964,7 +1980,8 @@ function renderSummary(s) {
     const top = Object.values(counts).sort((a, b) => b.n - a.n).slice(0, 3);
     const sc = Math.round(avg(reps.map(r => r.score))), secs = (avg(reps.map(r => r.descentMs + r.ascentMs)) / 1000).toFixed(1).replace(".", ",");
     const good = reps.filter(r => r.score >= 85).length;
-    card.innerHTML = (countOnly ? `<div class="gauge"><div class="val" style="margin:0">${reps.length}</div><div class="sub">répétitions</div><h2>Série terminée</h2><div class="sub">${esc(ex.nom)}</div></div>` : hero(sc, "sur 100", praise(sc))) +
+    const vueNote = s.free && s.ex.vueDite !== "face" ? `<div class="tipBox"><h3>Compté, pas noté</h3><p>Tu étais de face. Pour que je juge ta technique sur cet exercice, mets-toi de profil ou de trois quarts.</p></div>` : s.free ? `<div class="tipBox"><h3>Compté, pas noté</h3><p>Pour que je juge ta technique sur cet exercice, mets-toi face à la caméra.</p></div>` : "";
+    card.innerHTML = vueNote + (countOnly ? `<div class="gauge"><div class="val" style="margin:0">${reps.length}</div><div class="sub">répétitions</div><h2>Série terminée</h2><div class="sub">${esc(ex.nom)}</div></div>` : hero(sc, "sur 100", praise(sc))) +
       `<div class="card facts" style="display:flex"><div><b>${reps.length}</b><span>répétitions</span></div>${countOnly ? "" : `<div><b>${good}</b><span>réussies</span></div>`}<div><b>${secs} s</b><span>par répétition</span></div></div>
       ${countOnly ? "" : `<div class="card"><h2>Ta technique, répétition par répétition</h2><div id="repCh"></div>
         <details class="tbl"><summary>Voir le tableau</summary><table><tr><th>Répétition</th><th>Score</th><th>Avis</th></tr>${reps.map(r => `<tr><td>${r.n}</td><td>${r.score}</td><td>${lvlOf(r.score)[0]}</td></tr>`).join("")}</table></details></div>`}${wave}
@@ -2472,7 +2489,7 @@ add("cleanpress", "Épaulé-développé", "clean and press power clean", "cardio
 // Exercices où la détection s'est trompée dans nos essais (corps allongé, caché par la machine, geste minuscule) : pas de note, placement plus souple.
 const ESSAI = ["pullover", "shrug", "shrugbar", "reardelt", "dipmachine", "nordic", "presscalf", "abwheel", "closebench", "wristcurl", "revwrist", "legext", "donkey", "flydb", "facepull", "legpress", "revhyper", "legraise", "seatedcurl", "hacksquat", "lyingcurl", "latclose", "inclpress", "skull", "bicycle", "rower"];
 for (const k of ESSAI) { const ex = EXERCISES[k], { drv, v0, v1 } = ex.refs; ex.howto.attention = [ex.howto.attention, "Sur cet exercice je compte mal tant que je ne connais pas ton mouvement : utilise « Apprendre mon mouvement »."].filter(Boolean).join(" "); Object.assign(ex, { essai: true, souple: true, rules: [], visMin: 0.3, ready: (m) => Math.abs(m[drv] - v0) < Math.abs(v1 - v0) * 0.8 }); }
-const vueOk = (ex, v) => v === ex.vue || ex.essai || (ex.souple && v === "3/4");
+const vueOk = (ex, v) => v === ex.vue || ex.essai || ex.libre || (v === "3/4" && (ex.souple || ex.vue === "profil"));   // de trois quarts, la largeur est corrigée (sideStretch)
 
 // ---------- 12a-ter) APPRENTISSAGE : tu fais 3 répétitions, l'app choisit la mesure qui suit le mieux ton mouvement ----------
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
@@ -2620,6 +2637,124 @@ if (/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent)
   showError("Tu es dans le navigateur d'une appli (Instagram, TikTok…). Ouvre cette page dans Chrome ou Safari pour que la caméra fonctionne.");
 }
 
+// ---------- CADRAGE ADAPTATIF ----------
+// Deux moyens, combinés : l'objectif du téléphone (0,5× si l'appareil l'ouvre au navigateur) et un recadrage de l'image (jusqu'à 2,5×) qui suit la personne.
+// Les repères sont toujours ramenés dans l'image entière : mesures, calibrage et vidéo enregistrée ne changent pas quand le cadre bouge.
+const ZMAX = 2.5, zm = { mode: "auto", d: 1, cx: 0.5, cy: 0.5, lens: 1, z: null, wide: null, rear: false, lost: 0, scan: -1, scanT: 0, scans: 0, cut: 0, want: 0, tried: false, hinted: false };
+{ const m = store.get("fcZoom", "auto"); if (["auto", "0.5", "1", "2"].includes(m)) zm.mode = m; }
+const zcv = document.createElement("canvas"), zctx = zcv.getContext("2d", { alpha: false });
+const clampC = (c, d) => Math.min(1 - 0.5 / d, Math.max(0.5 / d, c));
+const toFull = (p, z) => ({ ...p, x: z.cx + (p.x - 0.5) / z.d, y: z.cy + (p.y - 0.5) / z.d, z: (p.z || 0) / z.d });
+function bodyBox(lm, min = 0.3) { const P = lm.filter((p, i) => (i === 0 || i > 10) && (p.visibility ?? 1) >= min); if (P.length < 6) return null; const xs = P.map(p => p.x), ys = P.map(p => p.y); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
+// Cadre voulu : la personne occupe environ 60 % de l'image, il reste de la place pour lever les bras.
+function zoomWant(b) { const span = Math.max(b.x1 - b.x0, b.y1 - b.y0), d0 = Math.min(ZMAX, Math.max(1, 0.6 / Math.max(span, 0.01))), d = d0 < 1.2 ? 1 : d0; return { d, cx: clampC((b.x0 + b.x1) / 2, d), cy: clampC((b.y0 + b.y1) / 2 + (d > 1 ? 0.07 / d : 0), d) }; }   // un peu plus haut que le centre : la consigne est en bas
+function boxOut(b, z, m = 0.03) { const h = 0.5 / z.d; return (z.d > 1) && (b.x0 < z.cx - h + m / z.d || b.x1 > z.cx + h - m / z.d || b.y0 < z.cy - h + m / z.d || b.y1 > z.cy + h - m / z.d); }
+function setRoi(d, cx, cy) { zm.d = d; zm.cx = clampC(cx, d); zm.cy = clampC(cy, d); zm.want = 0; paintZoom(); }
+function detectPose(now) {
+  if (zm.d < 1.02) return landmarker.detectForVideo(video, now);
+  const W = video.videoWidth, H = video.videoHeight, k = Math.min(1, 720 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k), sw = W / zm.d, sh = H / zm.d;
+  if (zcv.width !== w || zcv.height !== h) { zcv.width = w; zcv.height = h; }
+  zctx.drawImage(video, zm.cx * W - sw / 2, zm.cy * H - sh / 2, sw, sh, 0, 0, w, h);
+  const z = { d: zm.d, cx: zm.cx, cy: zm.cy }, r = landmarker.detectForVideo(zcv, now);
+  return { landmarks: (r.landmarks || []).map(L => L.map(p => toFull(p, z))), worldLandmarks: r.worldLandmarks };
+}
+const SCAN = [[1, .5, .5], [2, .5, .5], [2, .5, .72], [2, .28, .5], [2, .72, .5]];   // personne trop petite pour être vue : on fouille l'image, morceau par morceau
+const canWiden = () => zm.mode === "auto" && !zm.tried && zm.lens === 1 && srcKind !== "file" && !!(zm.z && zm.z.min < zm.z.base * 0.95 || zm.wide) && !(recorder.on && !(zm.z && zm.z.min < zm.z.base * 0.95));
+function widen() { zm.tried = true; zm.cut = zm.lost = 0; showCue("J'élargis l'image", "info"); setLens(0.5); }
+function zoomTick(lm, now) {
+  const s = session; if (!s || flipping || s.paused || (zm.mode !== "auto" && zm.mode !== "2")) return;
+  const calm = s.phase !== "active" && s.phase !== "countdown", b = lm && bodyBox(lm);
+  if (!b) {
+    zm.lost ||= now; const t = now - zm.lost;
+    if (t > 900 && now - zm.scanT > 650) { zm.scanT = now; zm.scans++; zm.scan = (zm.scan + 1) % SCAN.length; setRoi(...SCAN[zm.scan]); }
+    if (calm && t > 5000 && canWiden()) widen();
+    return;
+  }
+  zm.lost = zm.scans = 0; zm.scan = -1; const w = zoomWant(b);
+  if (!calm) { if (boxOut(b, zm)) setRoi(Math.max(1, Math.min(w.d, zm.d) * 0.8), w.cx, w.cy); return; }     // pendant l'effort, on ne fait qu'élargir
+  const edge = b.x0 < 0.015 || b.x1 > 0.985 || b.y0 < 0.015 || b.y1 > 0.985 || !!s.ex && Math.max(b.x1 - b.x0, b.y1 - b.y0) > 0.5 && needed(s.ex, lm).some(i => !(lm[i].visibility >= (s.ex.visMin ?? VISIBILITY_MIN)) || lm[i].y > 1 || lm[i].y < 0);   // coupé par le bord
+  if (edge && s.ex) { zm.cut ||= now; if (now - zm.cut > 1500) { if (canWiden()) return widen(); if (zm.rear && !zm.hinted && zm.mode === "auto") { zm.hinted = true; toast("Pas assez de recul ? La caméra arrière voit plus large (0,5×)."); } } } else zm.cut = 0;
+  if (zm.mode === "2" && !zm.z?.did2) w.d = 2;
+  if (boxOut(b, zm, 0)) return setRoi(w.d, w.cx, w.cy);
+  if (Math.abs(w.d / zm.d - 1) > 0.18 || Math.hypot(w.cx - zm.cx, w.cy - zm.cy) > 0.1 / zm.d) { zm.want ||= now; if (now - zm.want > 450) setRoi(w.d, w.cx, w.cy); } else zm.want = 0;
+}
+// Objectifs disponibles : le zoom de la piste (Android, iPhone récent) ou une caméra « ultra grand-angle » séparée.
+const isUltra = (label, src) => /ultra/i.test(label) && !/dual|triple|double/i.test(label) && /front|avant|frontal/i.test(label) === (src === "user");
+async function readLens() {
+  zm.z = null; zm.wide = null; zm.rear = false; const t = stream?.getVideoTracks?.()[0]; if (!t || srcKind === "file") return paintZoom();
+  try { const c = t.getCapabilities?.().zoom, b = t.getSettings?.().zoom || 1; if (c && c.max > c.min) zm.z = { min: c.min, max: c.max, base: stream._base ||= b }; } catch { /* pas de zoom matériel */ }
+  try { const L = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput"); zm.wide = L.find(d => isUltra(d.label, srcKind))?.deviceId || null; zm.rear = srcKind === "user" && L.some(d => isUltra(d.label, "environment")); } catch { /* liste refusée */ }
+  paintZoom();
+}
+function reframe() {                                             // l'image a changé d'échelle : on reprend le placement, ou on abandonne seulement la répétition en cours
+  zm.d = 1; zm.cx = zm.cy = 0.5; zm.lost = zm.cut = zm.want = 0; zm.scan = -1; smoother.reset(); worldSm.reset(); const s = session; if (!s) return;
+  s.noBody = 0; s.engine?.interrupt?.(); if (s.phase === "countdown" || s.phase === "placement") { s.phase = "placement"; s.calib = { since: 0, samples: [] }; setBig(""); }
+}
+async function setLens(v) {
+  if (flipping || srcKind === "file") return false;
+  const t = stream?.getVideoTracks?.()[0], Z = zm.z; let ok = v === 1 && zm.lens === 1;
+  if (Z) Z.did2 = false;
+  if (zm.lens !== v && t) {
+    if (stream._dev) { if (v !== 0.5) ok = await swapLens(null); }
+    if (!ok || v !== 1) {
+      const z = zm.z, want = z && (v === 0.5 ? Math.max(z.min, z.base * 0.5) : z.base * v);
+      if (z && (v === 0.5 ? z.min < z.base * 0.95 : want <= z.max)) try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: want }] }); ok = true; z.did2 = v === 2; } catch { ok = false; }
+      if (!ok && v === 0.5 && zm.wide) ok = await swapLens(zm.wide);
+    }
+  }
+  if (ok) { zm.lens = stream._lens = v; reframe(); }
+  paintZoom(); return ok;
+}
+async function swapLens(id) {                                    // iPhone : le 0,5× est une autre caméra, il faut fermer la première
+  if (recorder.on) return false; flipping = true; let st = null, done = false;
+  try {
+    stream?.getTracks().forEach(t => t.stop());
+    try { st = await openCam(srcKind, id); done = true; } catch { st = await openCam(srcKind); toast("Le grand angle ne s'ouvre pas, je garde l'image normale."); }
+    if (!running) { st.getTracks().forEach(t => t.stop()); return false; }
+    stream = st; stream._dev = done && id ? id : null; stream._lens = stream._dev ? 0.5 : 1; video.srcObject = st; await video.play();
+    await new Promise(r => video.videoWidth ? r() : video.addEventListener("loadedmetadata", r, { once: true })); if (!running) return false;
+    fitStage(); lastVideoTime = -1; if (!id) await readLens(); zm.lens = stream._lens; return done;
+  } catch (e) { if (running) { toast("Caméra perdue : " + (e?.message || e)); endSession(); } return false; }
+  finally { flipping = false; }
+}
+async function pickZoom(m) {
+  zm.mode = m; store.set("fcZoom", m); zm.tried = false; zm.cut = zm.want = 0; if (!running) return paintZoom();
+  await setLens(m === "0.5" ? 0.5 : m === "2" ? 2 : 1); if (m === "2" && !zm.z?.did2) { const b = session?.lastLm && bodyBox(session.lastLm); setRoi(2, b ? (b.x0 + b.x1) / 2 : 0.5, b ? (b.y0 + b.y1) / 2 : 0.5); } else if (m !== "auto") setRoi(1, 0.5, 0.5);
+  paintZoom();
+}
+function startZoom() { Object.assign(zm, { d: 1, cx: 0.5, cy: 0.5, lens: stream?._lens || 1, lost: 0, scan: -1, scans: 0, cut: 0, want: 0, tried: stream?._lens === 0.5, hinted: false }); readLens().then(() => { if (running && zm.mode !== "auto") pickZoom(zm.mode); }); }
+function paintZoom() {
+  const m = mirrored ? -1 : 1, tf = `translate(${((0.5 - zm.cx) * zm.d * m * 100).toFixed(2)}%, ${((0.5 - zm.cy) * zm.d * 100).toFixed(2)}%) scale(${(zm.d * m).toFixed(3)}, ${zm.d.toFixed(3)})`;
+  video.style.transform = canvas.style.transform = zm.d > 1 ? tf : "";
+  const hasW = zm.lens === 0.5 || !!zm.wide || !!(zm.z && zm.z.min < zm.z.base * 0.95), x = (zm.lens === 0.5 && zm.z && !stream?._dev ? Math.max(0.5, zm.z.min / zm.z.base) : zm.lens) * zm.d, bar = $("zoomBar"); bar.hidden = srcKind === "file";
+  const opts = [["auto", zm.mode === "auto" ? `Auto ${numFr(Math.round(x * 10) / 10)}×` : "Auto"], ...(hasW ? [["0.5", "0,5×"]] : []), ["1", "1×"], ["2", "2×"]];
+  if (bar.dataset.n !== opts.map(o => o[0]).join()) { bar.dataset.n = opts.map(o => o[0]).join(); bar.innerHTML = opts.map(([k]) => `<button type="button" data-z="${k}"></button>`).join(""); bar.querySelectorAll("button").forEach(b => b.onclick = () => pickZoom(b.dataset.z)); }
+  opts.forEach(([k, l], i) => { const b = bar.children[i]; if (b.textContent !== l) b.textContent = l; b.setAttribute("aria-pressed", zm.mode === k); });
+}
+
+// ---------- ANGLE LIBRE ----------
+// Trois quarts : le corps paraît plus étroit d'un facteur cos(angle). On retrouve l'angle par la largeur apparente des épaules, et on corrige la largeur.
+const SH_TORSO = 0.72;                                           // largeur d'épaules / longueur du buste, ordre de grandeur adulte
+function sideStretch(lm, aspect) {
+  const m = (i, j) => ({ x: (lm[i].x + lm[j].x) / 2 * aspect, y: (lm[i].y + lm[j].y) / 2 }), a = m(11, 12), b = m(23, 24), sw = dist(lm[11], lm[12], aspect); let c = 1;
+  for (let i = 0; i < 12; i++) { const sn = Math.min(0.75, sw / (SH_TORSO * Math.hypot((a.x - b.x) / c, a.y - b.y) || 1)); c = Math.sqrt(1 - sn * sn); }
+  return 1 / c;
+}
+// Mauvais côté : on tourne le squelette 3D estimé par le modèle, pour retrouver la vue demandée. La profondeur est trop approximative pour noter : on compte seulement.
+const worldSm = new PoseSmoother();
+function turnBody(w, vue, mem) {
+  let vx = (w[11].x - w[12].x) + (w[23].x - w[24].x), vz = (w[11].z - w[12].z) + (w[23].z - w[24].z);
+  if (mem) { if (mem.v) { vx = mem.v[0] += 0.15 * (vx - mem.v[0]); vz = mem.v[1] += 0.15 * (vz - mem.v[1]); } else mem.v = [vx, vz]; }
+  const n = Math.hypot(vx, vz); if (n < 0.15) return null;       // couché sur le côté : on ne sait pas dans quel sens tourner
+  const c = vx / n, s = vz / n;
+  return w.map(p => { const x = p.x * c + p.z * s, z = -p.x * s + p.z * c; return { x: 0.5 + (vue === "face" ? x : z) / 2, y: 0.5 + p.y / 2, z: 0, visibility: p.visibility ?? 1 }; });
+}
+const VIEW_WAIT = 4000;
+function freeView(s, now) {
+  s.free = true; s.ex = { ...s.ex, rules: [], libre: true, vueDite: s.ex.vue }; s.engine = s.ex.type === "hold" ? new HoldEngine(s.ex) : new RepEngine(s.ex); s.calib = { since: 0, samples: [] }; s.turnMem = {}; s.stuck = 0;
+  showCue("Reste comme ça : je compte", "info"); voice.say("Reste comme ça. Je compte, sans noter la technique.", { force: true });
+}
+
 function releaseCam() { keepCam = false; if (running || !stream) return; stream.getTracks().forEach(t => t.stop()); stream = null; }
 // Caméra avant ou arrière : le choix est retenu, et se change même pendant la série.
 let flipping = false;
@@ -2628,8 +2763,8 @@ function paintCam() {
   document.querySelectorAll(".camPick").forEach(h => { h.innerHTML = `<div class="opts" role="group" aria-label="Caméra">${[["user", "Caméra avant"], ["environment", "Caméra arrière"]].map(([k, l]) => `<button type="button" data-cam="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>${v === "environment" ? "<small>Tu ne verras pas l'écran : monte le son, je te guide à la voix.</small>" : ""}`; h.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => { $("source").value = b.dataset.cam; $("source").dispatchEvent(new Event("change")); }); });
   $("flipBtn").style.display = v === "file" ? "none" : ""; $("flipBtn").lastElementChild.textContent = v === "environment" ? "Arrière" : "Avant"; $("flipBtn").setAttribute("aria-label", v === "environment" ? "Caméra arrière. Passer à la caméra avant" : "Caméra avant. Passer à la caméra arrière");
 }
-async function openCam(src) {
-  const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: src, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); st._src = src; return st;
+async function openCam(src, id) {
+  const st = await navigator.mediaDevices.getUserMedia({ video: { ...(id ? { deviceId: { exact: id } } : { facingMode: src }), width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); st._src = src; return st;
 }
 async function flipCam() {
   const s = session; if (!s || !running || flipping || srcKind === "file") return;
@@ -2642,7 +2777,7 @@ async function flipCam() {
     stream = st; srcKind = got; mirrored = got === "user"; video.srcObject = st; await video.play();
     await new Promise(r => video.videoWidth ? r() : video.addEventListener("loadedmetadata", r, { once: true }));
     if (!running) return;
-    video.classList.toggle("mirror", mirrored); canvas.classList.toggle("mirror", mirrored); fitStage(); lastVideoTime = -1; smoother.reset();
+    video.classList.toggle("mirror", mirrored); canvas.classList.toggle("mirror", mirrored); fitStage(); lastVideoTime = -1; smoother.reset(); startZoom();
     $("source").value = got; store.set("fcCam", got); paintCam();
     const cur = session; if (!cur || got === old) return;
     cur.noBody = 0; cur.engine?.interrupt?.();                    // la répétition en cours est abandonnée, le compte est gardé
@@ -2678,7 +2813,7 @@ async function start() {
     startSession($("exercise").value, Math.max(1, +$("goal").value || 10));
     beginRecordingIfWanted();
     if ($("micOn").checked) listener.start();
-    running = true; keepAwake(true); lastVideoTime = -1; smoother.reset(); requestAnimationFrame(loop);
+    running = true; keepAwake(true); lastVideoTime = -1; smoother.reset(); worldSm.reset(); startZoom(); paintZoom(); requestAnimationFrame(loop);
   } catch (e) {
     console.error(e);
     showError(e?.name === "NotAllowedError" ? "Accès à la caméra refusé. Autorise la caméra dans les réglages du navigateur, puis réessaie."
@@ -2719,7 +2854,7 @@ function setSub(text) { const el = $("sub"); el.textContent = text; el.style.dis
 function coachReply(text) { setSub("Coach : " + text); voice.say(text, { force: true, always: true }); }
 
 // --- v4 : arrêt sûr, arrêt automatique, réponses variées ---
-const APP_VERSION = "9.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
+const APP_VERSION = "9.1", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
 let stopArmedT = 0;
 function resetStopBtn() { clearTimeout(stopArmedT); stopArmedT = 0; const b = $("stopBtn"); setBtn("stopBtn", "stop", "Terminer"); b.classList.remove("armed"); }
 function requestStop(confirmFn = endSession) {            // 1er appui : on arme ; 2e appui dans les 2,5 s : on termine
@@ -2794,7 +2929,7 @@ function placementReport(lm, aspect, ex, phase = "placement") {
   const missing = [...new Set(needed(ex, lm).filter(i => !(lm[i].visibility >= (ex.visMin ?? VISIBILITY_MIN))).map(partName))];
   if (missing.length) return R(false, `Il me manque ${missing.join(", ")}. Recule ou recadre pour que tout le corps soit visible.`, `Je ne vois pas ${missing.join(" ni ")}`, `Je ne vois pas ${missing[0]}. Recule.`);
   const need = needed(ex, lm), ys = need.map(i => lm[i].y), xs = need.map(i => lm[i].x), span = Math.max(Math.max(...ys) - Math.min(...ys), Math.max(...xs) - Math.min(...xs));   // allongé, le corps est large et pas haut
-  if (span < 0.18) return R(false, "Tu es trop loin. Rapproche-toi ou rapproche le téléphone, entre deux et trois mètres.", "Rapproche-toi", "Tu es trop loin. Rapproche-toi.");
+  if (span < (zm.mode === "auto" ? 0.11 : 0.18 / Math.min(zm.d, 1.6))) return R(false, "Tu es trop loin. Rapproche-toi ou rapproche le téléphone, entre deux et trois mètres.", "Rapproche-toi", "Tu es trop loin. Rapproche-toi.");
   if (Math.min(...ys) < 0.02 || Math.max(...ys) > 0.98 || Math.min(...xs) < 0.02 || Math.max(...xs) > 0.98) return R(false, "Tu es coupé par le bord de l'image. Recule un peu.", "Tu es coupé : recule", "Tu es coupé. Recule un peu.");
   const view = detectView(lm, aspect), de = ex.vue === "profil" ? "de profil" : "de face";
   if (!vueOk(ex, view)) return R(false, view === "3/4" ? `Tourne-toi encore un peu : il me faut une vue ${ex.vue}, je te vois de trois quarts.` : `Tourne-toi : il me faut une vue ${ex.vue}, et je te vois en vue ${view}.`, `Tourne-toi ${de}`, view === "3/4" ? `Encore un peu, ${de}.` : `Tourne-toi ${de}.`);
@@ -3001,7 +3136,7 @@ async function renderHistory() {
   let usage = ""; try { const e = await navigator.storage?.estimate?.(); if (e?.usage != null) usage = ` Espace utilisé avec l'app : ${fmtMB(e.usage)}.`; } catch { /* rien */ }
   $("histInfo").textContent = `Tout reste sur cet appareil.${usage}`;
   $("histClear").style.display = items.length ? "flex" : "none";
-  $("progNone").hidden = items.length > 0; renderProgress(items); renderMuscles(items); renderWks(); renderMore(items);
+  $("progNone").hidden = items.length > 0; workCard($("workCard"), myRows(items), "me", () => saveCsv(myRows(items), `formcoach-${new Date().toISOString().slice(0, 10)}.csv`)); renderProgress(items); renderMuscles(items); renderWks(); renderMore(items);
   list.innerHTML = items.length ? "" : "<p>Ta première séance apparaîtra ici dès que tu auras terminé une série.</p>";
   for (const r of items.slice(0, 60)) {
     const row = document.createElement("div"), film = Object.keys(r.videos || {}).length; row.className = "hrow";
@@ -3011,6 +3146,46 @@ async function renderHistory() {
     row.lastElementChild.onclick = film ? () => openPlayer(r.id) : async () => { if (confirm("Supprimer cette séance ?")) { await dbDel(r.id).catch(e => toast(e.message)); renderHistory(); } };
     list.appendChild(row);
   }
+}
+// ---------- COURBES DE TRAVAIL (utilisées pour toi et pour chaque client) ----------
+// rows : une ligne par série { date, k, reps, held (s), kg, score }
+const WK_M = { vol: ["Volume", "kg × répétitions"], sets: ["Séries", "séries"], score: ["Technique", "sur 100"], days: ["Jours", "jours actifs"] }, wv = {};
+const mondayOf = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+function weekly(rows, n, now = Date.now()) {
+  const m0 = mondayOf(now), W = [...Array(n)].map((_, i) => { const a = new Date(m0); a.setDate(a.getDate() - 7 * (n - 1 - i)); return { a: +a, sets: 0, vol: 0, sc: [], dset: new Set() }; });
+  for (const r of rows) { const a = +mondayOf(r.date), w = W.find(x => Math.abs(x.a - a) < 36e5 * 3); if (!w) continue; w.sets++; w.vol += (r.kg || 0) * (r.reps || 0); if (r.score != null) w.sc.push(r.score); w.dset.add(new Date(r.date).toDateString()); }
+  return W.map(w => ({ a: w.a, sets: w.sets, vol: Math.round(w.vol), score: w.sc.length ? Math.round(avg(w.sc)) : null, days: w.dset.size }));
+}
+const niceTop = (v) => { if (v <= 4) return 4; const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 4, 6, 8, 10].map(m => m * p).find(m => m >= v); };
+const shortN = (v) => v >= 10000 ? numFr(Math.round(v / 100) / 10) + " t" : v.toLocaleString("fr-FR");
+function workCard(host, rows, id, onCsv) {
+  host.style.display = rows.length ? "grid" : "none"; if (!rows.length) return;
+  const V = wv[id] ??= { m: null, n: 8 }, has = { vol: rows.some(r => r.kg > 0 && r.reps > 0), sets: true, score: rows.some(r => r.score != null), days: true }; if (!has[V.m]) V.m = has.vol ? "vol" : "sets";
+  const W = weekly(rows, V.n), cur = W.at(-1), prev = weekly(rows.filter(r => r.date <= Date.now() - 7 * 864e5), 2)[0], [, unit] = WK_M[V.m], v = cur[V.m], pts = W.map((w, i) => ({ y: w[V.m], w, i })).filter(p => p.y != null), top = V.m === "score" ? 100 : V.m === "days" ? 7 : niceTop(Math.max(...pts.map(p => p.y), 1));
+  const lab = (a) => new Date(a).toLocaleDateString("fr-FR", { day: "numeric", month: "numeric" }), dif = v != null && prev?.[V.m] != null ? v - prev[V.m] : null;
+  host.className = "card workC"; host.innerHTML = `<div class="wkTop"><div><h2>${id === "me" ? "Ton travail" : "Son travail"}</h2><b class="wkN">${v == null ? "–" : shortN(v)}</b><span>${unit}, cette semaine</span></div>${dif ? `<em class="${dif > 0 ? "up" : ""}">${dif > 0 ? "+" : "−"}${shortN(Math.abs(dif))}<small>contre la semaine dernière, au même jour</small></em>` : ""}</div>
+    <div class="opts" role="group" aria-label="Mesure">${Object.keys(WK_M).filter(k => has[k]).map(k => `<button type="button" data-w="${k}" aria-pressed="${k === V.m}">${WK_M[k][0]}</button>`).join("")}</div><div class="wkCh"></div>
+    <div class="opts per" role="group" aria-label="Période">${[[4, "1 mois"], [8, "2 mois"], [26, "6 mois"]].map(([n, l]) => `<button type="button" data-p="${n}" aria-pressed="${n === V.n}">${l}</button>`).join("")}</div>
+    <details class="tbl"><summary>Voir les chiffres</summary><table class="calc"><tr><th>Semaine du</th><th>Séries</th><th>Volume</th><th>Technique</th></tr>${W.slice().reverse().map(w => `<tr><td>${lab(w.a)}</td><td>${w.sets}</td><td>${shortN(w.vol)}</td><td>${w.score ?? "–"}</td></tr>`).join("")}</table></details>
+    <button type="button" class="btn ghost wide" data-csv>${icon("down")} Exporter vers un tableur</button>`;
+  if (pts.length) lineChart(host.querySelector(".wkCh"), pts.map(p => ({ y: p.y, x: p.i === V.n - 1 ? "Cette sem." : lab(p.w.a), color: V.m === "score" ? lvlOf(p.y)[1] : "#57d3a5", tip: `Semaine du ${lab(p.w.a)} : ${p.y.toLocaleString("fr-FR")} ${unit}` })), { max: top, ticks: [0, top / 2, top].map(t => V.m === "days" ? Math.ceil(t) : t), label: `${WK_M[V.m][0]} par semaine : ${pts.map(p => p.y).join(", ")}` });
+  else host.querySelector(".wkCh").innerHTML = "<p>Rien de noté sur cette période.</p>";
+  host.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { V.m = b.dataset.w; workCard(host, rows, id, onCsv); }); host.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { V.n = +b.dataset.p; workCard(host, rows, id, onCsv); }); host.querySelector("[data-csv]").onclick = onCsv;
+}
+const myRows = (items) => items.map(r => ({ date: r.date, k: r.exKey, reps: r.reps || 0, held: Math.round((r.heldMs || 0) / 1000), kg: r.kg || 0, score: r.score ?? null, eff: r.eff || "" }));
+const coRows = (R) => R.flatMap(r => r.ex.flatMap(e => e.s.map(s => ({ date: r.t0, k: e.k, reps: isHold(e.k) ? 0 : s.n, held: isHold(e.k) ? s.n : 0, kg: s.kg || 0, score: s.sc, eff: e.rpe || "", nom: r.nom, pain: r.pain ? `${r.pain.z} ${r.pain.n}/10` : "", txt: r.txt || "" }))));
+// Tableur : point-virgule et virgule décimale (Excel français). Un texte qui commence comme une formule est neutralisé.
+const csvCell = (v) => { let t = typeof v === "number" ? String(v).replace(".", ",") : String(v ?? ""); if (typeof v !== "number" && /^[\s]*[=+\-@\t]/.test(t)) t = "'" + t; return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+function toCsv(rows, coach) {
+  const H = ["Date", "Heure", "Exercice", "Répétitions", "Secondes tenues", "Charge (kg)", "Volume (kg × rép.)", "Technique (sur 100)", "Effort", ...(coach ? ["Séance", "Douleur", "Commentaire"] : [])];
+  return "\ufeff" + [H, ...rows.slice().sort((a, b) => a.date - b.date).map(r => { const d = new Date(r.date); return [d.toLocaleDateString("fr-FR"), d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), shortName(EXERCISES[r.k]), r.reps || "", r.held || "", r.kg || "", r.kg && r.reps ? Math.round(r.kg * r.reps * 10) / 10 : "", r.score ?? "", r.eff, ...(coach ? [r.nom, r.pain, r.txt] : [])]; })].map(l => l.map(csvCell).join(";")).join("\r\n");
+}
+async function saveCsv(rows, name, coach) {
+  try {
+    const f = new File([toCsv(rows, coach)], name, { type: "text/csv" });
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f] });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast("Tableau créé : " + name);
+  } catch (e) { if (e?.name !== "AbortError") toast("Export impossible : " + (e?.message || e)); }
 }
 const dayKey = (t) => new Date(t).toDateString();
 let progKey = null, progV = "kg";
@@ -4660,12 +4835,12 @@ function tabSuivi(c, h) {
   h.innerHTML = `${A.map((a, i) => { const [t, d] = alertTxt(a); return `<div class="card alrt ${a.type}"><div><b>${esc(t)}</b><p>${esc(d)}</p><small>${a.type === "absent" ? "" : ago(a.at)}</small></div><div class="row">${alertActs(a).map(([l], j) => `<button type="button" class="btn small ${j ? "ghost" : "primary"}" data-a="${i}.${j}">${l}</button>`).join("")}<button type="button" class="btn small ghost" data-ok="${i}">C'est traité</button></div></div>`; }).join("")}
     ${!c.linked ? `<div class="card"><h2>${c.gone ? "A quitté ton suivi" : "Invite ton client"}</h2><p>${c.gone === "erased" ? "Il a aussi effacé les séances envoyées." : "Donne-lui un code : son téléphone recevra le programme et enverra ses séances."}</p><button class="btn sun wide" type="button" id="cInv">Créer un code</button></div>` : ""}
     ${R.length ? `<div class="card"><h2>Assiduité</h2><div class="att" role="img" aria-label="Séances par semaine, de la plus ancienne à celle-ci : ${wks8.map(w => w.n).join(", ")}. Objectif ${c.shared.days}.">${wks8.map((w, i) => `<div><b>${w.n || ""}</b><i class="${w.n >= c.shared.days ? "ok" : ""}" style="height:${Math.max(3, 84 * w.n / top)}px"></i><small>${i === 7 ? "Cette sem." : w.a.toLocaleDateString("fr-FR", { day: "numeric", month: "numeric" })}</small></div>`).join("")}</div><p class="note">Séances par semaine. En vert : objectif de ${c.shared.days} atteint.</p></div>
-    <div class="card"><h2>Progression</h2><div class="field"><select id="cK" aria-label="Exercice">${keys.map(k => `<option value="${k}" ${k === cv.k ? "selected" : ""}>${esc(shortName(EXERCISES[k]))}</option>`).join("")}</select></div><div class="opts" role="group" aria-label="Mesure">${[["sc", "Technique"], ["kg", "Charge"], ["n", isHold(cv.k) ? "Secondes" : "Répétitions"]].map(([v, l]) => `<button type="button" data-m="${v}" aria-pressed="${cv.m === v}">${l}</button>`).join("")}</div><div id="cCh"></div></div>
+    <div class="card" id="cWork"></div><div class="card"><h2>Progression</h2><div class="field"><select id="cK" aria-label="Exercice">${keys.map(k => `<option value="${k}" ${k === cv.k ? "selected" : ""}>${esc(shortName(EXERCISES[k]))}</option>`).join("")}</select></div><div class="opts" role="group" aria-label="Mesure">${[["sc", "Technique"], ["kg", "Charge"], ["n", isHold(cv.k) ? "Secondes" : "Répétitions"]].map(([v, l]) => `<button type="button" data-m="${v}" aria-pressed="${cv.m === v}">${l}</button>`).join("")}</div><div id="cCh"></div></div>
     ${R.some(r => r.bw) ? `<div class="card"><h2>Poids</h2><div id="cBw"></div></div>` : ""}
     <div class="card"><h2>Séances reçues</h2>${R.slice(0, 40).map(r => `<details class="resD" data-r="${esc(r.id)}"><summary><b>${esc(r.nom)}</b><small>${ago(r.t0)} · ${Math.max(1, Math.round(r.dur / 6e4))} min${r.pain ? ` · douleur ${esc(r.pain.z.toLowerCase())}` : ""}</small></summary>${r.txt ? `<p class="tipBox">« ${esc(r.txt)} »</p>` : ""}${r.ex.map(e => { const m = exAvg(e); return `<div class="exR"><b>${esc(shortName(EXERCISES[e.k]))}</b><span>${m ? `<em class="${m.sc < e.min ? "low" : ""}">${m.sc}/100</em>` : e.s.length && !activeRules(EXERCISES[e.k]).length ? "<small>non noté par l'app</small>" : e.s.length ? "<small>sans caméra</small>" : ""}</span><small>Prévu : ${e.p && e.p[0] ? `${e.p[0]} × ${e.p[1]}${isHold(e.k) ? " s" : ""}${e.p[2] ? ` à ${numFr(e.p[2])} kg` : ""}` : "ajouté par le client"}</small><small>Fait : ${setsTxt(e)}${e.rpe ? ` · effort ${e.rpe}/10` : ""}</small></div>`; }).join("")}</details>`).join("")}${R.length > 40 ? `<p class="note">Les 40 dernières sur ${R.length}.</p>` : ""}</div>` : c.linked ? `<div class="card"><h2>En attente de la première séance</h2><p>Elle arrivera ici dès que ${esc(c.shared.nom)} aura terminé.</p></div>` : ""}
     <div class="card"><h2>Messages</h2>${c.shared.msgs.slice(-5).reverse().map(m => `<div class="msg"><p>${esc(m.txt)}</p><small>${ago(m.at)}${m.k ? ` · fiche ${esc(shortName(EXERCISES[m.k]))}` : ""}</small></div>`).join("") || "<p>Tu n'as encore rien écrit.</p>"}<button class="btn ghost wide" type="button" id="cMsg">${icon("chat")} Écrire</button></div>`;
   h.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const [i, j] = b.dataset.a.split("."); alertActs(A[i])[j][1](c, A[i]); }); h.querySelectorAll("[data-ok]").forEach(b => b.onclick = async () => { await seen(c, A[b.dataset.ok]); renderClient(c); });
-  if ($("cInv")) $("cInv").onclick = () => invite(c); $("cMsg").onclick = () => openMsg(c);
+  if ($("cWork")) workCard($("cWork"), coRows(R), c.id, () => saveCsv(coRows(R), `suivi-${norm(c.shared.nom).replace(/[^a-z0-9]+/g, "-") || "client"}.csv`, true)); if ($("cInv")) $("cInv").onclick = () => invite(c); $("cMsg").onclick = () => openMsg(c);
   if (cv.k) { $("cK").onchange = (e) => { cv.k = e.target.value; renderClient(c); }; h.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { cv.m = b.dataset.m; renderClient(c); }); cChart(c); }
   if ($("cBw")) { const d = R.filter(r => r.bw).slice(0, 40).reverse(); trend($("cBw"), d.map(r => [r.t0, r.bw]), "kg"); }
 }
@@ -5124,7 +5299,7 @@ async function runTests() {
   check("Profil : jambe arrière cachée → placement accepté", placementReport(hid, 1, SQ).ok, placementReport(hid, 1, SQ).text);
   const lyLm = figLandmarks(FIG.DEF.hipthrust.poses[0]).map(p => ({ ...p, y: 0.5 + (p.y - 0.5) * 0.4 }));
   check("Allongé : pas de « Rapproche-toi » à tort", placementReport(lyLm, 1, EXERCISES.hipthrust).cue !== "Rapproche-toi");
-  const farLm = goodLm.map(p => ({ ...p, x: 0.5 + (p.x - 0.5) * 0.2, y: 0.5 + (p.y - 0.5) * 0.2 }));
+  const farLm = goodLm.map(p => ({ ...p, x: 0.5 + (p.x - 0.5) * 0.1, y: 0.5 + (p.y - 0.5) * 0.1 }));
   check("Trop loin → « trop loin »", /trop loin/.test(placementReport(farLm, 1, SQ).text), placementReport(farLm, 1, SQ).text);
   const cutLm = goodLm.map((p, i) => i === 27 || i === 28 ? { ...p, y: 0.995 } : p);
   check("Coupé par le bord → « coupé »", /coupé/.test(placementReport(cutLm, 1, SQ).text), placementReport(cutLm, 1, SQ).text);
@@ -5295,6 +5470,33 @@ async function runTests() {
       check("Charge : celle du coach, puis sa progression", a.kg === 50 && b.kg === 52.5 && c.kg === 50 && d.kg === 50 && e2.kg === 45 && f.kg === 50, [a, b, c, d, e2, f].map(z => z.kg).join()); }
     { const w = [["sb_se", "cret_"], ["service", "_role"]].map(x => x.join("")), h = document.documentElement.innerHTML; check("Aucune clé secrète dans l'app", !w.some(x => h.includes(x)) && (!SYNC.key || SYNC.key.startsWith("sb_publishable_"))); }
   }
+  head("Lot 14 : cadrage, angle et courbes");
+  {
+    const near = (a, b, e = 1e-6) => Math.abs(a - b) < e, B = (x0, x1, y0, y1) => ({ x0, x1, y0, y1 });
+    { const z = { d: 2.5, cx: clampC(0.9, 2.5), cy: 0.4 }, p = toFull({ x: 0.5, y: 0.5, z: 0 }, z); check("Cadre : le centre du morceau retombe au bon endroit", near(p.x, z.cx) && near(p.y, 0.4) && near(z.cx, 0.8)); }
+    { const w = zoomWant(B(0.45, 0.55, 0.4, 0.64)); check("Loin : le cadre se resserre", near(w.d, 2.5) && near(w.cx, 0.5)); } check("Très près : le cadre reste entier", zoomWant(B(0.2, 0.8, 0.05, 0.95)).d === 1); check("Taille moyenne : pas de petit zoom inutile", zoomWant(B(0.4, 0.6, 0.2, 0.75)).d === 1);
+    check("Le cadre ne sort jamais de l'image", [[0, 0.1], [0.9, 1]].every(([a, b]) => { const w = zoomWant(B(a, b, a, b)); return w.cx - 0.5 / w.d >= -1e-9 && w.cx + 0.5 / w.d <= 1 + 1e-9; }));
+    check("Objectif large : reconnu en français et en anglais", isUltra("Back Ultra Wide Camera", "environment") && isUltra("Caméra arrière ultra grand-angle", "environment") && isUltra("Caméra avant ultra grand-angle", "user") && !isUltra("Back Ultra Wide Camera", "user") && !isUltra("Back Dual Wide Camera", "environment") && !isUltra("Front Camera", "user"));
+    // Corps 3D de référence : squat à 3 profondeurs, vu sous plusieurs angles
+    const body = (knee) => { const L = Array.from({ length: 33 }, () => ({ x: 0, y: 0, z: 0, visibility: 0.9 })), r = Math.PI / 180, shin = 20 * (180 - knee) / 90 * r, th = Math.PI - knee * r - shin, tr = 0.45 * (180 - knee) / 90;
+      for (const [o, sd] of [[1, 1], [2, -1]]) { const an = [sd * 0.12, 0.85, 0], kn = [sd * 0.12, 0.85 - 0.42 * Math.cos(shin), 0.42 * Math.sin(shin)], hp = [sd * 0.12, kn[1] - 0.42 * Math.cos(th), kn[2] - 0.42 * Math.sin(th)], sh = [sd * 0.18, hp[1] - 0.5 * Math.cos(tr), hp[2] + 0.5 * Math.sin(tr)]; const S = o === 1 ? 0 : 1;
+        for (const [i, p] of [[11, sh], [13, [sh[0], sh[1] + 0.1, sh[2] + 0.28]], [15, [sh[0], sh[1] + 0.1, sh[2] + 0.5]], [23, hp], [25, kn], [27, an], [29, [an[0], 0.9, -0.05]], [31, [an[0], 0.9, 0.18]]]) L[i + S] = { x: p[0], y: p[1], z: -p[2], visibility: 0.9 }; }
+      L[0] = { x: 0, y: L[11].y - 0.25, z: L[11].z, visibility: 0.9 }; return L; };
+    const spin = (L, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return L.map(p => ({ ...p, x: p.x * c + p.z * s, z: -p.x * s + p.z * c })); }, img = (L) => L.map(p => ({ ...p, x: 0.5 + p.x / 2.4, y: 0.5 + p.y / 2.4 })), SQ = EXERCISES.squat;
+    const knee = (L, asp) => { const m = SQ.metrics(L, asp, "left"); return m[SQ.driver]; };
+    check("Trois quarts : la vue est bien reconnue", detectView(img(spin(body(178), 58)), 1) === "3/4", detectView(img(spin(body(178), 58)), 1));
+    { const rows = [90, 110, 140].map(k => { const ref = knee(img(spin(body(k), 90)), 1), q = img(spin(body(k), 58)), st = sideStretch(img(spin(body(178), 58)), 1); return { ref, brut: Math.abs(knee(q, 1) - ref), corr: Math.abs(knee(q, st) - ref) }; });
+      out.push("Squat vu de trois quarts (32° du profil), écart sur l'angle du genou, sans puis avec correction : " + rows.map(x => `${Math.round(x.ref)}° : ${x.brut.toFixed(1)}° → ${x.corr.toFixed(1)}°`).join(" ; "));
+      check("Trois quarts : la correction garde moins de 5° d'écart", rows.every(x => x.corr < 5), JSON.stringify(rows)); }
+    { const e = [0, 20, -35, 160].flatMap(y => [90, 120, 170].map(k => Math.abs(knee(turnBody(spin(body(k), y), "profil"), 1) - knee(img(spin(body(k), 90)), 1)))); check("Vu de face ou de dos : le squelette 3D tourné redonne la vue de profil", Math.max(...e) < 1.5, Math.max(...e)); }
+    { const t = body(178).map(p => ({ ...p, x: p.x * 0.1, z: p.z * 0.1 })); check("Couché sur le côté : pas de rotation au hasard", turnBody(t, "profil") === null); }
+    check("De profil accepté de trois quarts, mais pas de face", vueOk(SQ, "3/4") && !vueOk(SQ, "face"));
+    // Courbes
+    const N = +new Date(2026, 5, 17, 12), J = 864e5, R = [{ date: N, k: "legpress", reps: 10, kg: 50, score: null }, { date: N - J, k: "squat", reps: 10, kg: 0, score: 80 }, { date: N - J, k: "squat", reps: 10, kg: 0, score: 90 }, { date: N - 7 * J, k: "legpress", reps: 8, kg: 40, score: null }], W = weekly(R, 4, N);
+    check("Semaines : séries, volume, technique, jours", W[3].sets === 3 && W[3].vol === 500 && W[3].score === 85 && W[3].days === 2 && W[2].vol === 320 && W[2].score === null && W[0].sets === 0, JSON.stringify(W)); check("Changement d'heure : la semaine reste la bonne", weekly([{ date: +new Date(2026, 2, 24, 9), k: "squat", reps: 5 }], 3, +new Date(2026, 3, 1, 9))[1].sets === 1);
+    { const c = toCsv([{ date: N, k: "legpress", reps: 10, held: 0, kg: 52.5, score: null, eff: 7, nom: "=1+1", pain: "", txt: 'dur; "très"' }], true); check("Tableur : virgule, guillemets, formule neutralisée", c.startsWith("\ufeff") && c.includes(";52,5;525;") && c.includes(";'=1+1;") && c.includes('"dur; ""très"""'), c.split("\r\n")[1]); }
+    { const d = document.createElement("div"); document.body.append(d); workCard(d, R.map(r => ({ ...r, date: Date.now() })), "t", () => {}); check("Courbe de travail affichée, mesure changeable", !!d.querySelector("svg") && (d.querySelector('[data-w="sets"]').click(), d.querySelector(".wkN").textContent === "4")); workCard(d, [], "t", () => {}); check("Sans donnée : rien d'affiché", d.style.display === "none"); d.remove(); }
+  }
   head("Fenêtres vraiment visibles");
   for (const d of document.querySelectorAll("dialog")) { const was = d.open; if (!was) d.showModal(); check(`Fenêtre ${d.id} affichée une fois ouverte`, getComputedStyle(d).display !== "none" && d.getBoundingClientRect().height > 20); if (!was) d.close(); }
   head("Lot 12 : comptage adaptatif, repas");
@@ -5314,7 +5516,7 @@ async function runTests() {
   }
   head("Lot 5 : téléphone, voix, arrêt sûr");
   const nap = (ms) => new Promise(r => setTimeout(r, ms));
-  check("Version affichée", APP_VERSION === "9.0" && /9\.0/.test($("ver").textContent), $("ver").textContent);
+  check("Version affichée", APP_VERSION === "9.1" && /9\.1/.test($("ver").textContent), $("ver").textContent);
   check("Texte du coach : court = très gros (≥ 36 px)", cueSize("Bien !") >= 36 && cueSize("Bien !") > cueSize("x".repeat(80)));
   check("Texte du coach : long reste lisible (≥ 22 px)", cueSize("x".repeat(160)) >= 22);
   check("Parole : première phrase seulement", shortSpeech("Descends plus bas. Pousse les talons dans le sol.") === "Descends plus bas.");
@@ -5395,7 +5597,7 @@ $("installBtn").addEventListener("click", async () => { if (!installEvt) return;
 addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; toast("FormCoach est installé sur ton appareil."); });
 
 window.FormCoach = { angleDeg, detectView, RepEngine, HoldEngine, EXERCISES, SOURCES, simulateMetrics, synthSquat, synthPlank, loadLandmarker, renderSummary, openWhy, go, startSession, processFrame, getSession: () => session,
-  parseCommand, placementReport, setPaused, restartSession, localAnswer, lineChart, smoothPath, renderHistory, saveSession, missingFiles, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice, voice, cueSize, shortSpeech, requestStop, noBodyTick, lead, APP_VERSION, SR_OK, FIG, allMetrics, fitLearn, learnedEx, exFor, canLearn, ESSAI, makeProgram, startWorkout, importAll, makeBackup, READY, renderWk, getWorkout: () => workout, CO, coachSync, mySync, getMy: () => my, alertsOf, cleanResult, cleanProg, cleanShared, cleanClient, makeCoachProg, CGOAL, cdb, renderClients, loadCo, coachLoad, NUT, nutPlan, renderFood, cleanNut, getFlow: () => flow, startRoutine, flowStep, recapImage, renderToday, stream: () => stream };
+  parseCommand, placementReport, setPaused, restartSession, localAnswer, lineChart, smoothPath, renderHistory, saveSession, missingFiles, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice, voice, cueSize, shortSpeech, requestStop, noBodyTick, lead, APP_VERSION, SR_OK, FIG, allMetrics, fitLearn, learnedEx, exFor, canLearn, ESSAI, makeProgram, startWorkout, importAll, makeBackup, READY, renderWk, getWorkout: () => workout, zm, zoomWant, toFull, sideStretch, turnBody, weekly, toCsv, CO, coachSync, mySync, getMy: () => my, alertsOf, cleanResult, cleanProg, cleanShared, cleanClient, makeCoachProg, CGOAL, cdb, renderClients, loadCo, coachLoad, NUT, nutPlan, renderFood, cleanNut, getFlow: () => flow, startRoutine, flowStep, recapImage, renderToday, stream: () => stream };
 </script>
 </body>
 </html>
