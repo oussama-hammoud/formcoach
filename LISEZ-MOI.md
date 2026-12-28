@@ -1,4 +1,4 @@
-# FormCoach 9.1
+# FormCoach 10.0
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -64,3 +64,11 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 - Progrès : courbe hebdomadaire (volume, séries, technique, jours), aussi pour chaque client du coach, et export vers un tableur (CSV).
 - Écran de la série : consigne plus petite, compteur et zoom séparés.
 - Limite : testé avec une caméra simulée, pas encore sur un vrai iPhone.
+
+## Nouveau dans la version 10.0
+
+- Trois langues : français, anglais, arabe (de droite à gauche). Choix dans Réglages ; au premier lancement, l'app prend la langue du téléphone.
+- La voix, les consignes en direct, les commandes parlées et les réponses suivent la langue choisie.
+- Un coach et son client peuvent utiliser chacun leur langue. Les noms et les messages que tu écris ne sont pas traduits.
+- Nouveau style : bleu encre et laiton, titres à empattements, thème clair, sombre ou automatique.
+- Les traductions n'ont pas été relues par une personne dont l'arabe ou l'anglais est la langue maternelle.
