@@ -432,7 +432,7 @@
       <select id="model"><option value="lite">Rapide (téléphone ancien)</option><option value="full" selected>Précis</option></select></div>
     <label class="sw"><span>Filmer ma séance<small>La vidéo reste sur cet appareil</small></span><input id="recOn" type="checkbox"></label>
     <div class="field" id="recKindField" style="display:none"><label for="recKind">Vidéo enregistrée</label>
-      <select id="recKind"><option value="overlay">Avec le squelette et les couleurs</option><option value="raw">Brute, sans squelette</option><option value="both">Les deux</option></select></div>
+      <select id="recKind"><option value="overlay">Avec le squelette, les conseils et les courbes</option><option value="raw">Brute, sans rien dessus</option><option value="both">Les deux</option></select></div>
   </div>
   <div class="card">
     <h2>Matériel</h2>
@@ -533,6 +533,10 @@
 const LANG = document.documentElement.lang, LOC = { fr: "fr-FR", en: "en-GB", ar: "ar-u-nu-latn-ca-gregory" }[LANG], DEC = LANG === "fr" ? "," : ".", VLANG = { fr: "fr-FR", en: "en-US", ar: "ar-SA" }[LANG];
 const LOCD = LANG === "ar" ? "en-GB" : LOC, DAY7 = { fr: ["L", "M", "M", "J", "V", "S", "D"], en: ["M", "T", "W", "T", "F", "S", "S"], ar: ["ن", "ث", "ر", "خ", "ج", "س", "ح"] }[LANG];
 const I18N = [
+["Avec le squelette, les conseils et les courbes","With the skeleton, tips and curves","مع الهيكل والنصائح والمنحنيات"],
+["Brute, sans rien dessus","Raw, nothing on top","خام، دون أي إضافة"],
+["Mouvement","Movement","الحركة"],
+["Score par répétition","Score per rep","نقاط كل عدّة"],
 ["faible","low","منخفضة"],
 ["moyenne","medium","متوسطة"],
 ["élevée","high","عالية"],
@@ -4459,7 +4463,9 @@ function pushTrace(s, m, now) {
 function drawWave(s, now) {
   const c = $("wave"), w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!w || !h) return;
   if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); waveOn(g, w, h, s, now);
+}
+function waveOn(g, w, h, s, now) {
   const T = s.trace.filter(p => now - p[0] < 8000); if (T.length < 2) return;
   const S = s.ex.seuils, vs = T.map(p => p[1]).concat(S ? [S.rest, S.attempt] : [-0.15, 0.15]);
   const lo = Math.min(...vs), hi = Math.max(...vs), y = (v) => h - 11 - (v - lo) / (hi - lo || 1) * (h - 22), x = (t) => w - 18 - (now - t) / 8000 * (w - 30);
@@ -5581,7 +5587,7 @@ function setSub(text) { const el = $("sub"); el.textContent = text; el.style.dis
 function coachReply(text) { setSub("Coach : " + text); voice.say(text, { force: true, always: true }); }
 
 // --- v4 : arrêt sûr, arrêt automatique, réponses variées ---
-const APP_VERSION = "10.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
+const APP_VERSION = "10.1", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
 let stopArmedT = 0;
 function resetStopBtn() { clearTimeout(stopArmedT); stopArmedT = 0; const b = $("stopBtn"); setBtn("stopBtn", "stop", "Terminer"); b.classList.remove("armed"); }
 function requestStop(confirmFn = endSession) {            // 1er appui : on arme ; 2e appui dans les 2,5 s : on termine
@@ -5780,7 +5786,7 @@ function recStart(kind) {
   try {
     Object.assign(recorder, { list: [], markers: [], t0: performance.now(), pausedAt: 0, pausedTotal: 0, kind, canvas: null, cctx: null });
     if (kind !== "raw") {
-      recorder.canvas = document.createElement("canvas"); recorder.canvas.width = video.videoWidth; recorder.canvas.height = video.videoHeight;
+      recorder.canvas = document.createElement("canvas"); recorder.canvas.width = video.videoWidth; recorder.band = session?.ex ? bandH(video.videoWidth, video.videoHeight) : 0; recorder.canvas.height = video.videoHeight + recorder.band;
       recorder.cctx = recorder.canvas.getContext("2d"); recorder.list.push(mk(recorder.canvas.captureStream(30), "overlay"));
     }
     if (kind !== "overlay") {
@@ -5793,13 +5799,34 @@ function recStart(kind) {
   return recorder.on;
 }
 function beginRecordingIfWanted() { if ($("recOn").checked) recStart($("recKind").value); }
+// Bandeau ajouté sous l'image de la vidéo : la courbe du mouvement, puis le score de chaque répétition. Rien n'est caché dans l'image.
+const bandH = (W, H) => { const h = Math.round(Math.max(90, Math.min(H * 0.3, W * 0.32))); return h + (H + h) % 2; };
+function recCurves(c, W, y, B, now) {
+  c.fillStyle = "#10141f"; c.fillRect(0, y, W, B);
+  const s = session; if (!s?.ex) return;
+  const gap = Math.max(6, W / 60), h = B - 2 * gap, top = y + gap, R = (s.engine?.reps || []).filter(x => Number.isFinite(x.score)), judged = s.ex.type !== "hold" && activeRules(s.ex).length > 0;
+  const lab = h * 0.16, full = W - 2 * gap, w1 = judged ? full * 0.56 : full, box = (x, w) => { c.fillStyle = "#1f2637"; c.beginPath(); c.roundRect(x, top, w, h, h * 0.12); c.fill(); };
+  const title = (t, x, w) => { t = tr(t); let f = lab; c.font = `600 ${f}px system-ui, sans-serif`; const m = c.measureText(t).width, max = w - h * 0.24; if (m > max) c.font = `600 ${f *= max / m}px system-ui, sans-serif`; c.textAlign = "left"; c.fillStyle = "#dfe3ef"; c.fillText(t, x + h * 0.12, top + lab * 1.35); };
+  box(gap, w1); title("Mouvement", gap, w1);
+  const y0 = top + lab * 1.5, wh = h - lab * 1.6, k = wh / 60; c.save(); c.beginPath(); c.rect(gap, y0, w1, wh); c.clip(); c.translate(gap, y0); c.scale(k, k); if (s.trace?.length) waveOn(c, w1 / k, 60, s, now); c.restore();
+  if (judged) {
+    const x0 = gap * 2 + w1, w = full - w1 - gap, L = R.slice(-10), col = (v) => v >= 85 ? COLORS.ok : v >= 60 ? COLORS.warn : COLORS.bad;
+    box(x0, w); title("Score par répétition", x0, w);
+    const pl = x0 + h * 0.16, pr = x0 + w - h * 0.16, pt = y0 + h * 0.2, pb = top + h - h * 0.13, X = (i) => L.length < 2 ? (pl + pr) / 2 : pl + (pr - pl) * i / (L.length - 1), Y = (v) => pb - (pb - pt) * v / 100;
+    c.lineWidth = Math.max(1, h / 90); c.strokeStyle = "rgba(255,255,255,.22)"; c.beginPath(); for (const v of [0, 50, 100]) { c.moveTo(pl, Y(v)); c.lineTo(pr, Y(v)); } c.stroke();
+    if (L.length > 1) { c.strokeStyle = "#dfe3ef"; c.lineWidth = h / 36; c.lineJoin = "round"; c.beginPath(); L.forEach((r, i) => i ? c.lineTo(X(i), Y(r.score)) : c.moveTo(X(i), Y(r.score))); c.stroke(); }
+    L.forEach((r, i) => { c.fillStyle = col(r.score); c.beginPath(); c.arc(X(i), Y(r.score), h / 20, 0, 7); c.fill(); });
+    const z = L.at(-1); if (z) { c.font = `700 ${lab * 1.15}px system-ui, sans-serif`; c.textAlign = L.length < 2 ? "center" : "right"; c.fillStyle = "#fff"; c.fillText(String(z.score), L.length < 2 ? X(0) : pr + h * 0.06, Y(z.score) + (z.score > 45 ? h * 0.24 : -h * 0.1)); }
+  }
+}
 function recFrame() {
-  const c = recorder.cctx, W = recorder.canvas.width, H = recorder.canvas.height;
+  const c = recorder.cctx, W = recorder.canvas.width, B = recorder.band || 0, H = recorder.canvas.height - B;
   c.save(); if (mirrored) { c.translate(W, 0); c.scale(-1, 1); }
   c.drawImage(video, 0, 0, W, H); c.drawImage(canvas, 0, 0, W, H); c.restore();
-  const fs = Math.max(18, H / 24);
-  if (lastCue) { c.font = `700 ${fs}px system-ui, sans-serif`; const w = Math.min(W - 20, c.measureText(lastCue).width + 30); c.fillStyle = "rgba(0,0,0,.7)"; c.fillRect((W - w) / 2, H - fs * 2.4, w, fs * 1.6); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(lastCue.slice(0, 80), W / 2, H - fs * 1.2); }
+  const fs = Math.max(18, H / 24), cue = tr(lastCue || "").slice(0, 80);
+  if (cue) { let f = fs; c.font = `700 ${f}px system-ui, sans-serif`; const m = c.measureText(cue).width, max = W - 50; if (m > max) { f = Math.max(12, fs * max / m); c.font = `700 ${f}px system-ui, sans-serif`; } const w = Math.min(W - 20, c.measureText(cue).width + 30), y = H - fs * 2.1; c.fillStyle = "rgba(16,20,31,.78)"; c.beginPath(); c.roundRect((W - w) / 2, y, w, fs * 1.7, fs * 0.5); c.fill(); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(cue, W / 2, y + fs * 1.18, W - 40); }
   c.font = `800 ${fs * 1.6}px system-ui, sans-serif`; c.textAlign = "right"; c.fillStyle = "#fff"; c.fillText($("repN").textContent + " " + $("repGoal").textContent, W - 16, fs * 1.8);
+  if (B) recCurves(c, W, H, B, performance.now());
 }
 function recPause() { if (!recorder.on || recorder.pausedAt) return; recorder.pausedAt = performance.now(); for (const x of recorder.list) if (x.mr.state === "recording") x.mr.pause(); }
 function recResume() { if (!recorder.on || !recorder.pausedAt) return; recorder.pausedTotal += performance.now() - recorder.pausedAt; recorder.pausedAt = 0; for (const x of recorder.list) if (x.mr.state === "paused") x.mr.resume(); }
@@ -8234,6 +8261,14 @@ async function runTests() {
   check("En français, rien n'est modifié", tr("Descends plus bas.") === "Descends plus bas." && canon("Pause") === "Pause");
   check("Langue et apparence dans Réglages", document.querySelectorAll("#langs button").length === 3 && document.querySelectorAll("#themes button").length === 3 && document.querySelector('#langs [data-l="fr"]').getAttribute("aria-pressed") === "true");
   { const was = document.documentElement.dataset.theme, bg = () => getComputedStyle(document.body).backgroundColor, m = localStorage.getItem("fcTheme"); fcApplyTheme("dark"); const a = bg(); fcApplyTheme("light"); const b = bg(); check("Thème clair et sombre différents", a !== b, a + " / " + b); fcApplyTheme(m || "auto"); check("Thème remis", document.documentElement.dataset.theme === was || !m); }
+  head("Courbes dans la vidéo");
+  { const was = session, t = performance.now(), cv = document.createElement("canvas"); cv.width = 480; cv.height = 640; const c = cv.getContext("2d"), ink = (x, y, w, h) => { const d = c.getImageData(x, y, w, h).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+    const mk = (k, reps) => ({ ex: EXERCISES[k], engine: { reps }, trace: Array.from({ length: 60 }, (_, i) => [t - 6000 + i * 100, 100 + 60 * Math.sin(i / 6)]) });
+    const B = bandH(480, 640), draw = () => { c.clearRect(0, 0, 480, 640); recCurves(c, 480, 640 - B, B, t); }, gold = () => { const d = c.getImageData(0, 640 - B, 480, B).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 190 && d[i + 2] < 140 && d[i + 1] > 150) n++; return n; };
+    session = mk("squat", [{ score: 90 }, { score: 70 }, { score: 50 }]); draw(); check("Courbes sous l'image, rien par-dessus", ink(0, 0, 480, 640 - B) === 0 && ink(0, 640 - B, 480, B) === 480 * B && gold() > 100, gold());
+    session = mk("squat", []); draw(); check("Aucune répétition : pas d'erreur", gold() > 100); session = mk("plank", []); draw(); check("Maintien : une seule courbe", gold() > 100);
+    session = { ...mk("squat", []), trace: [] }; draw(); check("Pas encore de mouvement : bandeau vide", gold() === 0); session = null; draw(); check("Mode libre : pas d'erreur", gold() === 0);
+    check("Hauteur de vidéo paire", [[480, 640], [1280, 720], [720, 1281], [641, 479]].every(([w, h]) => (h + bandH(w, h)) % 2 === 0)); session = was; }
   head("Fenêtres vraiment visibles");
   for (const d of document.querySelectorAll("dialog")) { const was = d.open; if (!was) d.showModal(); check(`Fenêtre ${d.id} affichée une fois ouverte`, getComputedStyle(d).display !== "none" && d.getBoundingClientRect().height > 20); if (!was) d.close(); }
   head("Lot 12 : comptage adaptatif, repas");
@@ -8253,7 +8288,7 @@ async function runTests() {
   }
   head("Lot 5 : téléphone, voix, arrêt sûr");
   const nap = (ms) => new Promise(r => setTimeout(r, ms));
-  check("Version affichée", APP_VERSION === "10.0" && /10\.0/.test($("ver").textContent), $("ver").textContent);
+  check("Version affichée", APP_VERSION === "10.1" && /10\.1/.test($("ver").textContent), $("ver").textContent);
   check("Texte du coach : court = très gros (≥ 36 px)", cueSize("Bien !") >= 36 && cueSize("Bien !") > cueSize("x".repeat(80)));
   check("Texte du coach : long reste lisible (≥ 22 px)", cueSize("x".repeat(160)) >= 22);
   check("Parole : première phrase seulement", shortSpeech("Descends plus bas. Pousse les talons dans le sol.") === "Descends plus bas.");

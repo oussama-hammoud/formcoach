@@ -1,4 +1,4 @@
-# FormCoach 10.0
+# FormCoach 10.1
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -72,3 +72,7 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 - Un coach et son client peuvent utiliser chacun leur langue. Les noms et les messages que tu écris ne sont pas traduits.
 - Nouveau style : bleu encre et laiton, titres à empattements, thème clair, sombre ou automatique.
 - Les traductions n'ont pas été relues par une personne dont l'arabe ou l'anglais est la langue maternelle.
+
+## Nouveau dans la version 10.1
+
+- Vidéo de la séance : la courbe du mouvement et le score de chaque répétition sont enregistrés sous l’image. Choix « Brute » pour une vidéo sans rien dessus.
