@@ -1,4 +1,4 @@
-# FormCoach 10.1
+# FormCoach 11.0
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -76,3 +76,16 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 ## Nouveau dans la version 10.1
 
 - Vidéo de la séance : la courbe du mouvement et le score de chaque répétition sont enregistrés sous l’image. Choix « Brute » pour une vidéo sans rien dessus.
+
+## Nouveautés de la version 11.0
+
+- **Revoir ma série** : vidéo ou squelette redessiné (même sans avoir filmé), ralenti 0,5× et 0,25×, image par image, courbe à faire glisser, un bouton par répétition avec sa note, son conseil et ses temps.
+- **Comparer** : meilleure et moins bonne répétition côte à côte, calées au même moment du geste. « Avant et maintenant » compare avec un autre jour.
+- **Extrait** : une seule répétition, fabriquée sur le téléphone, partagée seulement si tu le demandes.
+- **Bilan** : « Réussi », « À corriger », « La prochaine fois ». L'app signale la répétition où le mouvement raccourcit et compare gauche et droite pour les exercices vus de face.
+- **Fantôme** : ta meilleure répétition (85 ou plus) s'affiche derrière toi. Bouton pour la cacher.
+- **Tester mon téléphone** (Réglages) : caméras, vitesse, vidéo, voix, micro, puis 10 squats pour comparer les comptes. Le rapport ne contient ni image ni nom.
+- **Corrigé** : la vidéo avec conseils commençait après l'horloge de la série, donc les repères tombaient à côté. Les anciennes vidéos sont recalées à la lecture.
+- L'app se met en pause si tu la quittes, prévient quand le téléphone est presque plein, et peut effacer les vidéos de plus de 30 jours en gardant les notes.
+
+Les positions gardées avec chaque série sont des chiffres, pas des images. Elles restent sur le téléphone et ne sont pas dans la sauvegarde.
