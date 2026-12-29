@@ -350,6 +350,11 @@
   @media (min-width: 640px) { .hero, [dir="rtl"] .hero { border-radius: 24px; } }
   [dir="rtl"] #clients h1, [dir="rtl"] #clients .coRow b { unicode-bidi: plaintext; text-align: right; }
 
+  /* ==== 12.0 ==== */
+  .hud.bottom > #sub, .hud.bottom > #setupBox, .hud.bottom > #cue:not(:has(.why)) { pointer-events: none; }
+  #setupBox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } #setupBox[hidden] { display: none; } #setupBox > span { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px; border-radius: 16px; background: rgba(16,20,31,.82); color: #fff; font-weight: 600; font-size: .92rem; line-height: 1.15; } #setupBox i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-weight: 800; background: #5b6478; color: #fff; } #setupBox .ok i { background: #2c7a58; } #setupBox .bad i { background: #e6b566; color: #1a2138; } #setupBox .bad { box-shadow: inset 0 0 0 2px #e6b566; }
+  #plFb { display: grid; gap: 10px; } #plFb p { margin: 0; } #plFb .stack { gap: 8px; } #plFilm { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; } #plFilmOut video { display: block; width: min(100%, 300px); max-height: 60dvh; margin: 0 auto; border-radius: 18px; background: #10141f; } #plFilmOut:empty, #plFilmNote:empty { display: none; } #fbCard .row { justify-content: space-between; align-items: center; }
+    #sub[style*="block"] + #setupBox { display: none; }
   /* ==== 11.0 : revoir, comparer, fantôme, test ==== */
   #player { padding: 0; align-items: flex-end; } #player .card { border-radius: 28px 28px 0 0; max-height: 94dvh; padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; } #player small { color: var(--soft); } #player [hidden] { display: none !important; } @media (min-width: 680px) { #player { align-items: center; } #player .card { border-radius: 28px; } }
   .clip { position: relative; border-radius: 18px; overflow: hidden; background: #d9ddd8; } .clip video { display: block; width: 100%; height: auto; } .clip canvas { display: block; width: 100%; } .clip video:not(.hid) + canvas { position: absolute; inset: 0; height: 100%; } .clip video.hid { position: absolute; width: 2px; height: 2px; opacity: .01; }
@@ -446,7 +451,8 @@
       <select id="model"><option value="lite">Rapide (téléphone ancien)</option><option value="full" selected>Précis</option></select></div>
     <label class="sw"><span>Filmer ma séance<small>La vidéo reste sur cet appareil</small></span><input id="recOn" type="checkbox"></label>
     <div class="field" id="recKindField" style="display:none"><label for="recKind">Vidéo enregistrée</label>
-      <select id="recKind"><option value="overlay">Avec le squelette, les conseils et les courbes</option><option value="raw">Brute, sans rien dessus</option><option value="both">Les deux</option></select></div>
+      <select id="recKind"><option value="overlay">Avec le squelette, les conseils et les courbes</option><option value="raw">Brute, sans rien dessus</option><option value="both">Les deux</option></select>
+      <label for="recQ">Qualité de la vidéo</label><select id="recQ"><option value="low">Légère (environ 10 Mo par minute)</option><option value="mid">Nette (environ 40 Mo par minute)</option><option value="high">Très nette (environ 70 Mo par minute)</option></select><small>Si l'image saccade, choisis une qualité plus légère.</small></div>
   </div>
   <div class="card">
     <h2>Matériel</h2>
@@ -458,6 +464,7 @@
     <button id="offRetry" class="btn ghost" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Télécharger ce qui manque</button>
     <button id="installBtn" class="btn primary" type="button" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Installer sur cet appareil</button>
   </div>
+  <div class="card" id="fbCard" hidden></div>
   <div class="card">
     <h2>Sauvegarde</h2>
     <p>Tes séries, tes charges et tes programmes dans un fichier, pour changer de téléphone ou ne rien perdre. Les vidéos n'y sont pas.</p>
@@ -480,6 +487,7 @@
   <div id="noSound" role="alert"><span>Pas de son ? Vérifie que ton iPhone n'est pas en mode silencieux et que le volume est monté.</span><button id="noSoundTest" class="btn primary small" type="button">Tester la voix</button><button id="noSoundX" class="x" type="button" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="hud bottom">
     <div id="sub"></div>
+    <div id="setupBox" role="group" aria-label="Avant de commencer" hidden></div>
     <div id="cue"></div>
     <canvas id="wave" aria-hidden="true"></canvas>
     <div id="askRow">
@@ -518,6 +526,7 @@
     <div id="plCurve"></div>
     <div id="plReps" role="group" aria-label="Répétitions"></div>
     <div id="plSay" class="tipBox" role="status"></div>
+    <div id="plFb" hidden></div>
     <button class="btn sun wide" id="plPlay" type="button"></button>
     <div class="opts" id="plSpeed" role="group" aria-label="Vitesse"><button type="button" data-r="1">1×</button><button type="button" data-r="0.5">0,5×</button><button type="button" data-r="0.25">0,25×</button><button type="button" data-s="-1" aria-label="Image précédente">−1</button><button type="button" data-s="1" aria-label="Image suivante">+1</button><button type="button" id="plSk" hidden>Squelette</button></div>
     <div id="plCurveTxt"></div>
@@ -525,6 +534,7 @@
     <button class="btn ghost wide" id="plOldBtn" type="button">Avant et maintenant</button>
     <details class="tbl" id="plMarksBox"><summary>Voir les repères</summary><div id="plList"></div></details>
     <div class="row"><button class="btn ghost small" id="plShare" type="button"></button><button class="btn ghost small" id="plDl" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Télécharger</button><button class="btn ghost small danger" id="plDel" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Supprimer</button></div><p class="note" id="plShareNote"></p>
+    <div id="plFilm" hidden><label class="sw"><span>Cacher mon visage<small>Dans le petit film seulement</small></span><input id="plFace" type="checkbox"></label><button class="btn primary wide" id="plFilmBtn" type="button"></button><div id="plFilmOut"></div><p class="note" id="plFilmNote" role="status"></p></div>
   </div>
   <div id="plCmp" class="stack" hidden>
     <div class="sheetTop"><h2 id="plCmpT"></h2><button class="btn ghost small" id="plBack" type="button">Revenir</button></div>
@@ -564,6 +574,69 @@
 const LANG = document.documentElement.lang, LOC = { fr: "fr-FR", en: "en-GB", ar: "ar-u-nu-latn-ca-gregory" }[LANG], DEC = LANG === "fr" ? "," : ".", VLANG = { fr: "fr-FR", en: "en-US", ar: "ar-SA" }[LANG];
 const LOCD = LANG === "ar" ? "en-GB" : LOC, DAY7 = { fr: ["L", "M", "M", "J", "V", "S", "D"], en: ["M", "T", "W", "T", "F", "S", "S"], ar: ["ن", "ث", "ر", "خ", "ج", "س", "ح"] }[LANG];
 const I18N = [
+["Plusieurs personnes : je suis celle du cadre. Sinon, touche-toi.","Several people: I'm following the framed one. Not you? Tap yourself.","عدة أشخاص: أتابع من داخل الإطار. لست أنت؟ المس صورتك."],
+["Je vois plusieurs personnes. Si je me trompe, touche-toi sur l'écran.","I see several people. If I'm wrong, tap yourself on the screen.","أرى عدة أشخاص. إن أخطأت، فالمس صورتك على الشاشة."],
+["D'accord, je te suis.","OK, I'm following you.","حسنًا، أنا أتابعك."],
+["De profil","Side view","من الجانب"],
+["De face","Front view","من الأمام"],
+["Corps entier","Whole body","الجسم كامل"],
+["Recule un peu","Step back a little","ارجع قليلًا إلى الخلف"],
+["Je ne vois pas la tête","I can't see your head","لا أرى رأسك"],
+["Je ne vois pas les épaules","I can't see your shoulders","لا أرى كتفيك"],
+["Je ne vois pas les coudes","I can't see your elbows","لا أرى مرفقيك"],
+["Je ne vois pas les poignets","I can't see your wrists","لا أرى معصميك"],
+["Je ne vois pas les hanches","I can't see your hips","لا أرى وركيك"],
+["Je ne vois pas les genoux","I can't see your knees","لا أرى ركبتيك"],
+["Je ne vois pas les pieds","I can't see your feet","لا أرى قدميك"],
+["Lumière","Light","الإضاءة"],
+["Trop sombre","Too dark","الإضاءة ضعيفة"],
+["Lumière derrière toi","Light behind you","الضوء خلفك"],
+["Il fait sombre. Allume une lumière si tu peux.","It's dark. Turn on a light if you can.","المكان مظلم. أشعل ضوءًا إن أمكن."],
+["La lumière est derrière toi. Tourne le téléphone si tu peux.","The light is behind you. Turn the phone if you can.","الضوء خلفك. غيّر اتجاه الهاتف إن أمكن."],
+["Avant de commencer","Before you start","قبل أن تبدأ"],
+["Qualité de la vidéo","Video quality","جودة الفيديو"],
+["Légère (environ 10 Mo par minute)","Light (about 10 MB per minute)","خفيفة (حوالي 10 ميغابايت في الدقيقة)"],
+["Nette (environ 40 Mo par minute)","Sharp (about 40 MB per minute)","واضحة (حوالي 40 ميغابايت في الدقيقة)"],
+["Très nette (environ 70 Mo par minute)","Very sharp (about 70 MB per minute)","واضحة جدًا (حوالي 70 ميغابايت في الدقيقة)"],
+["Si l'image saccade, choisis une qualité plus légère.","If the picture stutters, pick a lighter quality.","إذا تقطّعت الصورة، فاختر جودة أخف."],
+["C'est faux","That's wrong","هذا خطأ"],
+["Qu'est-ce qui est faux ?","What's wrong?","ما الخطأ؟"],
+["Cette répétition était bonne","This rep was good","كانت هذه العدّة جيدة"],
+["Elle n'aurait pas dû compter","It shouldn't have counted","ما كان يجب احتسابها"],
+["Il manque une répétition","A rep is missing","هناك عدّة ناقصة"],
+["Noté : cette répétition était bonne.","Noted: this rep was good.","سجّلت ذلك: كانت هذه العدّة جيدة."],
+["Noté : cette répétition ne compte pas.","Noted: this rep doesn't count.","سجّلت ذلك: هذه العدّة لا تُحتسب."],
+["Tu as déjà refusé ce conseil plusieurs fois.","You've turned this tip down several times.","لقد رفضت هذه النصيحة عدة مرات."],
+["Ne plus me donner ce conseil","Stop giving me this tip","لا تعطني هذه النصيحة بعد الآن"],
+["{} répétition ajoutée par toi.","{} rep added by you.","أضفت {} من العدّات."],
+["{} répétitions ajoutées par toi.","{} reps added by you.","أضفت {} من العدّات."],
+["Enlever","Remove","إزالة"],
+["D'accord. Tu peux le remettre dans Réglages.","OK. You can turn it back on in Settings.","حسنًا. يمكنك إعادتها من الإعدادات."],
+["Pas enregistré : {}","Not saved: {}","لم يتم الحفظ: {}"],
+["séance introuvable","workout not found","التمرين غير موجود"],
+["répétitions en trop","extra reps","عدّات زائدة"],
+["répétitions manquantes","missing reps","عدّات ناقصة"],
+["Quand je me trompe","When I get it wrong","عندما أخطئ"],
+["Voici ce que tu m'as signalé. Ça reste sur cet appareil.","Here is what you reported. It stays on this device.","هذا ما أبلغتني به. يبقى على هذا الجهاز."],
+["Conseils coupés","Tips turned off","النصائح المتوقفة"],
+["Remettre","Turn back on","إعادة التشغيل"],
+["Copier la liste","Copy the list","نسخ القائمة"],
+["Copié.","Copied.","تم النسخ."],
+["Copie impossible ici.","Can't copy here.","تعذّر النسخ هنا."],
+["Créer un petit film","Make a short film","إنشاء فيلم قصير"],
+["Je prépare le film… {} %","Making the film… {}%","أحضّر الفيلم… {}٪"],
+["Cacher mon visage","Hide my face","إخفاء وجهي"],
+["Dans le petit film seulement","In the short film only","في الفيلم القصير فقط"],
+["Ma meilleure répétition","My best rep","أفضل عدّة لي"],
+["Ralenti","Slow motion","بالحركة البطيئة"],
+["Accéléré","Sped up","مسرّع"],
+["Pas un avis médical.","Not medical advice.","ليس نصيحة طبية."],
+["Partager le film","Share the film","مشاركة الفيلم"],
+["Regarde le film avant de le partager : vérifie que ton visage est bien caché partout.","Watch the film before you share it: check that your face is hidden all the way through.","شاهد الفيلم قبل مشاركته: تأكّد من أن وجهك مخفي طوال الفيلم."],
+["Le film reste sur ton téléphone tant que tu ne le partages pas.","The film stays on your phone until you share it.","يبقى الفيلم على هاتفك إلى أن تشاركه."],
+["Film impossible : {}","Couldn't make the film: {}","تعذّر إنشاء الفيلم: {}"],
+["vidéo illisible","unreadable video","فيديو غير قابل للقراءة"],
+["Annuler","Undo","تراجع"],
 ["Revoir ma série","Review my set","راجع مجموعتي"],
 ["Revoir cette série","Review this set","راجع هذه المجموعة"],
 ["Vidéo et conseils","Video and tips","الفيديو والنصائح"],
@@ -4358,7 +4431,8 @@ EXERCISES.reverselunge = { ...EXERCISES.lunge, nom: "Fente arrière",
   howto: { ...EXERCISES.lunge.howto,
     etapes: ["Debout, pieds à largeur de hanches.", "Fais un grand pas en arrière.", "Descends : genou avant vers 90°, genou arrière proche du sol.", "Garde le buste droit, le poids sur la jambe avant.", "Pousse sur le pied avant pour ramener la jambe arrière. Alterne."] } };
 const PENALTY = { "élevée": { warn: 10, bad: 25 }, "moyenne": { warn: 5, bad: 12 }, "faible": { warn: 0, bad: 0 } };
-const activeRules = (ex) => ex.rules.filter(r => r.active);
+const activeRules = (ex) => ex.rules.filter(r => r.active && !isMuted(r.id));
+function isMuted(id) { try { return muted.has(id); } catch { return false; } }
 function levelOf(rule, x) { return Number.isFinite(x) ? rule.eval(x) : "ok"; }
 
 // ---------- 6) MOTEURS ----------
@@ -4520,13 +4594,13 @@ function fitStage() {
 const COLORS = { ok: "#5fc795", warn: "#e6b566", bad: "#ee7f7f" };
 const worst = (a, b) => [a, b].includes("bad") ? "bad" : [a, b].includes("warn") ? "warn" : (a || b);
 function drawPose(lm, colors = {}) {
-  const W = canvas.width, H = canvas.height, sz = Math.max(5, Math.hypot(...[0, 1].map(k => k ? ((lm[11].y + lm[12].y) - (lm[23].y + lm[24].y)) / 2 * H : ((lm[11].x + lm[12].x) - (lm[23].x + lm[24].x)) / 2 * W)) / 13);
+  const W = canvas.width, H = canvas.height, sz = Math.max(5, Math.hypot(...[0, 1].map(k => k ? ((lm[11].y + lm[12].y) - (lm[23].y + lm[24].y)) / 2 * H : ((lm[11].x + lm[12].x) - (lm[23].x + lm[24].x)) / 2 * W)) / 18);
   const seen = (i) => lm[i].visibility >= 0.3, X = (i) => lm[i].x * W, Y = (i) => lm[i].y * H;
   ctx.lineCap = ctx.lineJoin = "round";
   for (const pass of [0, 1]) for (const [a, b] of BONES) {        // halo coloré et doux, puis trait clair au centre
     if (!seen(a) || !seen(b)) continue;
     const c = COLORS[worst(colors[a], colors[b])], thin = a > 26 ? 0.55 : 1;
-    ctx.globalAlpha = pass ? 0.95 : c ? 0.6 : 0.3; ctx.strokeStyle = pass ? "#fff" : c || "#cdd7e8"; ctx.lineWidth = sz * thin * (pass ? 0.32 : c ? 2 : 1.6);
+    const vis = 0.4 + 0.6 * Math.min(1, lm[a].visibility, lm[b].visibility); ctx.globalAlpha = (pass ? 0.95 : c ? 0.6 : 0.3) * vis; ctx.strokeStyle = pass ? "#fff" : c || "#cdd7e8"; ctx.lineWidth = sz * thin * (pass ? 0.32 : c ? 2 : 1.6);
     ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
   }
   ctx.globalAlpha = 1;
@@ -4648,7 +4722,7 @@ function startSession(exKey, goal) {
   session = { exKey, ex, engine, learn, phase: ex ? "placement" : "free", goal, calib: { since: 0, samples: [] }, cdStart: 0, streak: {}, lastHoldVoice: 0,
     paused: false, lastIssue: null, lastRep: null, lastLm: null, lastAspect: 1, lastM: null, lastHoldMark: 0, trace: [], wk: wkGo && !!workout, kg: wkGo && workout ? curIt().kg : usesKg(exKey) ? kgMem[exKey] || 0 : 0, startedAt: Date.now(), t0: performance.now() };
   session.ghost = ex && !learn && ex.type !== "hold" && Object.hasOwn(ghosts, exKey) ? cleanGhost(ghosts[exKey]) : null; paintGhostBtn();
-  wkGo = false; setBtn("pauseBtn", "pause", "Pause"); resetStopBtn(); setRing(0); $("wave").style.display = "none"; $("amp").style.display = "none"; $("repN").classList.toggle("time", ex?.type === "hold"); $("live").dataset.lv = "";
+  whoReset(); Object.assign(setup, { at: 0, lt: 0, dark: 0, html: "" }); $("setupBox").hidden = true; wkGo = false; setBtn("pauseBtn", "pause", "Pause"); resetStopBtn(); setRing(0); $("wave").style.display = "none"; $("amp").style.display = "none"; $("repN").classList.toggle("time", ex?.type === "hold"); $("live").dataset.lv = "";
   $("counter").style.display = ex ? "block" : "none";
   $("repN").textContent = ex?.type === "hold" ? "0:00" : "0";
   $("repGoal").textContent = ex?.type === "hold" ? `sur ${fmtTime(goal * 1000)}` : `sur ${goal}`;
@@ -4772,10 +4846,10 @@ function loop() {
   if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
     const now = performance.now();
-    const res = detectPose(now);
+    const res = whoSee(now);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const raw = res.landmarks?.[0];
-    zoomTick(raw, now);
+    if (!res.other && !(session?.phase === "placement" && now < who.wide) && !(who.others && who.lostT && now - who.lostT < 5000)) zoomTick(raw, now);
     if (!raw) { smoother.reset(); worldSm.reset(); $("viewChip").textContent = "Vue : —"; if (session) { session.lastLm = null; if (!session.paused) { if (zm.lost && now - zm.lost < 1200) { /* le cadre vient de bouger */ } else if (zm.mode === "auto" && zm.scans < 11) showCue("Je te cherche", "info"); else { showCue("Je ne te vois pas", "bad"); voice.say("Je ne te vois pas. Mets-toi en entier dans l'image."); } } } }
     else {
       const lm = smoother.smooth(raw, now), aspect = canvas.width / canvas.height;
@@ -4783,6 +4857,7 @@ function loop() {
       if (session?.paused) { session.lastLm = lm; session.lastAspect = aspect; drawPose(lm); } else processFrame(lm, aspect, now, res.worldLandmarks?.[0]);
     }
     if (session && srcKind !== "file" && noBodyTick(session, !!raw, now)) { setPaused(true); coachReply("Je ne te vois plus, je mets en pause."); }
+    whoDraw(now); setupTick(raw && session?.lastLm, now);
     if (recorder.on && recorder.canvas && !recorder.pausedAt) recFrame();
     fpsFrames++;
   }
@@ -5549,12 +5624,15 @@ function bodyBox(lm, min = 0.3) { const P = lm.filter((p, i) => (i === 0 || i > 
 function zoomWant(b) { const span = Math.max(b.x1 - b.x0, b.y1 - b.y0), d0 = Math.min(ZMAX, Math.max(1, 0.6 / Math.max(span, 0.01))), d = d0 < 1.2 ? 1 : d0; return { d, cx: clampC((b.x0 + b.x1) / 2, d), cy: clampC((b.y0 + b.y1) / 2 + (d > 1 ? 0.07 / d : 0), d) }; }   // un peu plus haut que le centre : la consigne est en bas
 function boxOut(b, z, m = 0.03) { const h = 0.5 / z.d; return (z.d > 1) && (b.x0 < z.cx - h + m / z.d || b.x1 > z.cx + h - m / z.d || b.y0 < z.cy - h + m / z.d || b.y1 > z.cy + h - m / z.d); }
 function setRoi(d, cx, cy) { zm.d = d; zm.cx = clampC(cx, d); zm.cy = clampC(cy, d); zm.want = 0; paintZoom(); }
-function detectPose(now) {
-  if (zm.d < 1.02) return landmarker.detectForVideo(video, now);
-  const W = video.videoWidth, H = video.videoHeight, k = Math.min(1, 720 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k), sw = W / zm.d, sh = H / zm.d;
+function detectPose(now, M = null, hide = null) {                // M : zone laissée visible ; hide : zone cachée au détecteur
+  const src = grab(); if (zm.d < 1.02 && !M && !hide) return seeFrame(src, now);
+  const W = video.videoWidth, H = video.videoHeight, k = Math.min(1, 720 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k), z = zm.d < 1.02 || hide ? { d: 1, cx: 0.5, cy: 0.5 } : { d: zm.d, cx: zm.cx, cy: zm.cy }, sw = W / z.d, sh = H / z.d;
   if (zcv.width !== w || zcv.height !== h) { zcv.width = w; zcv.height = h; }
-  zctx.drawImage(video, zm.cx * W - sw / 2, zm.cy * H - sh / 2, sw, sh, 0, 0, w, h);
-  const z = { d: zm.d, cx: zm.cx, cy: zm.cy }, r = landmarker.detectForVideo(zcv, now);
+  zctx.drawImage(src, z.cx * W - sw / 2, z.cy * H - sh / 2, sw, sh, 0, 0, w, h);
+  const R = (b) => [((b.x0 - z.cx) * z.d + 0.5) * w, ((b.y0 - z.cy) * z.d + 0.5) * h, ((b.x1 - z.cx) * z.d + 0.5) * w, ((b.y1 - z.cy) * z.d + 0.5) * h]; zctx.fillStyle = "#8b8e92";
+  if (M) { const [a, b, c, d] = R(M); zctx.fillRect(0, 0, a, h); zctx.fillRect(c, 0, w - c, h); zctx.fillRect(0, 0, w, b); zctx.fillRect(0, d, w, h - d); }
+  if (hide) { const [a, b, c, d] = R(hide); zctx.fillRect(a, b, c - a, d - b); }
+  const r = seeFrame(zcv, now);
   return { landmarks: (r.landmarks || []).map(L => L.map(p => toFull(p, z))), worldLandmarks: r.worldLandmarks };
 }
 const SCAN = [[1, .5, .5], [2, .5, .5], [2, .5, .72], [2, .28, .5], [2, .72, .5]];   // personne trop petite pour être vue : on fouille l'image, morceau par morceau
@@ -5586,7 +5664,7 @@ async function readLens() {
   paintZoom();
 }
 function reframe() {                                             // l'image a changé d'échelle : on reprend le placement, ou on abandonne seulement la répétition en cours
-  zm.d = 1; zm.cx = zm.cy = 0.5; zm.lost = zm.cut = zm.want = 0; zm.scan = -1; smoother.reset(); worldSm.reset(); const s = session; if (!s) return;
+  whoReset(false); zm.d = 1; zm.cx = zm.cy = 0.5; zm.lost = zm.cut = zm.want = 0; zm.scan = -1; smoother.reset(); worldSm.reset(); const s = session; if (!s) return;
   s.noBody = 0; s.engine?.interrupt?.(); if (s.phase === "countdown" || s.phase === "placement") { s.phase = "placement"; s.calib = { since: 0, samples: [] }; setBig(""); }
 }
 async function setLens(v) {
@@ -5662,8 +5740,9 @@ function paintCam() {
   document.querySelectorAll(".camPick").forEach(h => { h.innerHTML = `<div class="opts" role="group" aria-label="Caméra">${[["user", "Caméra avant"], ["environment", "Caméra arrière"]].map(([k, l]) => `<button type="button" data-cam="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>${v === "environment" ? "<small>Tu ne verras pas l'écran : monte le son, je te guide à la voix.</small>" : ""}`; h.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => { $("source").value = b.dataset.cam; $("source").dispatchEvent(new Event("change")); }); });
   $("flipBtn").style.display = v === "file" ? "none" : ""; $("flipBtn").lastElementChild.textContent = v === "environment" ? "Arrière" : "Avant"; $("flipBtn").setAttribute("aria-label", v === "environment" ? "Caméra arrière. Passer à la caméra avant" : "Caméra avant. Passer à la caméra arrière");
 }
+const camW = () => $("recOn").checked ? VQ[vidQ()].w : 1280, camH = () => $("recOn").checked ? VQ[vidQ()].h : 720;
 async function openCam(src, id) {
-  const st = await navigator.mediaDevices.getUserMedia({ video: { ...(id ? { deviceId: { exact: id } } : { facingMode: src }), width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); st._src = src; return st;
+  const st = await navigator.mediaDevices.getUserMedia({ video: { ...(id ? { deviceId: { exact: id } } : { facingMode: src }), width: { ideal: camW() }, height: { ideal: camH() } }, audio: false }); st._src = src; return st;
 }
 async function flipCam() {
   const s = session; if (!s || !running || flipping || srcKind === "file") return;
@@ -5753,7 +5832,7 @@ function setSub(text) { const el = $("sub"); el.textContent = text; el.style.dis
 function coachReply(text) { setSub("Coach : " + text); voice.say(text, { force: true, always: true }); }
 
 // --- v4 : arrêt sûr, arrêt automatique, réponses variées ---
-const APP_VERSION = "11.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
+const APP_VERSION = "12.0", PAUSE_MAX_MS = 180000, NOBODY_MS = 20000;
 let stopArmedT = 0;
 function resetStopBtn() { clearTimeout(stopArmedT); stopArmedT = 0; const b = $("stopBtn"); setBtn("stopBtn", "stop", "Terminer"); b.classList.remove("armed"); }
 function requestStop(confirmFn = endSession) {            // 1er appui : on arme ; 2e appui dans les 2,5 s : on termine
@@ -5945,7 +6024,7 @@ function recStart(kind) {
   if (typeof MediaRecorder === "undefined") { toast("L'enregistrement n'est pas supporté par ce navigateur."); return false; }
   navigator.storage?.estimate?.().then(e => { if (e?.quota && e.quota - (e.usage || 0) < 15e7) toast("Ton téléphone est presque plein : la vidéo risque de ne pas être gardée."); }).catch(() => {});
   const mime = pickMime(), mk = (src, key) => {
-    const mr = new MediaRecorder(src, mime ? { mimeType: mime, videoBitsPerSecond: store.get("fcVidLow", false) ? 1.4e6 : 3e6 } : {}), chunks = [];
+    const mr = new MediaRecorder(src, mime ? { mimeType: mime, videoBitsPerSecond: VQ[vidQ()].bps } : {}), chunks = [];
     mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const done = new Promise(res => { mr.onstop = () => res(new Blob(chunks, { type: mr.mimeType || mime || "video/webm" })); });
     mr.start(1000); return { mr, done, key };
@@ -5954,7 +6033,7 @@ function recStart(kind) {
     Object.assign(recorder, { list: [], markers: [], t0: performance.now(), fresh: kind !== "raw", pausedAt: 0, pausedTotal: 0, kind, canvas: null, cctx: null });
     if (kind !== "raw") {
       recorder.canvas = document.createElement("canvas"); recorder.canvas.width = video.videoWidth; recorder.band = session?.ex ? bandH(video.videoWidth, video.videoHeight) : 0; recorder.canvas.height = video.videoHeight + recorder.band;
-      recorder.cctx = recorder.canvas.getContext("2d"); recorder.list.push(mk(recorder.canvas.captureStream(store.get("fcVidLow", false) ? 20 : 30), "overlay"));
+      recorder.cctx = recorder.canvas.getContext("2d"); recorder.list.push(mk(recorder.canvas.captureStream(VQ[vidQ()].fps), "overlay"));
     }
     if (kind !== "overlay") {
       const src = stream || video.captureStream?.();
@@ -5990,10 +6069,10 @@ function recFrame() {
   if (recorder.fresh) { recorder.fresh = false; recorder.t0 = performance.now(); }      // la vidéo commence à la première image dessinée
   const c = recorder.cctx, W = recorder.canvas.width, B = recorder.band || 0, H = recorder.canvas.height - B;
   c.save(); if (mirrored) { c.translate(W, 0); c.scale(-1, 1); }
-  c.drawImage(video, 0, 0, W, H); c.drawImage(canvas, 0, 0, W, H); c.restore();
+  c.imageSmoothingQuality = "high"; c.drawImage(recorder.snap || video, 0, 0, W, H); c.drawImage(canvas, 0, 0, W, H); c.restore();
   const fs = Math.max(18, H / 24), cue = tr(lastCue || "").slice(0, 80);
   if (cue) { let f = fs; c.font = `700 ${f}px system-ui, sans-serif`; const m = c.measureText(cue).width, max = W - 50; if (m > max) { f = Math.max(12, fs * max / m); c.font = `700 ${f}px system-ui, sans-serif`; } const w = Math.min(W - 20, c.measureText(cue).width + 30), y = H - fs * 2.1; c.fillStyle = "rgba(16,20,31,.78)"; c.beginPath(); c.roundRect((W - w) / 2, y, w, fs * 1.7, fs * 0.5); c.fill(); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(cue, W / 2, y + fs * 1.18, W - 40); }
-  c.font = `800 ${fs * 1.6}px system-ui, sans-serif`; c.textAlign = "right"; c.fillStyle = "#fff"; c.fillText($("repN").textContent + " " + $("repGoal").textContent, W - 16, fs * 1.8);
+  c.font = `800 ${fs * 1.6}px system-ui, sans-serif`; c.textAlign = "right"; c.save(); c.lineJoin = "round"; c.lineWidth = fs * 0.32; c.strokeStyle = "rgba(16,20,31,.72)"; c.fillStyle = "#fff"; const nb = tr($("repN").textContent + " " + $("repGoal").textContent); c.strokeText(nb, W - 16, fs * 1.8); c.fillText(nb, W - 16, fs * 1.8); c.restore();
   if (B) recCurves(c, W, H, B, performance.now());
 }
 function recPause() { if (!recorder.on || recorder.pausedAt) return; recorder.pausedAt = performance.now(); for (const x of recorder.list) if (x.mr.state === "recording") x.mr.pause(); }
@@ -6472,7 +6551,7 @@ function renderWks() {
 }
 
 // ----- Sauvegarde : un fichier que tu gardes où tu veux (sans les vidéos) -----
-const LS_KEYS = ["fcKg", "fcLearn", "fcProg", "fcPlans", "fcWks", "fcBody", "fcFlows", "fcGoal", "fcNut", "fcEat"];
+const LS_KEYS = ["fcWrong", "fcMute", "fcKg", "fcLearn", "fcProg", "fcPlans", "fcWks", "fcBody", "fcFlows", "fcGoal", "fcNut", "fcEat"];
 async function makeBackup() { return { app: "FormCoach", v: 1, date: Date.now(), sessions: (await dbAll()).map(({ videos, markers, det, repD, ...r }) => r), data: Object.fromEntries(LS_KEYS.map(k => [k, store.get(k, null)])), coach: await coachBackup() }; }
 async function exportAll() {
   try {
@@ -8133,7 +8212,7 @@ async function openPlayer(id) {
   closePlayer(); const D = r.det ? await readDetail(r) : null, kinds = Object.keys(r.videos || {}).filter(k => r.videos[k]?.size > 0), repD = D && Array.isArray(r.repD) ? r.repD : [];
   if (!kinds.length && !D) { toast("Il n'y a rien à revoir pour cette série."); return; }
   pl = { r, D, repD, sk: true, speed: 1, cmp: [], sel: 0 }; const views = [...kinds, ...(D ? ["pose"] : [])];
-  $("plTitle").textContent = shortName(EXERCISES[r.exKey] || { nom: r.exNom }) + ", " + (r.reps != null ? plural(r.reps, "répétition") : fmtTime(r.heldMs || 0));
+  plTitle(); $("plFilm").hidden = !repD.length; resetFilm();
   $("plWhen").textContent = fmtDate(r.date);
   $("plView").innerHTML = views.length > 1 ? views.map(k => `<button type="button" data-k="${k}">${{ overlay: "Vidéo et conseils", raw: "Vidéo", pose: "Squelette seul" }[k]}</button>`).join("") : ""; $("plView").hidden = views.length < 2;
   $("plView").querySelectorAll("button").forEach(b => b.onclick = () => showClip(b.dataset.k));
@@ -8160,8 +8239,9 @@ function setSpeed(v) { pl.speed = v; pl.clip?.setRate(v); $("plSpeed").querySele
 function selRep(i) {
   pl.sel = i; $("plReps").querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); const d = pl.repD[i], h = $("plSay"); h.hidden = !pl.repD.length; $("plShare").disabled = !d; resetShare();
   h.innerHTML = d ? `<b>Répétition ${d.n}${d.sc != null ? ` : ${d.sc} sur 100` : ""}</b><p>${esc(repSay(pl.r.exKey, d))}</p>${tempoHtml(pl.r.exKey, d)}` : "<p>Touche un numéro pour aller à cette répétition.</p>";
+  paintFb();
 }
-function closePlayer() { $("player").style.display = "none"; if (!pl) return; pl.clip?.destroy(); pl.cmp.forEach(c => c.destroy()); clearInterval(pl.cmpT); pl.stopShare?.(); pl = null; }
+function closePlayer() { $("player").style.display = "none"; if (!pl) return; pl.clip?.destroy(); pl.cmp.forEach(c => c.destroy()); clearInterval(pl.cmpT); pl.stopShare?.(); resetFilm(); pl = null; }
 function downloadCurrent() {
   if (!pl) return; const kind = pl.r.videos?.[pl.kind] ? pl.kind : Object.keys(pl.r.videos)[0], b = pl.r.videos[kind]; if (b) saveFile(b, `formcoach-${pl.r.exKey}-${new Date(pl.r.date).toISOString().slice(0, 16).replace(/[:T]/g, "-")}-${kind}.${/mp4/.test(b.type) ? "mp4" : "webm"}`);
 }
@@ -8177,7 +8257,7 @@ async function shareRep() {
   const c = new Clip(box, { kind: me.kind, blob: me.r.videos?.[me.kind], D: me.D, dur: me.r.durMs, full: true, sk: me.kind !== "raw" || me.sk }); me.stopShare = () => { dead = true; c.destroy(); box.remove(); };
   try {
     await c.ready; if (dead) return; const from = Math.max(0, d.a - 300), to = Math.min(c.dur - 40, d.e + 300); await c.seek(from); if (dead) return;
-    const types = ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], mime = types.find(m => MediaRecorder.isTypeSupported(m)) || "", mr = new MediaRecorder(c.cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 3e6 } : {}), L = []; mr.ondataavailable = e => { if (e.data.size) L.push(e.data); };
+    const types = ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], mime = types.find(m => MediaRecorder.isTypeSupported(m)) || "", mr = new MediaRecorder(c.cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {}), L = []; mr.ondataavailable = e => { if (e.data.size) L.push(e.data); };
     const done = new Promise(ok => { mr.onstop = ok; }); mr.start(); c.play(); await new Promise(ok => { const t0 = performance.now(), i = setInterval(() => { if (dead || c.t >= to || !c.playing || performance.now() - t0 > 60000) { clearInterval(i); ok(); } }, 30); });
     mr.stop(); await done; if (dead || pl !== me) return; const type = (mr.mimeType || mime || "video/webm").split(";")[0], b = new Blob(L, { type }); if (!b.size) throw new Error("vidéo vide");
     me.stopShare(); me.stopShare = null; me.file = new File([b], `formcoach-${me.r.exKey}-rep${d.n}.${/mp4/.test(type) ? "mp4" : "webm"}`, { type }); $("plShare").textContent = "Partager l'extrait"; $("plShareNote").textContent = "L'extrait est prêt. Il reste sur ton téléphone tant que tu ne le partages pas.";
@@ -8335,6 +8415,196 @@ $("ptOpen").onclick = () => { ptPaint(); $("ptDlg").showModal(); }; $("ptDlg").a
 { const m = store.get("fcModel", null); if (["lite", "full"].includes(m)) $("model").value = m; } $("model").addEventListener("change", () => store.set("fcModel", $("model").value));
 // Appel, écran éteint, autre app : la série se met en pause ; si le téléphone a coupé la caméra, elle se termine et ce qui est fait est gardé.
 document.addEventListener("visibilitychange", () => { if (!session || srcKind === "file" || !running) return; if (document.visibilityState === "hidden") setPaused(true); else if (stream?.getVideoTracks().every(t => t.readyState === "ended")) { toast("Le téléphone a coupé la caméra. Ta série est gardée."); endSession(); } });
+
+// ---------- 14) VERSION 12 ----------
+// Le moteur de suivi peut tomber en panne (mémoire, carte graphique) : on le relance tout seul, sans perdre la série.
+const eye = { t: 0, fails: 0, fixing: null, msg: "" };
+function seeFrame(img, now) {
+  const none = { landmarks: [], worldLandmarks: [] }; if (eye.fixing || !landmarker) return none;
+  eye.t = Math.max(eye.t + 0.01, now);                             // l'heure donnée au moteur doit toujours avancer
+  try { const r = landmarker.detectForVideo(img, eye.t); eye.fails = 0; return r; } catch (e) {
+    eye.msg = String(e?.message || e); console.warn("Suivi relancé", eye.msg.slice(0, 400)); if (++eye.fails > 3) throw e; const m = loadedModel, old = landmarker; landmarker = null; try { old.close(); } catch { /* déjà fermé */ }
+    eye.fixing = loadLandmarker(m, () => {}).catch(() => {}).finally(() => { eye.fixing = null; smoother.reset(); worldSm.reset(); }); return none;
+  }
+}
+// ----- La bonne personne -----
+// On suit une seule personne : celle qui est encadrée. Les autres sont cachées au détecteur (gris), sans jamais disparaître de l'écran.
+// Repères utilisés : l'endroit, la taille et la couleur du haut. Rien n'est gardé après la série, et ce n'est pas une reconnaissance de visage.
+const who = { box: null, at: 0, chk: 0, odd: 0, others: false, pick: null, sig: null, sigT: 0, probes: 0, probeT: 0, okT: 0, lostT: 0, told: false, wide: 0 };
+const whoReset = (all = true) => Object.assign(who, { box: null, at: 0, chk: 0, odd: 0, pick: null, sig: null, sigT: 0, okT: 0, lostT: 0 }, all ? { others: false, probes: 0, probeT: 0, told: false, wide: 0 } : {});
+const padBox = (b, x, y = x) => ({ x0: b.x0 - x, x1: b.x1 + x, y0: b.y0 - y, y1: b.y1 + y });
+const bSize = (b) => Math.max(b.x1 - b.x0, b.y1 - b.y0);
+const bCover = (a, b) => { const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0), s = Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0)); return w > 0 && h > 0 && s > 0 ? w * h / s : 0; };
+// Même personne ? Le corps ne saute pas d'un bout à l'autre de l'image, et ne change pas de taille d'un coup.
+function whoSame(a, b, dt) {
+  const s = Math.max(bSize(a), 0.05), k = bSize(b) / s, d = Math.hypot((a.x0 + a.x1 - b.x0 - b.x1) / 2, (a.y0 + a.y1 - b.y0 - b.y1) / 2);
+  return k > 0.4 && k < 2.5 && d < s * Math.min(0.9, 0.35 + dt / 1500);
+}
+function whoRegion(now) {                                        // zone laissée visible quand il y a du monde ; elle s'élargit si je te perds
+  if (who.pick) return { x0: who.pick.x - 0.2, x1: who.pick.x + 0.2, y0: 0, y1: 1 };
+  if (!who.others || !who.box) return null;
+  const s = bSize(who.box), k = 0.16 + (who.lostT ? Math.max(0, now - who.lostT - 400) / 4000 : 0); return k > 1.2 ? null : padBox(who.box, s * k, s * (k + 0.12));
+}
+const wcv = document.createElement("canvas"), wctx = wcv.getContext("2d", { willReadFrequently: true });
+function shirt(lm) {                                             // couleur moyenne du haut du corps : [rouge, vert, bleu]
+  const X = [11, 12, 23, 24].map(i => lm[i].x), Y = [11, 12, 23, 24].map(i => lm[i].y), W = video.videoWidth, H = video.videoHeight, cx = avg(X), y0 = Math.min(...Y), h = Math.max(...Y) - y0, w = Math.max(Math.max(...X) - Math.min(...X), h * 0.3) * 0.5;
+  if (!(h > 0.02) || cx < 0 || cx > 1) return null; wcv.width = wcv.height = 12;
+  try { wctx.drawImage(video, (cx - w / 2) * W, (y0 + h * 0.2) * H, w * W, h * 0.5 * H, 0, 0, 12, 12); const d = wctx.getImageData(0, 0, 12, 12).data, o = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) o[k] += d[i + k] / 144; return o; } catch { return null; }
+}
+const shirtGap = (a, b) => { if (!a || !b) return 0; const m = (c) => (c[0] + c[1] + c[2]) / 3, A = m(a), B = m(b); return Math.hypot(...[0, 1, 2].map(i => (a[i] - A) - (b[i] - B))) + Math.abs(A - B) * 0.4; };
+function whoTake(lm, b, now, s) {
+  who.box = b; who.at = now; who.lostT = 0; who.pick = null; who.okT ||= now;
+  if (now - who.sigT > 700 && (s.phase === "active" || s.phase === "countdown" || who.others)) { who.sigT = now; const c = shirt(lm); if (c) who.sig = who.sig ? who.sig.map((v, i) => v + 0.15 * (c[i] - v)) : c; }
+}
+function whoSee(now) {
+  const s = session; let res = detectPose(now, whoRegion(now)); if (!s) return res;
+  const lm = res.landmarks?.[0], b = lm && bodyBox(lm); if (!b) { if (who.box) who.lostT ||= now; if (who.pick && now - who.pick.t > 2500) who.pick = null; return res; }
+  if (s.paused || !who.box || who.pick) { whoTake(lm, b, now, s); return res; }
+  const calm = s.phase !== "active" && s.phase !== "countdown", dt = now - who.at, same = whoSame(who.box, b, dt), look = !same && !calm || dt > 1200 || who.others && who.sig && (dt > 250 || now - who.chk > 300), c = look ? shirt(lm) : null, gap = shirtGap(who.sig, c); if (c) who.chk = now;
+  who.odd = gap >= 70 ? (who.odd || 0) + 1 : c ? 0 : who.odd || 0;
+  if (same && (gap < 70 && !who.odd || who.odd === 1 && dt < 250) || !same && calm && !who.others || !same && dt > 1500 && who.sig && gap < 32) whoTake(lm, b, now, s);
+  else { who.others = true; who.lostT ||= now; return { landmarks: [], worldLandmarks: [], other: true }; }            // c'est quelqu'un d'autre : je garde la place de la personne suivie
+  if (s.phase === "placement" && !who.others && who.probes < 4 && now - who.okT > 500 && now - who.probeT > 1800 && bSize(b) > 0.1) whoProbe(b, now);
+  return res;
+}
+function whoProbe(b, now) {                                      // un seul coup d'œil au reste de l'image : y a-t-il quelqu'un d'autre ?
+  who.probes++; who.probeT = now; const hide = padBox(b, 0.02), near = padBox(b, Math.max(0.06, bSize(b) * 0.12)); let o = null;
+  for (let i = 1; i < 6 && !o; i++) {                              // le détecteur met une ou deux images à quitter la première personne : son « écho » au même endroit ne compte pas
+    const L = detectPose(now + i * 0.1, null, hide).landmarks?.[0], q = L && bodyBox(L); if (q && bSize(q) >= bSize(b) * 0.4 && bCover(q, near) <= 0.3 && avg([11, 12, 23, 24].map(k => L[k].visibility ?? 0)) >= 0.7) o = q;
+  }
+  if (!o) return;
+  who.others = true; if (bSize(o) > bSize(b) * 1.35) { who.box = o; who.at = now; who.sig = null; }                       // la personne la plus proche, en général c'est toi
+  setRoi(1, 0.5, 0.5); who.wide = now + 6000;                    // tout le monde reste à l'écran le temps de choisir
+  if (!who.told) { who.told = true; session.calib = { since: 0, samples: [] }; setSub("Plusieurs personnes : je suis celle du cadre. Sinon, touche-toi."); voice.say("Je vois plusieurs personnes. Si je me trompe, touche-toi sur l'écran.", { force: true }); }
+}
+function whoTap(e) {
+  const s = session; if (!s || s.paused || s.phase === "active" || !(who.others || who.told)) return false;
+  const r = canvas.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width; const y = (e.clientY - r.top) / r.height; if (x < 0 || x > 1 || y < 0 || y > 1) return false; if (mirrored) x = 1 - x;
+  whoReset(false); who.pick = { x, y, t: performance.now() }; who.others = true; who.wide = 0; smoother.reset(); worldSm.reset(); if (s.phase === "countdown") { s.phase = "placement"; s.cdN = 0; setBig(""); } s.calib = { since: 0, samples: [] }; s.stretch = 1; setSub("D'accord, je te suis."); return true;
+}
+$("stage").addEventListener("click", (e) => { if (whoTap(e)) e.stopImmediatePropagation(); }, true);
+function whoDraw(now) {
+  if (!who.box || !who.others || who.lostT) return; const s = bSize(who.box), b = padBox(who.box, s * 0.07), W = canvas.width, H = canvas.height, x0 = b.x0 * W, x1 = b.x1 * W, y0 = b.y0 * H, y1 = b.y1 * H, q = Math.min(x1 - x0, y1 - y0) * 0.22;
+  ctx.save(); ctx.lineCap = ctx.lineJoin = "round"; for (const [c, w] of [["rgba(16,20,31,.55)", 9], ["#d4b078", 4.5]]) { ctx.strokeStyle = c; ctx.lineWidth = w * Math.max(1, W / 720) / zm.d; ctx.beginPath(); for (const [x, y, a, d] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x1, y1, -1, -1], [x0, y1, 1, -1]]) { ctx.moveTo(x + a * q, y); ctx.lineTo(x, y); ctx.lineTo(x, y + d * q); } ctx.stroke(); } ctx.restore();
+}
+
+// ----- Trois voyants avant de commencer -----
+const setup = { at: 0, light: null, dark: 0, said: false, html: "" };
+function readLight(lm) {                                         // clarté moyenne de l'image, et du corps par rapport au fond
+  wcv.width = 32; wcv.height = 32; try { wctx.drawImage(video, 0, 0, 32, 32); const d = wctx.getImageData(0, 0, 32, 32).data, b = lm && bodyBox(lm); let a = 0, n = 0, p = 0, m = 0; for (let i = 0; i < 1024; i++) { const v = 0.3 * d[4 * i] + 0.59 * d[4 * i + 1] + 0.11 * d[4 * i + 2], x = (i % 32) / 32, y = (i >> 5) / 32; if (b && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) { p += v; m++; } else { a += v; n++; } } return lightOf(n ? a / n : 128, m > 8 ? p / m : null); } catch { return "ok"; }
+}
+const lightOf = (bg, me) => (me == null ? bg : (bg + me) / 2) < 48 ? "dark" : me != null && bg - me > 95 && me < 60 ? "back" : "ok";
+function setupState(lm, aspect, ex, free) {                      // [corps, vue] : ce qui manque pour pouvoir juger
+  if (!lm) return [["bad", "Je ne te vois pas"], ["wait", ex.vue === "profil" ? "De profil" : "De face"]];
+  const need = needed(ex, lm), miss = need.filter(i => !(lm[i].visibility >= (ex.visMin ?? VISIBILITY_MIN))), cut = need.some(i => lm[i].x < 0.02 || lm[i].x > 0.98 || lm[i].y < 0.02 || lm[i].y > 0.98), v = free || vueOk(ex, detectView(lm, aspect));
+  return [cut ? ["bad", "Recule un peu"] : miss.length ? ["bad", `Je ne vois pas ${partName(miss[0])}`] : ["ok", "Corps entier"], [v ? "ok" : "bad", ex.vue === "profil" ? "De profil" : "De face"]];
+}
+function setupTick(lm, now) {
+  const s = session, box = $("setupBox"), show = !!s?.ex && s.phase === "placement" && !s.paused; if (box.hidden === show) box.hidden = !show; if (!show) { setup.html = ""; return; }
+  if (now - setup.at < 250) return; setup.at = now; if (!setup.lt || now - setup.lt > 900) { setup.lt = now; setup.light = readLight(lm); }
+  const L = setup.light, S = [...setupState(lm, canvas.width / canvas.height, s.ex, s.free), L === "dark" ? ["bad", "Trop sombre"] : L === "back" ? ["bad", "Lumière derrière toi"] : ["ok", "Lumière"]];
+  if (L !== "ok") { setup.dark ||= now; if (!s.lightSaid && now - setup.dark > 2500 && voice.say(L === "dark" ? "Il fait sombre. Allume une lumière si tu peux." : "La lumière est derrière toi. Tourne le téléphone si tu peux.")) s.lightSaid = true; } else setup.dark = 0;
+  const h = S.map(([k, t]) => `<span class="${k}"><i aria-hidden="true">${k === "ok" ? "✓" : k === "bad" ? "!" : "…"}</i><span>${t}</span></span>`).join(""); if (h !== setup.html) { setup.html = h; box.innerHTML = h; }
+}
+
+// ----- Vidéo plus nette -----
+const VQ = { low: { bps: 1.4e6, fps: 20, w: 1280, h: 720 }, mid: { bps: 5e6, fps: 30, w: 1280, h: 720 }, high: { bps: 9e6, fps: 30, w: 1920, h: 1080 } };
+const vidQ = () => { const q = store.get("fcVidQ", null); return Object.hasOwn(VQ, q ?? "") ? q : store.get("fcVidLow", false) ? "low" : "mid"; };
+$("recQ").value = vidQ(); $("recQ").addEventListener("change", () => store.set("fcVidQ", $("recQ").value));
+const fcv = document.createElement("canvas"), fctx = fcv.getContext("2d", { alpha: false });
+function grab() {                                                // pendant qu'on filme, l'image analysée est aussi l'image enregistrée : le squelette tombe pile sur le corps
+  if (!recorder.on || !recorder.canvas || recorder.pausedAt) { recorder.snap = null; return video; }
+  const W = video.videoWidth, H = video.videoHeight; if (fcv.width !== W || fcv.height !== H) { fcv.width = W; fcv.height = H; } fctx.drawImage(video, 0, 0, W, H); recorder.snap = fcv; return fcv;
+}
+
+// ----- « C'est faux » : tes corrections, gardées sur l'appareil -----
+const muted = new Set(store.get("fcMute", []));
+let wrongs = store.get("fcWrong", {}); if (!wrongs || typeof wrongs !== "object" || Array.isArray(wrongs)) wrongs = {};
+const wrongAdd = (k, id, d) => { const q = `${k}|${id}`, n = (wrongs[q] || 0) + d; if (n > 0) wrongs[q] = n; else delete wrongs[q]; store.set("fcWrong", wrongs); };
+const ASK_MUTE = 3;
+async function fbSave(change) {                                  // relit la séance avant d'écrire : rien d'autre n'est touché
+  const me = pl; try { const r = await dbGet(me.r.id); if (!r) throw new Error("séance introuvable"); change(r); await dbPut(r); me.r = r; if (pl === me) { me.repD = me.D && Array.isArray(r.repD) ? r.repD : []; plTitle(); selRep(me.sel); } return true; } catch (e) { toast("Pas enregistré : " + (e?.message || e)); return false; }
+}
+function plTitle() { const r = pl.r; $("plTitle").textContent = shortName(EXERCISES[r.exKey] || { nom: r.exNom }) + ", " + (r.reps != null ? plural(r.reps, "répétition") : fmtTime(r.heldMs || 0)); }
+function paintFb() {
+  const box = $("plFb"), d = pl?.repD[pl.sel], k = pl?.r.exKey; box.hidden = !pl?.repD.length; if (box.hidden) return; const f = pl.r.fb || {}, done = d && f.n?.[d.n], miss = f.miss || 0, B = (id, t, c = "ghost") => `<button class="btn ${c} small" type="button" data-f="${id}">${t}</button>`;
+  const ask = d && done === "good" && d.m && (wrongs[`${k}|${d.m}`] || 0) >= ASK_MUTE && !muted.has(d.m);
+  box.innerHTML = done ? `<p>${done === "good" ? "Noté : cette répétition était bonne." : "Noté : cette répétition ne compte pas."}</p>${ask ? `<p>Tu as déjà refusé ce conseil plusieurs fois.</p>` : ""}<div class="row">${ask ? B("mute", "Ne plus me donner ce conseil", "primary") : ""}${B("undo", "Annuler")}</div>`
+    : pl.fbOpen ? `<b>Qu'est-ce qui est faux ?</b><div class="stack">${d?.m ? B("good", "Cette répétition était bonne") : ""}${d ? B("extra", "Elle n'aurait pas dû compter") : ""}${B("miss", "Il manque une répétition")}</div>`
+    : `<div class="row">${B("open", "C'est faux")}</div>`;
+  if (miss) box.insertAdjacentHTML("beforeend", `<p>${plural(miss, "répétition")} ${miss > 1 ? "ajoutées" : "ajoutée"} par toi.</p><div class="row">${B("unmiss", "Enlever")}</div>`);
+  box.querySelectorAll("[data-f]").forEach(b => b.onclick = () => fbDo(b.dataset.f));
+}
+async function fbDo(a) {
+  const d = pl.repD[pl.sel], k = pl.r.exKey, was = d && pl.r.fb?.n?.[d.n]; if (pl.busy) return;
+  if (a === "open") { pl.fbOpen = true; return paintFb(); }
+  if (a === "mute") { muted.add(d.m); store.set("fcMute", [...muted]); toast("D'accord. Tu peux le remettre dans Réglages."); renderFbCard(); return paintFb(); }
+  pl.busy = true; const me = pl, ok = await fbSave(r => {
+    const f = r.fb = { n: { ...r.fb?.n }, miss: r.fb?.miss || 0 };
+    if (a === "good" || a === "extra") { f.n[d.n] = a; if (a === "extra" && r.reps > 0) r.reps--; } if (a === "undo") { if (f.n[d.n] === "extra") r.reps++; delete f.n[d.n]; } if (a === "miss") { f.miss++; r.reps++; } if (a === "unmiss" && f.miss) { f.miss--; if (r.reps > 0) r.reps--; }
+  }); me.busy = false; if (!ok) return;
+  if (a === "good") wrongAdd(k, d.m, 1); if (a === "undo" && was === "good" && d.m) wrongAdd(k, d.m, -1); if (a === "extra") wrongAdd(k, "+", 1); if (a === "undo" && was === "extra") wrongAdd(k, "+", -1); if (a === "miss") wrongAdd(k, "-", 1); if (a === "unmiss") wrongAdd(k, "-", -1);
+  me.fbOpen = false; if (pl === me) paintFb(); renderFbCard(); if ($("history").classList.contains("active")) renderHistory();
+}
+const fbName = (q) => { const [k, id] = q.split("|"), n = shortName(EXERCISES[k]); return !EXERCISES[k] ? null : [n, id === "+" ? "répétitions en trop" : id === "-" ? "répétitions manquantes" : ruleOf(k, id)?.nom]; };
+const fbText = () => [`FormCoach ${APP_VERSION}`, ...Object.entries(wrongs).map(([q, n]) => [fbName(q), n]).filter(x => x[0]?.[1]).map(([a, n]) => `${tr(a[0])} : ${tr(a[1])} : ${n}`)].join("\n");
+function renderFbCard() {
+  const c = $("fbCard"), L = Object.entries(wrongs).map(([q, n]) => [fbName(q), n]).filter(x => x[0]?.[1]), M = [...muted].map(id => Object.values(EXERCISES).flatMap(e => e.rules).find(r => r.id === id)).filter(Boolean); c.hidden = !L.length && !M.length; if (c.hidden) return;
+  c.innerHTML = `<h2>Quand je me trompe</h2><p>Voici ce que tu m'as signalé. Ça reste sur cet appareil.</p><div class="ptL">${L.map(([a, n]) => `<div><span>${esc(a[0])}<br><small>${esc(a[1])}</small></span><b>${n}</b></div>`).join("")}</div>${M.length ? `<b>Conseils coupés</b>${M.map(r => `<div class="row"><span>${esc(r.nom)}</span><button class="btn ghost small" type="button" data-un="${r.id}">Remettre</button></div>`).join("")}` : ""}${L.length ? `<button class="btn ghost" type="button" id="fbCopy">Copier la liste</button>` : ""}`;
+  c.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { muted.delete(b.dataset.un); store.set("fcMute", [...muted]); renderFbCard(); });
+  if ($("fbCopy")) $("fbCopy").onclick = async () => { try { await navigator.clipboard.writeText(fbText()); toast("Copié."); } catch { toast("Copie impossible ici."); } };
+}
+renderFbCard();
+
+// ----- Petit film à partager : titre, meilleure répétition, répétition à corriger au ralenti. Fabriqué sur l'appareil. -----
+const FW = 720, FH = 1280;
+function filmPlan(r, repD) {                                     // quelles répétitions montrer, et à quelle vitesse
+  const bad = (d) => r.fb?.n?.[d.n], L = repD.filter(d => bad(d) !== "extra"); if (!L.length) return null; const best = bestRep(L), low = L.filter(d => d.m && !bad(d) && d.n !== best.n).sort((a, b) => a.sc - b.sc)[0], len = (d) => d.e - d.a + 600;
+  return [{ k: "best", d: best, rate: len(best) > 7000 ? 1.5 : 1 }, ...(low ? [{ k: "fix", d: low, rate: len(low) > 5000 ? 1 : 0.5 }] : [])];
+}
+function lines(g, t, max) { t = tr(t); const out = []; let l = ""; for (const w of t.split(" ")) { const n = l ? l + " " + w : w; if (l && g.measureText(n).width > max) { out.push(l); l = w; } else l = n; } if (l) out.push(l); return out; }
+function filmText(g, t, y, size, col = "#fff", weight = 700, max = FW - 100, rows = 3) { g.font = `${weight} ${size}px system-ui, sans-serif`; g.fillStyle = col; g.textAlign = "center"; const L = lines(g, t, max).slice(0, rows); trData?.out.add(L.join("")); L.forEach((x, i) => { trData?.out.add(x); g.fillText(x, FW / 2, y + i * size * 1.22, max); }); return y + L.length * size * 1.22; }
+function hideFace(g, X, Y, R, tmp) {                             // gros carrés de couleur sur la tête
+  const x = Math.round(X - R), y = Math.round(Y - R), s = Math.round(R * 2), t = tmp.getContext("2d"); tmp.width = tmp.height = 7; t.drawImage(g.canvas, x, y, s, s, 0, 0, 7, 7);
+  g.save(); g.imageSmoothingEnabled = false; g.beginPath(); g.arc(X, Y, R, 0, 7); g.clip(); g.drawImage(tmp, 0, 0, 7, 7, x, y, s, s); g.restore();
+}
+function headAt(D, t, mem) {                                     // la tête à cet instant ; sinon la dernière vue, sinon au-dessus des épaules
+  const p = poseAt(D, t), n = p && ptAt(p, 0); if (n) return mem.h = n; const a = p && (ptAt(p, 1) || ptAt(p, 2)), b = p && (ptAt(p, 7) || ptAt(p, 8)); if (a && b) return mem.h = [a[0] + (a[0] - b[0]) * 0.45, a[1] + (a[1] - b[1]) * 0.45]; return mem.h || null;
+}
+function resetFilm() { if (!pl) return; pl.stopFilm?.(); pl.stopFilm = null; if (pl.filmUrl) URL.revokeObjectURL(pl.filmUrl); pl.filmUrl = pl.film = null; $("plFilmOut").innerHTML = ""; $("plFilmBtn").textContent = "Créer un petit film"; $("plFilmNote").textContent = ""; }
+async function makeFilm() {
+  if (!pl) return; const me = pl; if (me.film) { try { if (navigator.canShare?.({ files: [me.film] })) await navigator.share({ files: [me.film] }); else saveFile(me.film, me.film.name); } catch (e) { if (e?.name !== "AbortError") saveFile(me.film, me.film.name); } return; }
+  if (me.stopFilm) return; if (typeof MediaRecorder === "undefined") { toast("L'enregistrement n'est pas supporté par ce navigateur."); return; }
+  const plan = filmPlan(me.r, me.repD); if (!plan) return; stopClip(); const V = me.r.videos || {}, kind = me.kind === "pose" ? "pose" : V.raw?.size ? "raw" : V.overlay?.size ? "overlay" : "pose", D = me.D, a = D.a, hide = $("plFace").checked;
+  const box = document.createElement("div"); box.className = "off"; document.body.append(box); const cv = document.createElement("canvas"), g = cv.getContext("2d"), tmp = document.createElement("canvas"); cv.width = FW; cv.height = FH; let dead = false, clip = null, paint = () => {}, raf = 0;
+  const loop = () => { if (dead) return; g.fillStyle = "#10141f"; g.fillRect(0, 0, FW, FH); g.globalAlpha = 1; paint(); raf = requestAnimationFrame(loop); }, stop = me.stopFilm = () => { dead = true; cancelAnimationFrame(raf); clip?.destroy(); box.remove(); }, say = (n) => { if (!dead) $("plFilmBtn").textContent = `Je prépare le film… ${n} %`; }, wait = (ms) => new Promise(ok => setTimeout(ok, ms));
+  try {
+    say(0); const name = shortName(EXERCISES[me.r.exKey] || { nom: me.r.exNom }), top = 150, bot = 300, mem = {};
+    const load = async (it) => {
+      clip?.destroy(); const full = kind === "overlay", ar = full ? a : FW / (FH - top - bot); clip = new Clip(box, { kind, blob: V[kind], D, dur: me.r.durMs, sk: true, box: full ? { x: 0, y: 0, w: a, h: 1 } : viewBox(D, it.d.a, it.d.e, ar, !!D.mir && kind !== "raw") });
+      await clip.ready; if (dead) return; if (clip.bad) throw new Error("vidéo illisible"); const h = Math.min(FH - top - bot, FW / ar), w = h * ar, S = Math.min(2, w / clip.cv.width); clip.cv.width = Math.round(clip.cv.width * Math.max(1, S)); clip.cv.height = Math.round(clip.cv.width / ar); clip.dirty = true; clip.setRate(it.rate); await clip.seek(Math.max(0, it.d.a - 300)); await wait(80); it.w = w; it.h = h;
+    };
+    const scene = (it) => () => {
+      const x = (FW - it.w) / 2, y = top + (FH - top - bot - it.h) / 2, c = clip, b = c.box; g.drawImage(c.cv, x, y, it.w, it.h);
+      if (hide) { const p = headAt(D, c.t, mem), k = it.w / b.w; if (p) { const px = p[0] / 1000 * a; const R = Math.max(30, c.len * 0.56 * k); hideFace(g, x + ((c.mx ? a - px : px) - b.x) * k, y + (p[1] / 1000 - b.y) * k - R * 0.2, R, tmp); } }
+      g.fillStyle = "#10141f"; g.fillRect(0, 0, FW, top); g.fillRect(0, FH - bot, FW, bot);
+      const good = it.k === "best"; filmText(g, good ? "Ma meilleure répétition" : "À corriger", 92, 46, good ? "#7fd8ac" : "#e6b566", 800, FW - 80, 1);
+      let yy = filmText(g, `Répétition ${it.d.n}${it.d.sc != null ? ` : ${it.d.sc} sur 100` : ""}`, FH - bot + 70, 40, "#fff", 700, FW - 80, 1); if (!good) filmText(g, repSay(me.r.exKey, it.d), yy + 14, 34, "#dfe3ef", 500, FW - 90, 3); if (it.rate !== 1) filmText(g, it.rate < 1 ? "Ralenti" : "Accéléré", 134, 26, "#aab2c8", 600, FW, 1);
+    };
+    const title = () => { filmText(g, "FormCoach", 210, 44, "#d4b078", 700); let y = filmText(g, name, 500, 72, "#fff", 800); y = filmText(g, me.r.reps != null ? plural(me.r.reps, "répétition") : "", y + 30, 46, "#dfe3ef", 600); if (me.r.score != null) { filmText(g, String(me.r.score), y + 170, 170, "#d4b078", 800); filmText(g, "sur 100", y + 240, 40, "#dfe3ef", 600); } };
+    await load(plan[0]); if (dead) return; paint = title; loop(); await wait(60);
+    const types = ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], mime = types.find(m => MediaRecorder.isTypeSupported(m)) || "", mr = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {}), L = []; mr.ondataavailable = e => { if (e.data.size) L.push(e.data); }; const done = new Promise(ok => { mr.onstop = ok; });
+    mr.start(500); await wait(1800); say(12);
+    for (let i = 0; i < plan.length; i++) {
+      const it = plan[i]; if (i) { mr.pause(); await load(it); if (dead) { mr.stop(); return; } } paint = scene(it); if (i) { await wait(40); mr.resume(); } const from = clip.t, to = Math.min(clip.dur - 40, it.d.e + 300), t0 = performance.now(); clip.play();
+      while (!dead && clip.t < to && clip.playing && performance.now() - t0 < 30000) { await wait(40); say(Math.round(12 + 78 * (i + (clip.t - from) / Math.max(1, to - from)) / plan.length)); } if (dead) { mr.stop(); return; } clip.pause();
+    }
+    paint = () => { filmText(g, "FormCoach", 600, 84, "#d4b078", 800); filmText(g, "Pas un avis médical.", 700, 32, "#aab2c8", 500); }; await wait(1300); mr.stop(); await done; if (dead || pl !== me) return;
+    const type = (mr.mimeType || mime || "video/webm").split(";")[0], b = new Blob(L, { type }); if (!b.size) throw new Error("vidéo vide"); stop(); me.stopFilm = null;
+    me.film = new File([b], `formcoach-${me.r.exKey}-film.${/mp4/.test(type) ? "mp4" : "webm"}`, { type }); me.filmUrl = URL.createObjectURL(b); $("plFilmOut").innerHTML = `<video controls playsinline muted></video>`; $("plFilmOut").firstChild.src = me.filmUrl; $("plFilmBtn").textContent = "Partager le film"; $("plFilmNote").textContent = hide ? "Regarde le film avant de le partager : vérifie que ton visage est bien caché partout." : "Le film reste sur ton téléphone tant que tu ne le partages pas.";
+  } catch (e) { const was = dead; stop(); if (!was && pl === me) { me.stopFilm = null; resetFilm(); toast("Film impossible : " + (e?.message || e)); } }
+}
+$("plFilmBtn").onclick = makeFilm; $("plFace").checked = store.get("fcFace", false) === true; $("plFace").addEventListener("change", () => { store.set("fcFace", $("plFace").checked); resetFilm(); });
 
 // ---------- 13) TESTS (ouvrir la page avec ?test) ----------
 // Squat : squelette de profil synthétique (regard vers la droite).
@@ -8780,6 +9050,15 @@ async function runTests() {
     const J = 864e5, now = Date.now(), id = activeRules(EXERCISES.squat)[0].id, fs = (d, b) => ({ exKey: "squat", date: now - d * J, faults: { [id]: [b, 10] } }); check("Défaut corrigé après trois séances sans lui", mastered([fs(1, 0), fs(3, 1), fs(5, 0), fs(7, 5)], "squat")?.id === id); check("Pas encore corrigé", mastered([fs(1, 0), fs(3, 4), fs(5, 0), fs(7, 5)], "squat") === null && mastered([fs(1, 0), fs(3, 0)], "squat") === null);
     const h = document.createElement("div"); let got = null; document.body.append(h); h.style.cssText = "position:fixed;left:0;top:0;width:340px"; const cv = repCurve(h, tr, num([R(1, 90, { a: 0, e: 1400 }), R(1, 50, { a: 1450, e: 2950 })]), t => { got = t; }); h.firstChild.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); check("Courbe : une couleur par répétition, clavier", h.querySelectorAll("path").length >= 2 && got === 200, got); h.remove();
     check("Rapport du test : ni nom ni e-mail", !/@/.test(ptText())); check("Sauvegarde sans positions", !(await makeBackup()).sessions.some(r => "det" in r)); }
+  head("Version 12 : bonne personne, voyants, corrections, film");
+  { const B = (x, y, w, h) => ({ x0: x, y0: y, x1: x + w, y1: y + h }), me = B(0.1, 0.2, 0.2, 0.6);
+    check("Même personne : petit mouvement", whoSame(me, B(0.13, 0.35, 0.22, 0.45), 40)); check("Autre personne : saut de côté", !whoSame(me, B(0.65, 0.2, 0.2, 0.6), 40)); check("Autre personne : bien plus petite", !whoSame(me, B(0.15, 0.4, 0.06, 0.18), 40));
+    check("Couleur du haut : pareil / différent", shirtGap([180, 60, 60], [170, 58, 57]) < 40 && shirtGap([180, 60, 60], [50, 70, 170]) > 70);
+    check("Lumière : normale, sombre, derrière", lightOf(130, 110) === "ok" && lightOf(30, 25) === "dark" && lightOf(210, 40) === "back" && lightOf(120, null) === "ok");
+    const ex = EXERCISES.squat, r = ex.rules.find(x => x.active), n0 = activeRules(ex).length, had = muted.has(r.id); muted.add(r.id); check("Conseil coupé : plus jugé", activeRules(ex).length === n0 - (had ? 0 : 1)); if (!had) muted.delete(r.id); check("Conseil remis", activeRules(ex).length === n0);
+    const d = (n, sc, m, e = 3000) => ({ n, a: 0, b: 1000, e, sc, m, q: 1, x: [] }), P = filmPlan({}, [d(1, 95), d(2, 50, r.id), d(3, 70, r.id)]); check("Film : la meilleure, puis la moins bonne au ralenti", P.length === 2 && P[0].d.n === 1 && P[1].d.n === 2 && P[1].rate === 0.5);
+    const Q = filmPlan({ fb: { n: { 2: "good", 1: "extra" } } }, [d(1, 95), d(2, 50, r.id), d(3, 70, r.id)]); check("Film : tes corrections comptent", Q[0].d.n === 3 && Q.length === 1); check("Film : rien à montrer", filmPlan({}, []) === null);
+    const m = {}; const ps = Array(26).fill(null); ps[2] = 500; ps[3] = 300; ps[14] = 500; ps[15] = 500; const h = headAt({ ts: [0], ps: [ps] }, 0, m); check("Visage caché même si la tête n'est pas vue", h && h[1] < 300, h); check("Liste des erreurs : ni nom ni e-mail", !/@/.test(fbText())); }
   head("Fenêtres vraiment visibles");
   for (const d of document.querySelectorAll("dialog")) { const was = d.open; if (!was) d.showModal(); check(`Fenêtre ${d.id} affichée une fois ouverte`, getComputedStyle(d).display !== "none" && d.getBoundingClientRect().height > 20); if (!was) d.close(); }
   head("Lot 12 : comptage adaptatif, repas");
@@ -8799,7 +9078,7 @@ async function runTests() {
   }
   head("Lot 5 : téléphone, voix, arrêt sûr");
   const nap = (ms) => new Promise(r => setTimeout(r, ms));
-  check("Version affichée", APP_VERSION === "11.0" && /11\.0/.test($("ver").textContent), $("ver").textContent);
+  check("Version affichée", APP_VERSION === "12.0" && /12\.0/.test($("ver").textContent), $("ver").textContent);
   check("Texte du coach : court = très gros (≥ 36 px)", cueSize("Bien !") >= 36 && cueSize("Bien !") > cueSize("x".repeat(80)));
   check("Texte du coach : long reste lisible (≥ 22 px)", cueSize("x".repeat(160)) >= 22);
   check("Parole : première phrase seulement", shortSpeech("Descends plus bas. Pousse les talons dans le sol.") === "Descends plus bas.");
@@ -8881,7 +9160,7 @@ $("installBtn").addEventListener("click", async () => { if (!installEvt) return;
 addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; toast("FormCoach est installé sur ton appareil."); });
 
 window.FormCoach = { tr, trData, canon, I18N, LANG, angleDeg, detectView, RepEngine, HoldEngine, EXERCISES, SOURCES, simulateMetrics, synthSquat, synthPlank, loadLandmarker, renderSummary, openWhy, go, startSession, processFrame, getSession: () => session,
-  parseCommand, recTimeT: () => recTime(), tempoOf, detailOf, readDetail, fadeFrom, sidesOf, repCurve, poseAt, Clip, openPlayer, getPl: () => pl, showCmp, playBoth, shareRep, worstBest, cmpRows, cmpSay, ghostFrom, cleanGhost, getGhosts: () => ghosts, ghostPose, mastered, memoOf, PHT, ptText, ptRun, placementReport, setPaused, restartSession, localAnswer, lineChart, smoothPath, renderHistory, saveSession, missingFiles, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice, voice, cueSize, shortSpeech, requestStop, noBodyTick, lead, APP_VERSION, SR_OK, FIG, allMetrics, fitLearn, learnedEx, exFor, canLearn, ESSAI, makeProgram, startWorkout, importAll, makeBackup, READY, renderWk, getWorkout: () => workout, zm, zoomWant, toFull, sideStretch, turnBody, weekly, toCsv, CO, coachSync, mySync, getMy: () => my, alertsOf, cleanResult, cleanProg, cleanShared, cleanClient, makeCoachProg, CGOAL, cdb, renderClients, loadCo, coachLoad, NUT, nutPlan, renderFood, cleanNut, getFlow: () => flow, startRoutine, flowStep, recapImage, renderToday, stream: () => stream };
+  who, eye, breakEye: () => { landmarker.detectForVideo = () => { throw new Error("panne simulée"); }; }, whoSame, whoTap, whoReset, lightOf, setupState, vidQ, muted, getWrongs: () => wrongs, fbText, filmPlan, makeFilm, headAt, parseCommand, recTimeT: () => recTime(), tempoOf, detailOf, readDetail, fadeFrom, sidesOf, repCurve, poseAt, Clip, openPlayer, getPl: () => pl, showCmp, playBoth, shareRep, worstBest, cmpRows, cmpSay, ghostFrom, cleanGhost, getGhosts: () => ghosts, ghostPose, mastered, memoOf, PHT, ptText, ptRun, placementReport, setPaused, restartSession, localAnswer, lineChart, smoothPath, renderHistory, saveSession, missingFiles, dbPut, dbGet, dbDel, dbAll, listener, recorder, handleVoice, voice, cueSize, shortSpeech, requestStop, noBodyTick, lead, APP_VERSION, SR_OK, FIG, allMetrics, fitLearn, learnedEx, exFor, canLearn, ESSAI, makeProgram, startWorkout, importAll, makeBackup, READY, renderWk, getWorkout: () => workout, zm, zoomWant, toFull, sideStretch, turnBody, weekly, toCsv, CO, coachSync, mySync, getMy: () => my, alertsOf, cleanResult, cleanProg, cleanShared, cleanClient, makeCoachProg, CGOAL, cdb, renderClients, loadCo, coachLoad, NUT, nutPlan, renderFood, cleanNut, getFlow: () => flow, startRoutine, flowStep, recapImage, renderToday, stream: () => stream };
 </script>
 </body>
 </html>

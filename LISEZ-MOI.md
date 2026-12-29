@@ -1,4 +1,4 @@
-# FormCoach 11.0
+# FormCoach 12.0
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -89,3 +89,12 @@ Double-clique sur `index.html`. Garde tous les fichiers `moteur-…` dans le mê
 - L'app se met en pause si tu la quittes, prévient quand le téléphone est presque plein, et peut effacer les vidéos de plus de 30 jours en gardant les notes.
 
 Les positions gardées avec chaque série sont des chiffres, pas des images. Elles restent sur le téléphone et ne sont pas dans la sauvegarde.
+
+## Nouveautés de la version 12.0
+
+- **La bonne personne** : s'il y a du monde, l'app encadre la personne suivie. Touche-toi sur l'écran si elle se trompe. Elle utilise l'endroit, la taille et la couleur du haut, jamais le visage, et ne garde rien.
+- **Trois voyants avant de commencer** : corps entier, bon côté, lumière.
+- **Vidéo** : choix de la qualité (légère, nette, très nette), squelette plus fin et posé sur la bonne image.
+- **Petit film** : titre, meilleure répétition, répétition à corriger au ralenti. Option pour cacher le visage. Fabriqué sur le téléphone.
+- **C'est faux** : corrige une répétition ou un conseil. Après trois refus, tu peux couper ce conseil (Réglages pour le remettre).
+- Si le suivi du corps tombe en panne, il redémarre tout seul.
