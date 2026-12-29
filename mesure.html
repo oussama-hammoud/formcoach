@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<title>FormCoach accuracy test</title>
+<style>
+  :root { --bg:#eef0f4; --card:#fff; --ink:#1a2138; --soft:#596079; --line:#dfe2ea; --tint:#f2f3f8; --brand:#24305a; --on:#fff; --gold:#83602a; --ok:#2c7a58; --warn:#8f5c10; --bad:#b0363f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10141f; --card:#1a2030; --ink:#eef0f6; --soft:#a9b0c5; --line:#2d3549; --tint:#232a3d; --brand:#d4b078; --on:#1a2138; --gold:#d4b078; --ok:#7fd0a8; --warn:#e6b25e; --bad:#ff9a9f; } }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px calc(48px + env(safe-area-inset-bottom)); display: grid; gap: 18px; }
+  h1, h2, h3 { font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif; font-weight: 500; line-height: 1.2; margin: 0; text-wrap: balance; } h1 { font-size: 2rem; } h2 { font-size: 1.4rem; } h3 { font-size: 1.15rem; }
+  p { margin: 0; max-width: 65ch; } .soft { color: var(--soft); } ol, ul { margin: 0; padding-inline-start: 1.3em; } li + li { margin-top: 6px; }
+  section, #list, #out, article, .v { grid-template-columns: minmax(0, 1fr); } .field { min-width: 0; max-width: 100%; } .field label { display: block; min-width: 0; } .card { grid-template-columns: minmax(0, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+  button, .pick { font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .main { background: var(--brand); border-color: var(--brand); color: var(--on); } button:disabled { opacity: .45; cursor: default; } :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .tabs button { padding: 0 6px; } [aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } label { font-weight: 600; } select, input[type=number], input[type=text] { font: inherit; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); padding: 0 12px; max-width: 100%; } input[type=number] { width: 92px; }
+  .field { display: grid; gap: 6px; } input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; } .pick:focus-within { outline: 3px solid var(--gold); }
+  .clipV { width: 100%; max-height: 46dvh; background: #10141f; border-radius: 14px; } .reps { display: flex; flex-wrap: wrap; gap: 8px; } .reps button { min-width: 48px; padding: 0; } .reps [aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: var(--card); }
+  .scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 1rem; } th, td { text-align: start; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; } td.n { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; } .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  iframe { width: 390px; height: 700px; border: 0; transform-origin: 0 0; transform: scale(.5); } .stage { width: 195px; height: 350px; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: #10141f; }
+  textarea { width: 100%; min-height: 180px; font: 400 1rem/1.45 ui-monospace, Consolas, monospace; background: var(--tint); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px; } progress { width: 100%; accent-color: var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>FormCoach accuracy test</h1><p class="soft">Film short clips, enter the true count, and see how often the app is right. Your clips stay on this device.</p></header>
+  <nav class="tabs" aria-label="Steps"><button type="button" data-tab="film">1. Film</button><button type="button" data-tab="mark">2. Clips</button><button type="button" data-tab="res">3. Results</button></nav>
+
+  <section id="film" class="card">
+    <h2>How to film</h2>
+    <p><b>Before you start.</b> On the iPhone, open Settings, Camera, Formats and choose <b>Most Compatible</b>. Then in Record Video choose <b>1080p at 30 fps</b>. Without this, a computer may not be able to open the clips.</p>
+    <ol>
+      <li>Hold the phone upright on something solid, about hip height, 2 to 3 metres away.</li>
+      <li>Check that your whole body fits in the picture, feet and hands included.</li>
+      <li>Start filming, get into the starting position and <b>stay still for 5 seconds</b>. The app needs this to get ready.</li>
+      <li>Do 5 to 10 reps, calmly: about 2 seconds each way. Then stay still for 2 seconds and stop filming.</li>
+      <li>One clip is one exercise, one person and at most one deliberate mistake.</li>
+    </ol>
+    <h3>The first 8 clips for each exercise</h3>
+    <div class="scroll"><table><tr><th>Clip</th><th>What to do</th></tr>
+      <tr><td>1 and 2</td><td>Good technique, good light</td></tr><tr><td>3</td><td>Good technique, darker room</td></tr><tr><td>4</td><td>Good technique, loose clothes</td></tr><tr><td>5</td><td>Good technique, body turned slightly</td></tr><tr><td>6</td><td>The deliberate mistake, on every rep</td></tr><tr><td>7</td><td>The same mistake on 2 reps only</td></tr><tr><td>8</td><td>Good technique, someone walks behind you</td></tr></table></div>
+    <h3>Which way to face, and which mistake</h3>
+    <div class="scroll"><table><tr><th>Exercise</th><th>Camera sees</th><th>Deliberate mistake</th></tr>
+      <tr><td>Squat</td><td>Your side</td><td>Stop a little too high</td></tr><tr><td>Push-up</td><td>Your side</td><td>Let the hips sag slightly</td></tr><tr><td>Lunge</td><td>Your side</td><td>Stop a little too high</td></tr><tr><td>Biceps curl</td><td>Your side</td><td>Move the elbow forward</td></tr><tr><td>Shoulder press</td><td>Your front</td><td>Do not straighten the arms at the top</td></tr></table></div>
+    <p class="soft">Use a light weight or none. Keep the mistakes small and stop if anything hurts. For a rep that is "too high", go about three quarters of the way: the app does not count very short reps on purpose.</p>
+    <p class="soft">5 exercises with 8 clips each is 40 clips. A second person makes the result much more useful. Ask them first.</p>
+  </section>
+
+  <section id="mark" hidden>
+    <div class="card"><h2>Your clips</h2><div class="row"><label class="pick main">Add clips<input id="files" type="file" accept="video/*" multiple></label><span id="nClips" class="soft">No clips yet.</span></div><p class="soft" id="bootMsg" role="status">Loading the app…</p></div>
+    <div id="list" style="display:grid;gap:18px;margin-top:18px"></div>
+    <div class="card" id="runCard" style="margin-top:18px" hidden><h2>Run the test</h2>
+      <div class="row"><div class="field"><label for="model">Tracking</label><select id="model"><option value="full">Precise</option><option value="lite">Fast</option></select></div><div class="field"><label for="times">Passes per clip</label><select id="times"><option value="1">1</option><option value="3">3, checks if results repeat</option></select></div></div>
+      <div class="field"><label for="ver">App version</label><div class="row"><select id="ver"></select><label class="pick">Add another version<input id="verFile" type="file" accept=".html,text/html"></label></div><p class="soft">To compare, add the index.html of another version. It is only read on this device.</p></div>
+      <div class="row"><button class="main" id="run" type="button">Run all clips</button><button id="stop" type="button" hidden>Stop</button></div><p id="runMsg" role="status"></p><progress id="bar" max="1" value="0" hidden></progress>
+      <div id="stageBox" hidden><p class="soft">Keep this page open and visible while it runs.</p><div class="stage" id="stage"></div></div></div>
+  </section>
+
+  <section id="res" hidden><div id="out" style="display:grid;gap:18px"></div></section>
+</main>
+<script>
+"use strict";
+const $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])), wait = (ms) => new Promise(r => setTimeout(r, ms));
+const FIRST = ["squat", "pushup", "lunge", "curl", "press"], TAGS = ["Darker light", "Loose clothes", "Slightly turned", "Someone walks by"];
+const KEY = "fcBench1"; let mem = { labels: {}, runs: [] }; try { const m = JSON.parse(localStorage.getItem(KEY)); if (m?.labels && Array.isArray(m.runs)) mem = m; } catch { /* first visit */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* private mode: results stay on screen */ } };
+let clips = [], META = null, versions = [], stopNow = false, busy = false;
+function tab(t) { for (const s of ["film", "mark", "res"]) $(s).hidden = s !== t; document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === t)); if (t === "res") paintRes(); }
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+// The app runs in a sealed copy: its own temporary memory, no sound, no link with the real sessions on this device.
+const SEAL = `<script>(()=>{const M=new Map([["fcLang","en"]]),L={getItem:k=>M.has(String(k))?M.get(String(k)):null,setItem:(k,v)=>{M.set(String(k),String(v))},removeItem:k=>{M.delete(String(k))},clear:()=>M.clear(),key:i=>[...M.keys()][i]??null,get length(){return M.size}};
+for(const n of ["localStorage","sessionStorage"])Object.defineProperty(window,n,{value:L,configurable:true});Object.defineProperty(window,"indexedDB",{value:undefined,configurable:true});window.AudioContext=window.webkitAudioContext=undefined;try{speechSynthesis.speak=()=>{}}catch(e){}})()<\/script>`;
+async function openApp(html, host) {
+  const f = document.createElement("iframe"); f.title = "FormCoach under test"; f.srcdoc = html.replace("<head>", "<head>" + SEAL); host.append(f);
+  const t0 = performance.now(); while (!f.contentWindow?.FormCoach?.getSession) { if (performance.now() - t0 > 30000) { f.remove(); throw new Error("The app did not start."); } await wait(60); }
+  if (f.contentWindow.localStorage === window.localStorage || f.contentWindow.indexedDB) { f.remove(); throw new Error("The app could not be sealed off from your real sessions, so I stopped."); }
+  return f;
+}
+const verOf = (html) => html.match(/APP_VERSION = "([\d.]+)"/)?.[1] || "unknown";
+function addVer(html, name) { const v = verOf(html); versions.push({ html, id: v + (versions.some(x => x.id === v) ? " (" + name + ")" : "") }); $("ver").innerHTML = versions.map((x, i) => `<option value="${i}">${esc(x.id)}</option>`).join(""); $("ver").value = versions.length - 1; }
+$("verFile").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const t = await f.text(); if (!/APP_VERSION/.test(t)) { $("runMsg").textContent = "This file is not a FormCoach index.html."; return; } addVer(t, f.name); };
+async function boot() {
+  try {
+    const r = await fetch("index.html", { cache: "no-cache" }); if (!r.ok) throw new Error("index.html " + r.status); const html = await r.text(); addVer(html, "current");
+    const box = document.createElement("div"); box.style.cssText = "position:fixed;left:-999px;top:0;width:10px;height:10px;overflow:hidden"; document.body.append(box); const f = await openApp(html, box), F = f.contentWindow.FormCoach, E = F.EXERCISES;
+    META = Object.fromEntries(Object.keys(E).filter(k => E[k].type === "reps").map(k => [k, { nom: F.tr(E[k].nom), vue: E[k].vue, rules: E[k].rules.filter(x => x.active && x.fiabilite !== "faible").map(x => [x.id, F.tr(x.nom)]) }])); box.remove(); $("bootMsg").textContent = `Ready. FormCoach ${versions[0].id}.`; paintList();
+  } catch (e) { $("bootMsg").textContent = location.protocol === "file:" ? "This page must be opened from the FormCoach website, not by double-clicking the file." : "The app could not be loaded: " + e.message; }
+}
+
+// ----- Clips and their true values -----
+const blank = () => ({ k: "squat", n: 0, fault: "", bad: [], tags: [] });
+$("files").onchange = (e) => { for (const f of e.target.files) { const id = f.size + "-" + f.name; if (clips.some(c => c.id === id)) continue; const L = mem.labels[id] ??= guess(f.name); clips.push({ id, f, L, url: URL.createObjectURL(f), err: "" }); } e.target.value = ""; save(); paintList(); };
+function guess(n) { const L = blank(), k = FIRST.find(k => n.toLowerCase().includes(k)); if (k) L.k = k; const m = n.match(/(?:^|[-_ ])(\d{1,2})(?=[-_ .])/); if (k && m) L.n = +m[1]; return L; }
+function paintList() {
+  $("nClips").textContent = clips.length ? `${clips.length} clip${clips.length > 1 ? "s" : ""}, ${clips.filter(c => c.L.n > 0).length} with a true count.` : "No clips yet."; $("runCard").hidden = !clips.length || !META; if (!META) return;
+  const host = $("list"); for (const c of clips) if (!c.el) { c.el = document.createElement("article"); c.el.className = "card"; host.append(c.el); paintClip(c); }
+}
+function paintClip(c) {
+  const L = c.L, keys = Object.keys(META), opt = (k) => `<option value="${k}" ${k === L.k ? "selected" : ""}>${esc(META[k].nom)}</option>`, R = META[L.k]?.rules || [], first = !c.built;
+  if (first) { c.built = true; c.el.innerHTML = `<h3></h3><video class="clipV" controls playsinline muted preload="metadata"></video><div class="v" style="display:grid;gap:14px"></div>`; c.el.querySelector("h3").textContent = c.f.name; const v = c.el.querySelector("video"); v.onerror = () => { c.err = "This clip cannot be opened here. On the iPhone, choose Most Compatible in the camera settings and film it again, or run this page on the iPhone."; paintClip(c); }; v.src = c.url; }
+  const b = c.el.querySelector(".v"); if (c.err) { b.innerHTML = `<p class="bad">${esc(c.err)}</p>`; return; }
+  b.innerHTML = `<div class="row"><div class="field"><label>Exercise<br><select class="k"><optgroup label="First five">${FIRST.filter(k => META[k]).map(opt).join("")}</optgroup><optgroup label="All others">${keys.filter(k => !FIRST.includes(k)).map(opt).join("")}</optgroup></select></label></div><div class="field"><label>True number of reps<br><input class="n" type="number" inputmode="numeric" min="0" max="60" value="${L.n || ""}"></label></div></div>
+    <div class="field"><label>Deliberate mistake<br><select class="ft"><option value="">None, good technique</option>${R.map(([id, n]) => `<option value="${id}" ${id === L.fault ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="?" ${L.fault === "?" ? "selected" : ""}>Not sure, only check the count</option></select></label></div>
+    ${L.fault && L.fault !== "?" && L.n ? `<div class="field"><b>Tap each rep with the mistake</b><div class="reps">${Array.from({ length: L.n }, (_, i) => `<button type="button" data-i="${i}" aria-pressed="${L.bad.includes(i)}">${i + 1}</button>`).join("")}</div></div>` : ""}
+    <div class="field"><b>Tick what applies</b><div class="row">${TAGS.map(t => `<button type="button" data-t="${t}" aria-pressed="${L.tags.includes(t)}">${t}</button>`).join("")}</div></div>`;
+  const done = (again) => { save(); paintList(); if (again) paintClip(c); };
+  b.querySelector(".k").onchange = (e) => { L.k = e.target.value; L.fault = ""; L.bad = []; done(true); }; b.querySelector(".n").onchange = (e) => { L.n = Math.min(60, Math.max(0, Math.round(+e.target.value || 0))); L.bad = L.bad.filter(i => i < L.n); done(true); };
+  b.querySelector(".ft").onchange = (e) => { L.fault = e.target.value; L.bad = L.fault && L.fault !== "?" ? Array.from({ length: L.n }, (_, i) => i) : []; done(true); };
+  b.querySelectorAll("[data-i]").forEach(x => x.onclick = () => { const i = +x.dataset.i; L.bad = L.bad.includes(i) ? L.bad.filter(j => j !== i) : [...L.bad, i]; x.setAttribute("aria-pressed", L.bad.includes(i)); done(); });
+  b.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { const t = x.dataset.t; L.tags = L.tags.includes(t) ? L.tags.filter(j => j !== t) : [...L.tags, t]; x.setAttribute("aria-pressed", L.tags.includes(t)); done(); });
+}
+
+// ----- One clip through the real app, at real speed -----
+async function runClip(c, html, model) {
+  const st = $("stage"); st.innerHTML = ""; const f = await openApp(html, st), w = f.contentWindow, d = w.document, F = w.FormCoach, q = (i) => d.getElementById(i);
+  try {
+    Object.defineProperty(q("file"), "files", { value: [c.f] }); q("source").value = "file"; q("exercise").value = c.L.k; q("exercise").dispatchEvent(new w.Event("change")); q("model").value = model;
+    if (q("exercise").value !== c.L.k) throw new Error("This version does not have this exercise."); q("goal").value = 999; if (+q("goal").value !== 999) { q("goal").removeAttribute("max"); q("goal").value = 999; } for (const i of ["recOn", "micOn", "voiceOn"]) if (q(i)) q(i).checked = false; q("startBtn").click();
+    let s = null, seen = 0, looks = 0, began = null; const fps = [], v = q("video"), t0 = performance.now(); let still = 0, last = -1;
+    while (true) {
+      await wait(100); if (stopNow) return null; const x = F.getSession(); if (x) { s = x; if (x.phase === "active") { if (began == null) began = v.currentTime; looks++; if (x.lastLm) seen++; const n = parseInt(q("fps").textContent); if (n > 0) fps.push(n); } if (v.currentTime === last && !document.hidden) still += 100; else still = 0; last = v.currentTime; } else if (s) break;
+      const e = q("errorBox"); if (!s && e && e.offsetHeight && e.textContent.trim()) throw new Error(F.tr(e.textContent.trim())); if (!s && performance.now() - t0 > 60000) throw new Error("The clip did not start."); if (still > 15000) throw new Error("The clip stopped before the end.");
+    }
+    const reps = s.engine.reps.map(r => { const bad = r.results.filter(y => y.level !== "ok" && y.rule.fiabilite !== "faible"); return { bad: bad.map(y => y.rule.id), sc: r.score }; });
+    return { n: reps.length, reps, began: began == null ? null : +began.toFixed(1), seen: looks ? Math.round(100 * seen / looks) : 0, fps: fps.length ? Math.round(fps.reduce((a, b) => a + b) / fps.length) : 0 };
+  } finally { f.remove(); }
+}
+$("run").onclick = async () => {
+  const L = clips.filter(c => c.L.n > 0 && !c.err), times = +$("times").value, V = versions[+$("ver").value], model = $("model").value; if (busy) return; if (!L.length) { $("runMsg").textContent = "Enter the true number of reps for at least one clip."; return; }
+  busy = true; stopNow = false; $("run").disabled = true; $("stop").hidden = $("stageBox").hidden = $("bar").hidden = false; let lock = null; try { lock = await navigator.wakeLock?.request("screen"); } catch { /* not supported */ }
+  const run = { ver: V.id, model, date: Date.now(), rows: [] }; let i = 0, hid = false; const h = () => { if (document.hidden) hid = true; }; document.addEventListener("visibilitychange", h); clips.forEach(c => c.el?.querySelector("video")?.pause());
+  try { for (const c of L) for (let p = 0; p < times && !stopNow; p++) {
+    $("runMsg").textContent = `Clip ${Math.floor(i / times) + 1} of ${L.length}${times > 1 ? `, pass ${p + 1}` : ""}: ${c.f.name}`; $("bar").value = i / (L.length * times); hid = document.hidden; let r; try { r = await runClip(c, V.html, model); } catch (e) { r = { err: e.message }; } i++; if (!r) break; if (hid && !r.err) r = { err: "The page was hidden during this clip. Run it again." };
+    run.rows.push({ id: c.id, name: c.f.name, L: JSON.parse(JSON.stringify(c.L)), ...r });
+  } } finally { document.removeEventListener("visibilitychange", h); lock?.release?.(); busy = false; $("run").disabled = false; $("stop").hidden = $("stageBox").hidden = $("bar").hidden = true; $("stage").innerHTML = ""; }
+  if (run.rows.length) { mem.runs = mem.runs.slice(-9); mem.runs.push(run); save(); } $("runMsg").textContent = stopNow ? "Stopped. The clips already done are in the results." : "Finished."; if (run.rows.length) { tab("res"); scrollTo(0, 0); }
+};
+$("stop").onclick = () => { stopNow = true; $("runMsg").textContent = "Stopping…"; };
+
+// ----- Scores. Every percentage comes with the numbers behind it. -----
+function score(rows) {
+  const R = rows.filter(r => !r.err), o = { clips: R.length, exact: 0, near: 0, tp: 0, marked: 0, fpRep: 0, cleanRep: 0, skip: 0, seen: 0 };
+  for (const r of R) {
+    const d = Math.abs(r.n - r.L.n); if (!d) o.exact++; if (d <= 1) o.near++; o.seen += r.seen;
+    if (!r.L.fault) { o.cleanRep += r.reps.length; o.fpRep += r.reps.filter(x => x.bad.length).length; }
+    else if (r.L.fault !== "?") { if (d) { o.skip++; continue; } r.reps.forEach((x, i) => { const hit = x.bad.includes(r.L.fault); if (r.L.bad.includes(i)) { o.marked++; if (hit) o.tp++; } else { o.cleanRep++; if (hit) o.fpRep++; } }); }
+  }
+  return o;
+}
+const pc = (a, b) => b ? Math.round(100 * a / b) + " %" : "no data", part = (a, b) => b ? `${pc(a, b)} (${a} of ${b})` : "no data", cl = (a, b, t) => !b ? "" : a / b >= t ? "ok" : a / b >= t - 0.15 ? "warn" : "bad";
+const lines = (o) => [["Sets counted exactly", o.exact, o.clips, 0.95], ["Sets counted within 1 rep", o.near, o.clips, 0.99], ["Deliberate mistakes found", o.tp, o.marked, 0.8], ["Corrections that were true", o.tp, o.tp + o.fpRep, 0.9]];
+const title = (r) => `FormCoach ${r.ver}, ${r.model === "lite" ? "fast" : "precise"} tracking`, when = (r) => new Date(r.date).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function groups(rows) { const G = []; for (const k of [...new Set(rows.map(r => r.L.k))]) G.push([META?.[k]?.nom || k, rows.filter(r => r.L.k === k)]); for (const t of TAGS) { const x = rows.filter(r => r.L.tags.includes(t)); if (x.length) G.push([t, x]); } return G; }
+function report(r) { const o = score(r.rows); return [title(r), when(r), `${o.clips} sets measured`, "", ...lines(o).map(l => `${l[0]}: ${part(l[1], l[2])}, target ${l[3] * 100} %`), "", ...groups(r.rows).map(([n, x]) => { const q = score(x); return `${n}: exact ${part(q.exact, q.clips)}`; }), "", ...r.rows.map((x, i) => x.err ? `${i + 1}. ${x.L.k}: ${x.err}` : `${i + 1}. ${x.L.k}: true ${x.L.n}, app ${x.n}, started at ${x.began ?? "never"} s, body seen ${x.seen} %, ${x.fps} fps${x.L.fault && x.L.fault !== "?" ? `, mistake ${x.L.fault} on ${x.L.bad.map(j => j + 1).join(" ") || "none"}` : ""}, corrected ${x.reps.map((q, j) => q.bad.length ? `${j + 1}:${q.bad.join("+")}` : "").filter(Boolean).join(" ") || "none"}`)].join("\n"); }
+function paintRes() {
+  const out = $("out"), r = mem.runs.at(-1), prev = r && mem.runs.slice(0, -1).reverse().find(x => (x.ver !== r.ver || x.model !== r.model) && x.rows.some(y => r.rows.some(z => z.id === y.id))); if (!r) { out.innerHTML = `<div class="card"><h2>No results yet</h2><p>Add your clips in step 2, enter the true counts and run the test.</p></div>`; return; }
+  const ids = prev && new Set(r.rows.filter(y => !y.err && prev.rows.some(z => z.id === y.id && !z.err)).map(y => y.id)), A = score(ids?.size ? r.rows.filter(y => ids.has(y.id)) : r.rows), B = ids?.size ? score(prev.rows.filter(y => ids.has(y.id))) : null, o = score(r.rows), LA = lines(B ? A : o), LB = B && lines(B), errs = r.rows.filter(x => x.err);
+  const by = {}; for (const x of r.rows) if (!x.err) (by[x.id] ??= new Set()).add(x.n); const many = r.rows.length > new Set(r.rows.map(x => x.id)).size, shaky = Object.values(by).filter(x => x.size > 1).length;
+  out.innerHTML = `<div class="card"><h2>${esc(title(r))}</h2><p class="soft">${when(r)}, ${o.clips} set${o.clips === 1 ? "" : "s"} measured.</p>${o.clips < 20 ? `<p class="warn">Too few clips for a firm conclusion. Aim for 40.</p>` : ""}
+    <div class="scroll"><table><tr><th>Measure</th><th>${B ? esc(r.ver + " " + (r.model === "lite" ? "fast" : "precise")) : "Result"}</th>${B ? `<th>${esc(prev.ver + " " + (prev.model === "lite" ? "fast" : "precise"))}</th>` : ""}<th>Target</th></tr>${LA.map((l, i) => `<tr><td>${l[0]}</td><td class="n ${cl(l[1], l[2], l[3])}">${part(l[1], l[2])}</td>${B ? `<td class="n">${part(LB[i][1], LB[i][2])}</td>` : ""}<td class="n">${l[3] * 100} %</td></tr>`).join("")}</table></div>
+    ${B ? `<p class="soft">Compared on the ${ids.size} clip${ids.size === 1 ? "" : "s"} both runs share.</p>` : ""}${many ? `<p>${shaky ? `${shaky} clip${shaky > 1 ? "s" : ""} gave a different count from one pass to the next.` : "Every clip gave the same count on each pass."}</p>` : ""}${o.skip ? `<p class="soft">${o.skip} set${o.skip > 1 ? "s" : ""} with a mistake left out of the mistake scores, because the count was wrong and the reps cannot be matched.</p>` : ""}<p class="soft">Not measured here: the delay between the end of a rep and the count.</p></div>
+    <div class="card"><h2>By exercise and situation</h2><div class="scroll"><table><tr><th></th><th>Counted exactly</th><th>Body seen</th></tr>${groups(r.rows).map(([n, x]) => { const q = score(x); return `<tr><td>${esc(n)}</td><td class="n">${part(q.exact, q.clips)}</td><td class="n">${q.clips ? Math.round(q.seen / q.clips) + " %" : ""}</td></tr>`; }).join("")}</table></div></div>
+    <div class="card"><h2>Clip by clip</h2><div class="scroll"><table><tr><th>Clip</th><th>True</th><th>App</th><th>Notes</th></tr>${r.rows.map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.L.n}</td><td class="n ${x.err ? "" : x.n === x.L.n ? "ok" : Math.abs(x.n - x.L.n) === 1 ? "warn" : "bad"}">${x.err ? "" : x.n}</td><td>${x.err ? `<span class="bad">${esc(x.err)}</span>` : x.began == null ? "The app never got ready: check the 5 still seconds and the camera angle." : `Ready at ${x.began} s, body seen ${x.seen} %, ${x.fps} images per second.`}</td></tr>`).join("")}</table></div>${errs.length ? `<p class="bad">${errs.length} clip${errs.length > 1 ? "s" : ""} could not be measured and do not count in the scores.</p>` : ""}</div>
+    <div class="card"><h2>Send the report</h2><p>It holds numbers only: no picture and no file name.</p><div class="row"><button class="main" id="copy" type="button">Copy the report</button><button id="wipe" type="button">Delete all results</button></div><p id="cpMsg" role="status"></p><textarea id="txt" readonly aria-label="Report"></textarea></div>`;
+  $("txt").value = report(r); $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("txt").value); $("cpMsg").textContent = "Copied."; } catch { $("txt").focus(); $("txt").select(); $("cpMsg").textContent = "Select the text below and copy it."; } }; $("wipe").onclick = () => { if (confirm("Delete all results on this device? The true counts are kept.")) { mem.runs = []; save(); paintRes(); } };
+}
+tab("film"); boot();
+</script>
+</body>
+</html>
