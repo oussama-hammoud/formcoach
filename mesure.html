@@ -117,19 +117,26 @@ function paintClip(c) {
 }
 
 // ----- One clip through the real app, at real speed -----
+let app = null;                                                  // one copy per run: the tracking engine is downloaded once
+const closeApp = () => { app?.remove(); app = null; $("stage").innerHTML = ""; };
 async function runClip(c, html, model) {
-  const st = $("stage"); st.innerHTML = ""; const f = await openApp(html, st), w = f.contentWindow, d = w.document, F = w.FormCoach, q = (i) => d.getElementById(i);
+  const f = app ??= await openApp(html, $("stage")), w = f.contentWindow, d = w.document, F = w.FormCoach, q = (i) => d.getElementById(i);
   try {
-    Object.defineProperty(q("file"), "files", { value: [c.f] }); q("source").value = "file"; q("exercise").value = c.L.k; q("exercise").dispatchEvent(new w.Event("change")); q("model").value = model;
+    if (!f.ready) {
+      const msg = $("runMsg").textContent, t0 = performance.now(), say = () => { const t = Math.round((performance.now() - t0) / 1000); if (t >= 3) $("runMsg").textContent = `Downloading the tracking engine, ${t} s. The first time can take a few minutes.`; }, tick = setInterval(say, 1000); let done = false, err = null;
+      F.loadLandmarker(model, () => {}).then((L) => { const k = d.createElement("canvas"); k.width = 480; k.height = 640; k.getContext("2d").fillRect(0, 0, 480, 640); for (let i = 0; i < 3; i++) L?.detectForVideo?.(k, w.performance.now()); done = true; }, e => { err = e; done = true; });
+      try { while (!done) { await wait(150); if (stopNow) return null; if (performance.now() - t0 > 15 * 6e4) err = done = new Error("The tracking engine could not be downloaded. Try again on Wi-Fi."); } } finally { clearInterval(tick); $("runMsg").textContent = msg; } if (err) throw err; f.ready = true;
+    }
+    Object.defineProperty(q("file"), "files", { value: [c.f], configurable: true }); q("source").value = "file"; q("exercise").value = c.L.k; q("exercise").dispatchEvent(new w.Event("change")); q("model").value = model;
     if (q("exercise").value !== c.L.k) throw new Error("This version does not have this exercise."); q("goal").value = 999; if (+q("goal").value !== 999) { q("goal").removeAttribute("max"); q("goal").value = 999; } for (const i of ["recOn", "micOn", "voiceOn"]) if (q(i)) q(i).checked = false; q("startBtn").click();
-    let s = null, seen = 0, looks = 0, began = null; const fps = [], v = q("video"), t0 = performance.now(); let still = 0, last = -1;
+    let s = null, seen = 0, looks = 0, began = null, t0 = performance.now(); const fps = [], v = q("video"); let still = 0, last = -1;
     while (true) {
       await wait(100); if (stopNow) return null; const x = F.getSession(); if (x) { s = x; if (x.phase === "active") { if (began == null) began = v.currentTime; looks++; if (x.lastLm) seen++; const n = parseInt(q("fps").textContent); if (n > 0) fps.push(n); } if (v.currentTime === last && !document.hidden) still += 100; else still = 0; last = v.currentTime; } else if (s) break;
       const e = q("errorBox"); if (!s && e && e.offsetHeight && e.textContent.trim()) throw new Error(F.tr(e.textContent.trim())); if (!s && performance.now() - t0 > 60000) throw new Error("The clip did not start."); if (still > 15000) throw new Error("The clip stopped before the end.");
     }
     const reps = s.engine.reps.map(r => { const bad = r.results.filter(y => y.level !== "ok" && y.rule.fiabilite !== "faible"); return { bad: bad.map(y => y.rule.id), sc: r.score }; });
     return { n: reps.length, reps, began: began == null ? null : +began.toFixed(1), seen: looks ? Math.round(100 * seen / looks) : 0, fps: fps.length ? Math.round(fps.reduce((a, b) => a + b) / fps.length) : 0 };
-  } finally { f.remove(); }
+  } catch (e) { closeApp(); throw e; }
 }
 $("run").onclick = async () => {
   const L = clips.filter(c => c.L.n > 0 && !c.err), times = +$("times").value, V = versions[+$("ver").value], model = $("model").value; if (busy) return; if (!L.length) { $("runMsg").textContent = "Enter the true number of reps for at least one clip."; return; }
@@ -138,7 +145,7 @@ $("run").onclick = async () => {
   try { for (const c of L) for (let p = 0; p < times && !stopNow; p++) {
     $("runMsg").textContent = `Clip ${Math.floor(i / times) + 1} of ${L.length}${times > 1 ? `, pass ${p + 1}` : ""}: ${c.f.name}`; $("bar").value = i / (L.length * times); hid = document.hidden; let r; try { r = await runClip(c, V.html, model); } catch (e) { r = { err: e.message }; } i++; if (!r) break; if (hid && !r.err) r = { err: "The page was hidden during this clip. Run it again." };
     run.rows.push({ id: c.id, name: c.f.name, L: JSON.parse(JSON.stringify(c.L)), ...r });
-  } } finally { document.removeEventListener("visibilitychange", h); lock?.release?.(); busy = false; $("run").disabled = false; $("stop").hidden = $("stageBox").hidden = $("bar").hidden = true; $("stage").innerHTML = ""; }
+  } } finally { document.removeEventListener("visibilitychange", h); lock?.release?.(); busy = false; $("run").disabled = false; $("stop").hidden = $("stageBox").hidden = $("bar").hidden = true; closeApp(); }
   if (run.rows.length) { mem.runs = mem.runs.slice(-9); mem.runs.push(run); save(); } $("runMsg").textContent = stopNow ? "Stopped. The clips already done are in the results." : "Finished."; if (run.rows.length) { tab("res"); scrollTo(0, 0); }
 };
 $("stop").onclick = () => { stopNow = true; $("runMsg").textContent = "Stopping…"; };
