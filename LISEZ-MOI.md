@@ -1,4 +1,4 @@
-# FormCoach 12.0
+# FormCoach 13.0
 
 Coach sportif à la caméra. Tout tourne sur ton appareil : pas de compte, pas d'IA en ligne, pas d'Internet une fois l'app copiée.
 
@@ -98,3 +98,12 @@ Les positions gardées avec chaque série sont des chiffres, pas des images. Ell
 - **Petit film** : titre, meilleure répétition, répétition à corriger au ralenti. Option pour cacher le visage. Fabriqué sur le téléphone.
 - **C'est faux** : corrige une répétition ou un conseil. Après trois refus, tu peux couper ce conseil (Réglages pour le remettre).
 - Si le suivi du corps tombe en panne, il redémarre tout seul.
+
+## Nouveautés de la version 13.0
+
+- **Nouvel écran de série** : grand compteur, squelette lumineux, angles dessinés sur le corps, jauge avec la zone à atteindre, conseil en grand, une barre par répétition.
+- **Nouveau bilan** : ta meilleure répétition rejouée en 3D (fais-la tourner avec le doigt), les muscles que l'exercice travaille, la répétition à revoir, et ton rythme.
+- **Grand écran** : sur ordinateur ou tablette à l'horizontale, la caméra, le corps en 3D, le compteur et le conseil sont côte à côte.
+- **Vidéos** : même style sur les vidéos enregistrées et le petit film.
+
+Le corps en 3D est un corps type, pas un scan. La profondeur est estimée avec une seule caméra : c'est une aide visuelle, pas une mesure exacte. Les muscles viennent de la fiche de l'exercice, ils ne sont pas mesurés.
